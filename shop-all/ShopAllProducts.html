@@ -227,6 +227,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
+  <script src="/assets/pricing.js"></script>
   <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png|||6ad1eaf5147a352f===/uploads/6-26fe2a.png|||50f87a43393f7667===/uploads/1-b969c1.png|||7decc889219cb746===/uploads/15-418345.png">
     const products = [
       { id: 'lavender-200', name: 'BIGtoy Autocare Lavender Fragrance Car & Bike Shampoo 200ml', cat: 'shampoo', spec: 'Lavender Fragrance • pH Neutral • 200ml Net', img: '/uploads/17-7655e7.png', link: '../product-detail/ProductDetail.html' },
@@ -245,8 +246,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const q = document.getElementById('catalog-search').value.toLowerCase();
       const list = products.filter(p => (currentCat === 'all' || p.cat === currentCat) && p.name.toLowerCase().includes(q));
       document.getElementById('catalog-grid').innerHTML = list.map(p => {
-        let priceTxt = 'Price: Editable';
-        try { const cfg = JSON.parse(localStorage.getItem('bigtoy_price_' + p.id) || '{}'); if (cfg.price) priceTxt = '₹' + cfg.price; } catch (e) {}
+        const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(p.id) : { price: 0, mrp: 0, discount: 0 };
+        const priceHtml = pricing.price
+          ? `<div class="flex flex-wrap items-baseline gap-1.5 tabular-nums">${pricing.mrp > pricing.price ? `<span class="font-body text-body-sm text-dark-outline line-through">₹${pricing.mrp}</span>` : ''}<span class="font-headline text-title-md text-pure-white">₹${pricing.price}</span>${pricing.discount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-racing-red text-pure-white font-label text-label-sm leading-none">${pricing.discount}% OFF</span>` : ''}</div>`
+          : `<span class="font-headline text-title-md text-pure-white">Price: Editable</span>`;
         return `
           <article class="tilt-card bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-md hover:border-bright-red">
             <a href="${p.link}" class="relative bg-pure-white rounded-md overflow-hidden aspect-square flex items-center justify-center p-4">
@@ -256,9 +259,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <a href="${p.link}" class="font-headline text-title-md text-pure-white hover:text-bright-red">${p.name}</a>
               <p class="font-body text-body-sm text-dark-on-surface-variant">${p.spec}</p>
             </div>
-            <div class="flex items-center justify-between pt-1">
-              <span class="font-headline text-title-md text-pure-white">${priceTxt}</span>
-              <span class="font-label text-label-sm text-bright-red">In Stock</span>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              ${priceHtml}
+              <span class="font-label text-label-sm text-bright-red whitespace-nowrap">In Stock</span>
             </div>
             <div class="mt-auto grid grid-cols-2 gap-2">
               <a href="${p.link}" class="py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md text-center hover:border-bright-red">View Details</a>
@@ -268,7 +271,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }).join('');
     }
     function addCart(name, img) {
-      try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); const idx = c.findIndex(i => i.name === name); if (idx > -1) c[idx].qty += 1; else c.push({ name, price: null, qty: 1, img }); localStorage.setItem('bigtoy_cart', JSON.stringify(c)); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}
+      const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(name) : { price: null, mrp: null };
+      try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); const idx = c.findIndex(i => i.name === name); if (idx > -1) { c[idx].qty += 1; if (!c[idx].price && pricing.price) c[idx].price = pricing.price; if (!c[idx].mrp && pricing.mrp) c[idx].mrp = pricing.mrp; } else c.push({ name, price: pricing.price, mrp: pricing.mrp, qty: 1, img }); localStorage.setItem('bigtoy_cart', JSON.stringify(c)); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}
       const t = document.getElementById('toast'); t.textContent = 'Added ' + name; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000);
     }
     try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}

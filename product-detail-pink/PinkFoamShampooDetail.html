@@ -197,10 +197,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-2">
-            <div class="flex flex-wrap items-baseline gap-gutter-md tabular-nums">
-              <span id="pdp-price" class="font-headline text-display-md-mobile text-pure-white">Price: Editable</span>
-              <span id="pdp-mrp" class="font-body text-body-md text-dark-outline hidden line-through"></span>
-              <span id="pdp-discount" class="hidden px-2.5 py-0.5 rounded-full bg-racing-red text-pure-white font-label text-label-sm"></span>
+            <div class="flex flex-wrap items-baseline gap-gutter-sm tabular-nums">
+              <span id="pdp-mrp" class="font-body text-body-md text-dark-outline line-through">₹199</span>
+              <span id="pdp-price" class="font-headline text-display-md-mobile text-pure-white">₹169</span>
+              <span id="pdp-discount" class="px-2.5 py-0.5 rounded-full bg-racing-red text-pure-white font-label text-label-sm">15% OFF</span>
               <button type="button" onclick="document.getElementById(&#39;admin-edit-box&#39;).classList.toggle(&#39;hidden&#39;)" class="ml-auto font-label text-label-sm text-bright-red hover:underline">Edit Price / MRP / Stock</button>
             </div>
             <div id="admin-edit-box" class="hidden pt-2 border-t border-dark-outline-variant grid grid-cols-3 gap-2">
@@ -296,15 +296,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
+  <script src="/assets/pricing.js"></script>
   <script data-stitch-original-script="50f87a43393f7667===/uploads/1-b969c1.png">
     const PRODUCT_ID = 'pink-200', PRODUCT_NAME = 'BIGtoy Autocare Pink Foam Car & Bike Shampoo 200ml', PRODUCT_IMG = '/uploads/1-b969c1.png';
-    let currentPrice = null, qty = 1;
-    function loadAdminPrice() { try { const cfg = JSON.parse(localStorage.getItem('bigtoy_price_' + PRODUCT_ID) || '{}'); if (cfg.price) { currentPrice = Number(cfg.price); document.getElementById('pdp-price').textContent = '₹' + cfg.price; if (cfg.mrp && Number(cfg.mrp) > Number(cfg.price)) { document.getElementById('pdp-mrp').textContent = '₹' + cfg.mrp; document.getElementById('pdp-mrp').classList.remove('hidden'); const d = document.getElementById('pdp-discount'); d.textContent = Math.round(((cfg.mrp - cfg.price) / cfg.mrp) * 100) + '% OFF'; d.classList.remove('hidden'); } } } catch (e) {} }
+    let currentPrice = 169, currentMrp = 199, qty = 1;
+    function loadAdminPrice() { const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(PRODUCT_ID) : { price: 169, mrp: 199, discount: 15 }; if (!pricing.price) return; currentPrice = pricing.price; currentMrp = pricing.mrp; document.getElementById('pdp-price').textContent = '₹' + pricing.price; const mrpEl = document.getElementById('pdp-mrp'), d = document.getElementById('pdp-discount'); if (pricing.mrp > pricing.price) { mrpEl.textContent = '₹' + pricing.mrp; mrpEl.classList.remove('hidden'); d.textContent = pricing.discount + '% OFF'; d.classList.remove('hidden'); } else { mrpEl.classList.add('hidden'); d.classList.add('hidden'); } }
     function applyAdminConfig() { const p = document.getElementById('edit-price').value, m = document.getElementById('edit-mrp').value; if (!p) return; try { localStorage.setItem('bigtoy_price_' + PRODUCT_ID, JSON.stringify({ price: p, mrp: m })); } catch (e) {} loadAdminPrice(); document.getElementById('admin-edit-box').classList.add('hidden'); }
     function setGallery(src, btn) { document.getElementById('main-product-img').src = src; document.querySelectorAll('.gal-thumb').forEach(b => { b.classList.remove('border-2', 'border-racing-red'); b.classList.add('border', 'border-dark-outline-variant'); }); if (btn) { btn.classList.add('border-2', 'border-racing-red'); btn.classList.remove('border-dark-outline-variant'); } }
     function chgQty(d) { qty = Math.max(1, qty + d); document.getElementById('pdp-qty').textContent = qty; }
     function checkPin() { const pin = document.getElementById('pin-input').value.trim(), res = document.getElementById('pin-result'); res.textContent = /^\d{6}$/.test(pin) ? 'Delivery available for PIN ' + pin + ' (Estimated 3–5 business days)' : 'Please enter a valid 6-digit Indian PIN code.'; res.className = /^\d{6}$/.test(pin) ? 'font-body text-body-sm text-bright-red' : 'font-body text-body-sm text-dark-error'; }
-    function pdpAddCart(go) { try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); const idx = c.findIndex(i => i.name === PRODUCT_NAME); if (idx > -1) c[idx].qty += qty; else c.push({ name: PRODUCT_NAME, price: currentPrice, qty, img: PRODUCT_IMG }); localStorage.setItem('bigtoy_cart', JSON.stringify(c)); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {} if (go) { window.location.href = '../checkout/CartAndCheckout.html'; return; } const t = document.getElementById('toast'); t.textContent = 'Added ' + qty + ' × ' + PRODUCT_NAME; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
+    function pdpAddCart(go) { try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); const idx = c.findIndex(i => i.name === PRODUCT_NAME); if (idx > -1) { c[idx].qty += qty; c[idx].price = currentPrice; c[idx].mrp = currentMrp; } else c.push({ name: PRODUCT_NAME, price: currentPrice, mrp: currentMrp, qty, img: PRODUCT_IMG }); localStorage.setItem('bigtoy_cart', JSON.stringify(c)); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {} if (go) { window.location.href = '../checkout/CartAndCheckout.html'; return; } const t = document.getElementById('toast'); t.textContent = 'Added ' + qty + ' × ' + PRODUCT_NAME; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
     try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}
     loadAdminPrice();
   </script>

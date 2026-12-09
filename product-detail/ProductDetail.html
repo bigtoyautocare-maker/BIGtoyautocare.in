@@ -229,10 +229,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <!-- Editable Pricing Block -->
           <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-2">
-            <div class="flex flex-wrap items-baseline gap-gutter-md tabular-nums">
-              <span id="pdp-price" class="font-headline text-display-md-mobile text-pure-white">Price: Editable</span>
-              <span id="pdp-mrp" class="font-body text-body-md text-dark-outline hidden line-through"></span>
-              <span id="pdp-discount" class="hidden px-2.5 py-0.5 rounded-full bg-racing-red text-pure-white font-label text-label-sm"></span>
+            <div class="flex flex-wrap items-baseline gap-gutter-sm tabular-nums">
+              <span id="pdp-mrp" class="font-body text-body-md text-dark-outline line-through">₹149</span>
+              <span id="pdp-price" class="font-headline text-display-md-mobile text-pure-white">₹139</span>
+              <span id="pdp-discount" class="px-2.5 py-0.5 rounded-full bg-racing-red text-pure-white font-label text-label-sm">7% OFF</span>
               <button type="button" onclick="toggleAdminEdit()" class="ml-auto font-label text-label-sm text-bright-red hover:underline">Edit Price / MRP / Stock</button>
             </div>
             <div id="admin-edit-box" class="hidden pt-2 border-t border-dark-outline-variant grid grid-cols-3 gap-2">
@@ -392,28 +392,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
 
+  <script src="/assets/pricing.js"></script>
   <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png">
     const PRODUCT_ID = 'lavender-200';
     const PRODUCT_NAME = 'BIGtoy Autocare Lavender Fragrance Car & Bike Shampoo 200ml';
     const PRODUCT_IMG = '/uploads/17-7655e7.png';
-    let currentPrice = null, qty = 1;
+    let currentPrice = 139, currentMrp = 149, qty = 1;
 
     function loadAdminPrice() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem('bigtoy_price_' + PRODUCT_ID) || '{}');
-        if (cfg.price) {
-          currentPrice = Number(cfg.price);
-          document.getElementById('pdp-price').textContent = '₹' + cfg.price;
-          if (cfg.mrp && Number(cfg.mrp) > Number(cfg.price)) {
-            document.getElementById('pdp-mrp').textContent = '₹' + cfg.mrp;
-            document.getElementById('pdp-mrp').classList.remove('hidden');
-            const disc = Math.round(((cfg.mrp - cfg.price) / cfg.mrp) * 100);
-            const dEl = document.getElementById('pdp-discount');
-            dEl.textContent = disc + '% OFF';
-            dEl.classList.remove('hidden');
-          }
-        }
-      } catch (e) {}
+      const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(PRODUCT_ID) : { price: 139, mrp: 149, discount: 7 };
+      if (!pricing.price) return;
+      currentPrice = pricing.price;
+      currentMrp = pricing.mrp;
+      document.getElementById('pdp-price').textContent = '₹' + pricing.price;
+      const mrpEl = document.getElementById('pdp-mrp');
+      const dEl = document.getElementById('pdp-discount');
+      if (pricing.mrp > pricing.price) {
+        mrpEl.textContent = '₹' + pricing.mrp;
+        mrpEl.classList.remove('hidden');
+        dEl.textContent = pricing.discount + '% OFF';
+        dEl.classList.remove('hidden');
+      } else {
+        mrpEl.classList.add('hidden');
+        dEl.classList.add('hidden');
+      }
     }
     function toggleAdminEdit() { document.getElementById('admin-edit-box').classList.toggle('hidden'); }
     function applyAdminConfig() {
@@ -445,7 +447,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       try {
         const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]');
         const idx = c.findIndex(i => i.name === PRODUCT_NAME);
-        if (idx > -1) c[idx].qty += qty; else c.push({ name: PRODUCT_NAME, price: currentPrice, qty, img: PRODUCT_IMG });
+        if (idx > -1) { c[idx].qty += qty; c[idx].price = currentPrice; c[idx].mrp = currentMrp; } else c.push({ name: PRODUCT_NAME, price: currentPrice, mrp: currentMrp, qty, img: PRODUCT_IMG });
         localStorage.setItem('bigtoy_cart', JSON.stringify(c));
         document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0);
       } catch (e) {}
