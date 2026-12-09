@@ -1,11 +1,23 @@
 (() => {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return;
+  }
+
   const TOTAL_FRAMES = 118;
   const FRAME_PATH = (index) =>
     `./frames/ezgif-frame-${String(index).padStart(3, "0")}.jpg`;
 
   const canvas = document.getElementById("sequence-canvas");
-  const ctx = canvas.getContext("2d", { alpha: false });
   const scrollTrack = document.getElementById("scroll-track");
+  if (!canvas || !scrollTrack) {
+    return;
+  }
+
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) {
+    return;
+  }
+
   const preloader = document.getElementById("preloader");
   const preloaderBar = document.getElementById("preloader-bar");
   const preloaderPercent = document.getElementById("preloader-percent");
@@ -123,8 +135,12 @@
       card.classList.toggle("is-visible", opacity > 0.15);
     }
 
-    hudScrubberFill.style.width = `${(progress * 100).toFixed(2)}%`;
-    hudChapter.textContent = getChapterLabel(progress);
+    if (hudScrubberFill) {
+      hudScrubberFill.style.width = `${(progress * 100).toFixed(2)}%`;
+    }
+    if (hudChapter) {
+      hudChapter.textContent = getChapterLabel(progress);
+    }
   }
 
   function renderLoop(timestamp) {
@@ -160,7 +176,9 @@
       drawFrame(frameIdx);
     }
 
-    hudFrame.textContent = `FRAME ${String(frameIdx + 1).padStart(3, "0")} / ${TOTAL_FRAMES}`;
+    if (hudFrame) {
+      hudFrame.textContent = `FRAME ${String(frameIdx + 1).padStart(3, "0")} / ${TOTAL_FRAMES}`;
+    }
     updateOverlays(progress);
 
     if (topNav) {
@@ -169,13 +187,13 @@
 
     updateActiveNav();
 
-    requestAnimationFrame(renderLoop);
+    window.requestAnimationFrame(renderLoop);
   }
 
   function setAutoScroll(enabled) {
     autoScrollActive = enabled;
-    autoplayBtn.setAttribute("aria-pressed", String(enabled));
-    autoplayLabel.textContent = enabled ? "Pause" : "Auto-Scroll";
+    if (autoplayBtn) autoplayBtn.setAttribute("aria-pressed", String(enabled));
+    if (autoplayLabel) autoplayLabel.textContent = enabled ? "Pause" : "Auto-Scroll";
   }
 
   function preloadFrames() {
@@ -184,20 +202,20 @@
     const finishPreloader = () => {
       if (dismissed) return;
       dismissed = true;
-      preloader.classList.add("is-hidden");
+      if (preloader) preloader.classList.add("is-hidden");
       drawFrame(0);
     };
 
     for (let i = 1; i <= TOTAL_FRAMES; i++) {
-      const img = new Image();
+      const img = new window.Image();
       img.decoding = "async";
       img.src = FRAME_PATH(i);
 
       img.onload = img.onerror = () => {
         loadedCount += 1;
         const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
-        preloaderBar.style.width = `${pct}%`;
-        preloaderPercent.textContent = `${pct}%`;
+        if (preloaderBar) preloaderBar.style.width = `${pct}%`;
+        if (preloaderPercent) preloaderPercent.textContent = `${pct}%`;
 
         if (i === 1) {
           drawFrame(0);
@@ -233,12 +251,14 @@
     { passive: true }
   );
 
-  autoplayBtn.addEventListener("click", () => {
-    if (getScrollProgress() >= 0.99 && !autoScrollActive) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-    setAutoScroll(!autoScrollActive);
-  });
+  if (autoplayBtn) {
+    autoplayBtn.addEventListener("click", () => {
+      if (getScrollProgress() >= 0.99 && !autoScrollActive) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      setAutoScroll(!autoScrollActive);
+    });
+  }
 
   function closeAllMenus() {
     navItems.forEach((item) => item.classList.remove("is-open"));
@@ -318,30 +338,32 @@
   });
 
   // Interactive HUD scrubber click & drag
-  let scrubbing = false;
-  const scrubFromClientX = (clientX) => {
-    const rect = hudScrubber.getBoundingClientRect();
-    const ratio = (clientX - rect.left) / Math.max(1, rect.width);
-    const clamped = Math.max(0, Math.min(1, ratio));
-    const scrollableDistance = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
-    const trackTop = scrollTrack.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, trackTop + clamped * scrollableDistance);
-  };
+  if (hudScrubber) {
+    let scrubbing = false;
+    const scrubFromClientX = (clientX) => {
+      const rect = hudScrubber.getBoundingClientRect();
+      const ratio = (clientX - rect.left) / Math.max(1, rect.width);
+      const clamped = Math.max(0, Math.min(1, ratio));
+      const scrollableDistance = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+      const trackTop = scrollTrack.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, trackTop + clamped * scrollableDistance);
+    };
 
-  hudScrubber.addEventListener("pointerdown", (e) => {
-    scrubbing = true;
-    setAutoScroll(false);
-    hudScrubber.setPointerCapture(e.pointerId);
-    scrubFromClientX(e.clientX);
-  });
-  hudScrubber.addEventListener("pointermove", (e) => {
-    if (scrubbing) scrubFromClientX(e.clientX);
-  });
-  hudScrubber.addEventListener("pointerup", () => {
-    scrubbing = false;
-  });
+    hudScrubber.addEventListener("pointerdown", (e) => {
+      scrubbing = true;
+      setAutoScroll(false);
+      hudScrubber.setPointerCapture(e.pointerId);
+      scrubFromClientX(e.clientX);
+    });
+    hudScrubber.addEventListener("pointermove", (e) => {
+      if (scrubbing) scrubFromClientX(e.clientX);
+    });
+    hudScrubber.addEventListener("pointerup", () => {
+      scrubbing = false;
+    });
+  }
 
   resizeCanvas();
   preloadFrames();
-  requestAnimationFrame(renderLoop);
+  window.requestAnimationFrame(renderLoop);
 })();

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, "..");
 const PORT = Number(process.env.PORT || 5180);
 
 const MIME_TYPES = {
@@ -19,12 +20,12 @@ const MIME_TYPES = {
 
 function resolveFilePath(urlPath) {
   if (urlPath === "/" || urlPath === "/home/BIGtoyAutocareHome.html") {
-    return path.join(__dirname, "index.html");
+    return path.join(PROJECT_ROOT, "index.html");
   }
 
   const relativePath = urlPath.replace(/^\/+/, "");
-  const resolvedPath = path.resolve(__dirname, relativePath);
-  if (!resolvedPath.startsWith(__dirname)) {
+  const resolvedPath = path.resolve(PROJECT_ROOT, relativePath);
+  if (!resolvedPath.startsWith(PROJECT_ROOT)) {
     return null;
   }
   return resolvedPath;

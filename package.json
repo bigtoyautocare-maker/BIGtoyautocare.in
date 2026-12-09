@@ -5,8 +5,8 @@
   "type": "module",
   "description": "BIGtoy Autocare 360-degree scroll animation showcase and e-commerce storefront",
   "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs"
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs"
   },
   "engines": {
     "node": ">=18.0.0"

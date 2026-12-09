@@ -723,28 +723,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
 
-  <script src="./app.js"></script>
+  <script src="./assets/scroll-experience.js"></script>
   <script>
-    function getCart() { try { return JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); } catch (e) { return []; } }
-    function saveCart(c) { try { localStorage.setItem('bigtoy_cart', JSON.stringify(c)); } catch (e) {} renderCart(); }
+    function getCart() {
+      if (typeof localStorage === 'undefined') return [];
+      try { return JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); } catch (e) { return []; }
+    }
+    function saveCart(c) {
+      if (typeof localStorage !== 'undefined') {
+        try { localStorage.setItem('bigtoy_cart', JSON.stringify(c)); } catch (e) {}
+      }
+      renderCart();
+    }
     function addToCart(name, img) { const c = getCart(); const idx = c.findIndex(i => i.name === name); if (idx > -1) c[idx].qty += 1; else c.push({ name, price: null, qty: 1, img }); saveCart(c); showToast('Added ' + name); }
     function renderCart() {
+      if (typeof document === 'undefined') return;
       const c = getCart();
-      document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0);
+      const badge = document.getElementById('cart-badge');
+      if (badge) badge.textContent = c.reduce((a, b) => a + b.qty, 0);
       const list = document.getElementById('cart-items-list');
       if (list) list.innerHTML = c.length ? c.map((item, i) => `<div class="flex items-center gap-3 bg-dark-surface-container-low p-3 rounded-md border border-dark-outline-variant"><img src="${item.img}" alt="${item.name}" class="w-12 h-12 rounded object-contain bg-pure-white p-1 shrink-0" /><div class="flex-1 min-w-0"><p class="font-headline text-body-md text-pure-white truncate">${item.name}</p><p class="font-body text-body-sm text-bright-red">Qty: ${item.qty}</p></div><button type="button" onclick="removeItem(${i})" class="text-dark-on-surface-variant hover:text-pure-white"><span class="material-symbols-outlined text-title-md">delete</span></button></div>`).join('') : '<p class="font-body text-body-sm text-dark-on-surface-variant">Your cart is empty.</p>';
     }
     function removeItem(i) { const c = getCart(); c.splice(i, 1); saveCart(c); }
-    function toggleCartDrawer() { document.getElementById('cart-drawer').classList.toggle('hidden'); }
-    function toggleSearchModal() { document.getElementById('search-modal').classList.toggle('hidden'); }
+    function toggleCartDrawer() { if (typeof document !== 'undefined') document.getElementById('cart-drawer').classList.toggle('hidden'); }
+    function toggleSearchModal() { if (typeof document !== 'undefined') document.getElementById('search-modal').classList.toggle('hidden'); }
     function toggleWishlist(btn, name, img, link) {
+      if (typeof document === 'undefined') return;
       const icon = btn.querySelector('span'); const active = icon.textContent === 'favorite';
       icon.textContent = active ? 'favorite_border' : 'favorite';
       icon.style.fontVariationSettings = active ? "'FILL' 0" : "'FILL' 1";
-      try { const w = JSON.parse(localStorage.getItem('bigtoy_wishlist') || '[]'); if (!active && !w.some(i => i.name === name)) w.push({ name, img, link }); localStorage.setItem('bigtoy_wishlist', JSON.stringify(w)); } catch (e) {}
+      if (typeof localStorage !== 'undefined') {
+        try { const w = JSON.parse(localStorage.getItem('bigtoy_wishlist') || '[]'); if (!active && !w.some(i => i.name === name)) w.push({ name, img, link }); localStorage.setItem('bigtoy_wishlist', JSON.stringify(w)); } catch (e) {}
+      }
       showToast(active ? 'Removed from Wishlist' : 'Saved to Wishlist');
     }
-    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
+    function showToast(msg) {
+      if (typeof document === 'undefined') return;
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200);
+    }
     function subscribeNewsletter(e) { e.preventDefault(); document.getElementById('newsletter-msg').classList.remove('hidden'); document.getElementById('newsletter-email').value = ''; }
     function submitReview(e) {
       e.preventDefault();
@@ -754,10 +772,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       grid.insertAdjacentHTML('afterbegin', `<article class="bg-dark-surface-container rounded-lg p-gutter-lg border border-racing-red flex flex-col gap-2"><p class="font-body text-body-md text-pure-white">"${text}"</p><p class="font-label text-label-md text-dark-on-surface-variant">${name}</p></article>`);
       e.target.reset(); document.getElementById('review-form-box').classList.add('hidden');
     }
-    document.querySelectorAll('[data-price-id]').forEach(el => {
-      try { const cfg = JSON.parse(localStorage.getItem('bigtoy_price_' + el.dataset.priceId) || '{}'); if (cfg.price) el.textContent = '₹' + cfg.price; } catch (e) {}
-    });
-    renderCart();
+    if (typeof document !== 'undefined') {
+      if (typeof localStorage !== 'undefined') {
+        document.querySelectorAll('[data-price-id]').forEach(el => {
+          try { const cfg = JSON.parse(localStorage.getItem('bigtoy_price_' + el.dataset.priceId) || '{}'); if (cfg.price) el.textContent = '₹' + cfg.price; } catch (e) {}
+        });
+      }
+      renderCart();
+    }
   </script>
 </body>
 </html>

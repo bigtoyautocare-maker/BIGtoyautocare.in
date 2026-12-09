@@ -4,12 +4,12 @@ Interactive 118-frame canvas scroll animation for **BIGtoy Auto Care — Ultra F
 
 ## Project Structure
 
-- `index.html`, `styles.css`, `app.js` — Transparent glassmorphic top navigation, 118-frame scroll sequence (`frames/`), and storefront sections.
+- `index.html`, `styles.css`, `assets/scroll-experience.js` — Transparent glassmorphic top navigation, 118-frame scroll sequence (`frames/`), and storefront sections.
 - `frames/` — 118 studio product rotation & snow-foam frames (`ezgif-frame-001.jpg` – `ezgif-frame-118.jpg`).
 - `uploads/` — All local product, action, and brand PNG assets.
 - `shop-all/`, `product-detail*/`, `about-contact/`, `account-tracking/`, `checkout/` — Static HTML storefront subpages.
 - `vercel.json` — Static Vercel routing and long-lived asset cache headers.
-- `server.mjs` — Zero-dependency Node.js local development server.
+- `scripts/dev-server.mjs` — Zero-dependency Node.js local development server.
 
 ## Run Locally
 
