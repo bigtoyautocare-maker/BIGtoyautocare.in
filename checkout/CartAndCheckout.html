@@ -172,13 +172,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
-          <h2 class="font-headline text-headline-md text-pure-white">Payment Method</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-racing-red cursor-pointer"><input type="radio" name="pay" checked class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">UPI (GPay / PhonePe / Paytm)</span></label>
-            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer"><input type="radio" name="pay" class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">Credit / Debit Card</span></label>
-            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer"><input type="radio" name="pay" class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">Net Banking</span></label>
-            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer"><input type="radio" name="pay" class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">Cash on Delivery</span></label>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-md text-pure-white">Payment Method</h2>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-secondary-container border border-racing-red/50 font-label text-label-sm text-pure-white">
+              <span class="w-1.5 h-1.5 rounded-full bg-success"></span> COD Temporarily Enabled
+            </span>
           </div>
+          <div id="payment-options" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <label class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors">
+              <input type="radio" name="pay" value="UPI (GPay / PhonePe / Paytm)" class="text-racing-red focus:ring-racing-red">
+              <span class="font-label text-label-lg text-pure-white">UPI (GPay / PhonePe / Paytm)</span>
+            </label>
+            <label class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors">
+              <input type="radio" name="pay" value="Credit / Debit Card" class="text-racing-red focus:ring-racing-red">
+              <span class="font-label text-label-lg text-pure-white">Credit / Debit Card</span>
+            </label>
+            <label class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors">
+              <input type="radio" name="pay" value="Net Banking" class="text-racing-red focus:ring-racing-red">
+              <span class="font-label text-label-lg text-pure-white">Net Banking</span>
+            </label>
+            <label class="pay-option flex items-center justify-between gap-3 p-3 rounded-md bg-dark-surface-container-low border border-racing-red cursor-pointer transition-colors">
+              <span class="flex items-center gap-3">
+                <input type="radio" name="pay" value="Cash on Delivery (COD)" checked class="text-racing-red focus:ring-racing-red">
+                <span class="font-label text-label-lg text-pure-white">Cash on Delivery (COD)</span>
+              </span>
+              <span class="px-2 py-0.5 rounded bg-racing-red/20 text-bright-red font-label text-label-sm">Active</span>
+            </label>
+          </div>
+          <p id="cod-note" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant">
+            Cash on Delivery is temporarily enabled for all serviceable PIN codes across India. Pay via cash or doorstep UPI upon delivery.
+          </p>
         </section>
       </div>
 
@@ -228,7 +251,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('sum-total').textContent = '₹' + sub;
       }
     }
-    function placeOrder() { document.getElementById('order-confirm').classList.remove('hidden'); }
+    function syncPaymentUI() {
+      const options = document.querySelectorAll('.pay-option');
+      let selectedVal = '';
+      options.forEach(opt => {
+        const input = opt.querySelector('input[name="pay"]');
+        const isChecked = input && input.checked;
+        opt.classList.toggle('border-racing-red', isChecked);
+        opt.classList.toggle('border-dark-outline-variant', !isChecked);
+        if (isChecked) selectedVal = input.value;
+      });
+      const codNote = document.getElementById('cod-note');
+      if (codNote) codNote.classList.toggle('hidden', !selectedVal.includes('Cash on Delivery'));
+    }
+    document.querySelectorAll('input[name="pay"]').forEach(r => r.addEventListener('change', syncPaymentUI));
+    function placeOrder() {
+      const selected = document.querySelector('input[name="pay"]:checked');
+      const method = selected ? selected.value : 'Cash on Delivery (COD)';
+      const orderId = 'BT-' + Math.floor(100000 + Math.random() * 900000);
+      const box = document.getElementById('order-confirm');
+      box.innerHTML = `Order <strong>${orderId}</strong> placed via <strong>${method}</strong>! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.`;
+      box.classList.remove('hidden');
+    }
+    syncPaymentUI();
     loadCart();
   </script>
 

@@ -698,7 +698,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" onclick="toggleCartDrawer()" aria-label="Close cart" class="w-9 h-9 rounded-full bg-dark-surface-container-high text-pure-white flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div id="cart-items-list" class="flex-1 overflow-y-auto flex flex-col gap-gutter-md"></div>
-      <div class="border-t border-dark-outline-variant pt-gutter-md flex flex-col gap-gutter-md">
+      <div class="border-t border-dark-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+        <p class="font-body text-body-sm text-dark-on-surface-variant flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+          <span>Cash on Delivery (COD) temporarily available at checkout</span>
+        </p>
         <a href="/checkout/CartAndCheckout.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Proceed to Checkout <span class="material-symbols-outlined text-title-md">arrow_forward</span></a>
       </div>
     </aside>
