@@ -407,6 +407,28 @@ body {
   scroll-margin-top: 104px;
 }
 
+/* Mobile 2-column product card clamp & overflow protection (< 640px) */
+@media (max-width: 639px) {
+  .showcase-card {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .showcase-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .showcase-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
 .nav-action {
   display: inline-flex;
   align-items: center;
