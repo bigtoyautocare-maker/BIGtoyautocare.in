@@ -2,6 +2,8 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import registerHandler from "../api/auth/register.js";
+import loginHandler from "../api/auth/login.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -18,6 +20,41 @@ const MIME_TYPES = {
   ".json": "application/json; charset=utf-8",
 };
 
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString("utf8");
+      if (!raw) return resolve({});
+      try {
+        resolve(JSON.parse(raw));
+      } catch (err) {
+        reject(err);
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function makeVercelResAdapter(res) {
+  let statusCode = 200;
+  return {
+    status(code) {
+      statusCode = code;
+      return this;
+    },
+    json(payload) {
+      const body = JSON.stringify(payload);
+      res.writeHead(statusCode, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      res.end(body);
+    },
+  };
+}
+
 function resolveFilePath(urlPath) {
   if (urlPath === "/" || urlPath === "/home/BIGtoyAutocareHome.html") {
     return path.join(PROJECT_ROOT, "index.html");
@@ -31,8 +68,26 @@ function resolveFilePath(urlPath) {
   return resolvedPath;
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
+
+  if (urlPath === "/api/auth/register" || urlPath === "/api/auth/login") {
+    try {
+      req.body = await readJsonBody(req);
+    } catch {
+      res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: false, error: "Invalid JSON payload" }));
+      return;
+    }
+    const adaptedRes = makeVercelResAdapter(res);
+    if (urlPath === "/api/auth/register") {
+      await registerHandler(req, adaptedRes);
+    } else {
+      await loginHandler(req, adaptedRes);
+    }
+    return;
+  }
+
   const resolvedPath = resolveFilePath(urlPath);
 
   if (!resolvedPath) {

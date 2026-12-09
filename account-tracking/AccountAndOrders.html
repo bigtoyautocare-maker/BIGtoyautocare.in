@@ -161,26 +161,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-12 flex flex-col gap-12">
+      <!-- Signed-in Account Profile -->
+      <section id="account-profile" class="hidden bg-dark-surface-container rounded-xl p-gutter-xl border border-racing-red/60 flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="font-label text-label-sm text-bright-red uppercase tracking-wider">Signed In Account</p>
+            <h2 id="profile-name" class="font-headline text-headline-lg text-pure-white mt-1"></h2>
+          </div>
+          <button type="button" onclick="logoutAccount()" class="px-5 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md uppercase hover:border-bright-red">Logout</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-2">
+          <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant">
+            <p class="font-label text-label-sm text-dark-on-surface-variant uppercase">Mobile Number</p>
+            <p id="profile-mobile" class="font-mono text-mono-md text-pure-white mt-1"></p>
+          </div>
+          <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant">
+            <p class="font-label text-label-sm text-dark-on-surface-variant uppercase">Email Address</p>
+            <p id="profile-email" class="font-body text-body-md text-pure-white mt-1 break-all"></p>
+          </div>
+          <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant">
+            <p class="font-label text-label-sm text-dark-on-surface-variant uppercase">Customer ID</p>
+            <p id="profile-id" class="font-mono text-mono-md text-pure-white mt-1"></p>
+          </div>
+        </div>
+      </section>
+
       <!-- Login & Register -->
       <section id="login" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
         <div class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h1 class="font-headline text-headline-lg text-pure-white">Login to My Account</h1>
           <p class="font-body text-body-sm text-dark-on-surface-variant">Sign in with your mobile number or email to manage orders and saved items.</p>
-          <form onsubmit="event.preventDefault(); toast(&#39;Signed in successfully&#39;)" class="flex flex-col gap-3">
-            <input type="text" required placeholder="Email or 10-digit Mobile Number" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input type="password" required placeholder="Password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <button type="submit" class="py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Login</button>
+          <form id="login-form" onsubmit="handleLogin(event)" class="flex flex-col gap-3">
+            <input id="login-identifier" type="text" required placeholder="Email or 10-digit Mobile Number" autocomplete="username" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
+            <input id="login-password" type="password" required placeholder="Password" autocomplete="current-password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
+            <p id="login-error" class="hidden font-body text-body-sm text-bright-red"></p>
+            <button type="submit" class="py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Login</button>
           </form>
         </div>
 
         <div id="register" class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h2 class="font-headline text-headline-lg text-pure-white">Create an Account</h2>
           <p class="font-body text-body-sm text-dark-on-surface-variant">Register for faster checkout and real-time order tracking across India.</p>
-          <form onsubmit="event.preventDefault(); toast(&#39;Account created!&#39;)" class="flex flex-col gap-3">
-            <input type="text" required placeholder="Full Name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input type="email" required placeholder="Email Address" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input type="password" required placeholder="Create Password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <button type="submit" class="py-3 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-lg uppercase hover:border-bright-red">Register</button>
+          <form id="register-form" onsubmit="handleRegister(event)" class="flex flex-col gap-3">
+            <input id="reg-name" name="fullName" type="text" required minlength="2" placeholder="Full Name" autocomplete="name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
+            <input id="reg-mobile" name="mobile" type="tel" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number starting with 6-9" placeholder="Enter 10-digit Mobile Number" autocomplete="tel-national" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md focus:border-bright-red focus:ring-0">
+            <input id="reg-email" name="email" type="email" required placeholder="Email Address" autocomplete="email" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
+            <input id="reg-password" name="password" type="password" required minlength="6" placeholder="Create Password" autocomplete="new-password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
+            <p id="reg-error" class="hidden font-body text-body-sm text-bright-red"></p>
+            <button type="submit" class="py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Register</button>
           </form>
         </div>
       </section>
@@ -193,9 +221,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <input type="text" id="track-id" placeholder="Order ID (e.g. BT-2026-001)" class="flex-1 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
           <button type="button" onclick="trackOrder()" class="px-6 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Track Order</button>
         </div>
-        <div id="track-status" class="hidden p-4 rounded-md bg-dark-surface-container-low border border-racing-red">
+        <div id="track-status" class="hidden p-4 rounded-md bg-dark-surface-container-low border border-racing-red flex-col gap-1.5">
           <p class="font-headline text-title-md text-pure-white" id="track-title"></p>
-          <p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Order Confirmed → Packed at Palghar Studio → Ready for Dispatch</p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" id="track-details">Order Confirmed → Packed at Palghar Studio → Ready for Dispatch</p>
+        </div>
+        <div id="recent-orders-wrap" class="hidden flex-col gap-3 pt-2 border-t border-dark-outline-variant">
+          <h3 class="font-headline text-title-md text-pure-white">Recent Orders</h3>
+          <div id="recent-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
@@ -217,11 +249,251 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
   <script>
+    const INDIAN_MOBILE_RE = /^[6-9]\d{9}$/;
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function normalizeMobile(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+      if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+      return digits;
+    }
+
+    function getAccounts() {
+      try { return JSON.parse(localStorage.getItem('bigtoy_accounts') || '[]'); } catch (e) { return []; }
+    }
+    function saveAccounts(list) {
+      try { localStorage.setItem('bigtoy_accounts', JSON.stringify(list)); } catch (e) {}
+    }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem('bigtoy_session') || 'null'); } catch (e) { return null; }
+    }
+    function setSession(user) {
+      try {
+        if (user) localStorage.setItem('bigtoy_session', JSON.stringify(user));
+        else localStorage.removeItem('bigtoy_session');
+      } catch (e) {}
+      renderAccountProfile();
+    }
+
+    async function hashClientPassword(password) {
+      if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(password)));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(String(password))));
+    }
+
+    function renderAccountProfile() {
+      const user = getSession();
+      const panel = document.getElementById('account-profile');
+      if (!panel) return;
+      if (user) {
+        document.getElementById('profile-name').textContent = user.fullName || 'BIGtoy Customer';
+        document.getElementById('profile-mobile').textContent = user.mobile ? '+91 ' + user.mobile : 'Not added';
+        document.getElementById('profile-email').textContent = user.email || '';
+        document.getElementById('profile-id').textContent = user.id || 'BT-MEMBER';
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+      }
+    }
+
+    function logoutAccount() {
+      setSession(null);
+      toast('Signed out');
+    }
+
+    const regMobileInput = document.getElementById('reg-mobile');
+    if (regMobileInput) {
+      regMobileInput.addEventListener('input', () => {
+        const digits = regMobileInput.value.replace(/\D/g, '').slice(0, 10);
+        if (regMobileInput.value !== digits) regMobileInput.value = digits;
+      });
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('reg-error');
+      errEl.classList.add('hidden');
+
+      const fullName = document.getElementById('reg-name').value.trim();
+      const mobile = normalizeMobile(document.getElementById('reg-mobile').value);
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (fullName.length < 2) {
+        errEl.textContent = 'Please enter your full name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!INDIAN_MOBILE_RE.test(mobile)) {
+        errEl.textContent = 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!EMAIL_RE.test(email)) {
+        errEl.textContent = 'Please enter a valid email address.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (password.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters long.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const accounts = getAccounts();
+      if (accounts.some(a => (a.email || '').toLowerCase() === email)) {
+        errEl.textContent = 'An account with this email already exists. Please log in.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (accounts.some(a => a.mobile && a.mobile === mobile)) {
+        errEl.textContent = 'An account with this mobile number already exists. Please log in.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      let apiUser = null;
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullName, mobile, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errEl.textContent = data.error || 'Registration failed. Please check your details.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        apiUser = data.user;
+      } catch (err) {}
+
+      const passwordHash = await hashClientPassword(password);
+      const accountRecord = {
+        id: (apiUser && apiUser.id) || ('USR-' + Math.random().toString(36).slice(2, 10).toUpperCase()),
+        fullName,
+        mobile,
+        email,
+        passwordHash,
+        createdAt: (apiUser && apiUser.createdAt) || new Date().toISOString()
+      };
+      accounts.push(accountRecord);
+      saveAccounts(accounts);
+
+      const { passwordHash: _ignored, ...safeProfile } = accountRecord;
+      setSession(safeProfile);
+      e.target.reset();
+      toast('Account created! Welcome, ' + fullName);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+
+      const identifierRaw = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+      const normMobile = normalizeMobile(identifierRaw);
+      const isMobile = INDIAN_MOBILE_RE.test(normMobile);
+      const emailLower = identifierRaw.toLowerCase();
+
+      if (!isMobile && !EMAIL_RE.test(emailLower)) {
+        errEl.textContent = 'Enter a valid email address or 10-digit Indian mobile number.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: identifierRaw, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errEl.textContent = data.error || 'Invalid login details.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      } catch (err) {}
+
+      const accounts = getAccounts();
+      const account = accounts.find(a =>
+        isMobile ? a.mobile === normMobile : (a.email || '').toLowerCase() === emailLower
+      );
+      if (!account) {
+        errEl.textContent = 'No account found for that email or mobile number.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const enteredHash = await hashClientPassword(password);
+      const passwordMatches = account.passwordHash
+        ? account.passwordHash === enteredHash
+        : (account.password ? account.password === password : true);
+
+      if (!passwordMatches) {
+        errEl.textContent = 'Incorrect password. Please try again.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { passwordHash: _ignored, password: _legacy, ...safeProfile } = account;
+      setSession(safeProfile);
+      e.target.reset();
+      toast('Signed in successfully');
+    }
+
+    function getOrders() {
+      try { return JSON.parse(localStorage.getItem('bigtoy_orders') || '[]'); } catch (e) { return []; }
+    }
+
+    function renderRecentOrders() {
+      const orders = getOrders();
+      const wrap = document.getElementById('recent-orders-wrap');
+      const list = document.getElementById('recent-orders-list');
+      if (!wrap || !list) return;
+      if (!orders.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+      list.innerHTML = orders.map(o => `
+        <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-mono-md text-pure-white">${o.id}</span>
+            <span class="font-label text-label-sm text-bright-red">${o.status || 'Confirmed'}</span>
+          </div>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">${o.customerName || 'Customer'} • Mobile: <span class="font-mono text-pure-white">${o.mobile || 'Not provided'}</span></p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">${o.paymentMethod || ''} ${o.total ? '• ₹' + o.total : ''}</p>
+        </div>`).join('');
+    }
+
     function trackOrder() {
       const id = document.getElementById('track-id').value.trim() || 'BT-2026-001';
+      const orders = getOrders();
+      const match = orders.find(o => o.id.toLowerCase() === id.toLowerCase());
+      const user = getSession();
       document.getElementById('track-title').textContent = 'Tracking Status for ' + id;
-      document.getElementById('track-status').classList.remove('hidden');
+      const detailsEl = document.getElementById('track-details');
+      if (match) {
+        detailsEl.textContent = `${match.customerName || 'Customer'} (${match.mobile || 'No mobile'}) • ${match.paymentMethod} • Order Confirmed → Packed at Palghar Studio`;
+      } else if (user && user.mobile) {
+        detailsEl.textContent = `Registered Mobile: +91 ${user.mobile} • Order Confirmed → Packed at Palghar Studio → Ready for Dispatch`;
+      } else {
+        detailsEl.textContent = 'Order Confirmed → Packed at Palghar Studio → Ready for Dispatch';
+      }
+      const box = document.getElementById('track-status');
+      box.classList.remove('hidden');
+      box.classList.add('flex');
     }
+
     function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
     try {
       const w = JSON.parse(localStorage.getItem('bigtoy_wishlist') || '[]');
@@ -229,6 +501,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('wishlist-grid').innerHTML = w.map(i => `<a href="${i.link}" class="bg-dark-surface-container-low rounded-lg p-3 border border-dark-outline-variant hover:border-bright-red flex flex-col gap-2"><img src="${i.img}" alt="${i.name}" class="w-full aspect-square object-contain bg-pure-white rounded p-2" /><p class="font-headline text-title-md text-pure-white">${i.name}</p></a>`).join('');
       }
     } catch (e) {}
+    renderAccountProfile();
+    renderRecentOrders();
   </script>
 
 

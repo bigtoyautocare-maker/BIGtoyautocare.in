@@ -163,11 +163,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h2 class="font-headline text-headline-md text-pure-white">Shipping Address (India)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <input type="text" placeholder="Full Name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input type="tel" placeholder="10-digit Mobile Number" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
-            <input type="text" placeholder="House / Flat / Street Address" class="sm:col-span-2 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input type="text" placeholder="City / District" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input type="text" placeholder="6-digit PIN Code" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+            <input id="ship-name" type="text" placeholder="Full Name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input id="ship-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit Mobile Number" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+            <input id="ship-address" type="text" placeholder="House / Flat / Street Address" class="sm:col-span-2 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input id="ship-city" type="text" placeholder="City / District" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input id="ship-pin" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit PIN Code" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
           </div>
         </section>
 
@@ -272,15 +272,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
     document.querySelectorAll('input[name="pay"]').forEach(r => r.addEventListener('change', syncPaymentUI));
+    function prefillCustomerShipping() {
+      try {
+        const session = JSON.parse(localStorage.getItem('bigtoy_session') || 'null');
+        if (!session) return;
+        const nameEl = document.getElementById('ship-name');
+        const mobileEl = document.getElementById('ship-mobile');
+        if (nameEl && !nameEl.value && session.fullName) nameEl.value = session.fullName;
+        if (mobileEl && !mobileEl.value && session.mobile) mobileEl.value = session.mobile;
+      } catch (e) {}
+    }
     function placeOrder() {
       const selected = document.querySelector('input[name="pay"]:checked:not(:disabled)');
       const method = selected ? selected.value : 'UPI (GPay / PhonePe / Paytm)';
       const orderId = 'BT-' + Math.floor(100000 + Math.random() * 900000);
+      let session = null;
+      try { session = JSON.parse(localStorage.getItem('bigtoy_session') || 'null'); } catch (e) {}
+      const customerName = (document.getElementById('ship-name')?.value || session?.fullName || 'Guest Customer').trim();
+      const rawMob = (document.getElementById('ship-mobile')?.value || session?.mobile || '').replace(/\D/g, '');
+      const mobile = rawMob.length === 12 && rawMob.startsWith('91') ? rawMob.slice(2) : rawMob.slice(0, 10);
+      const totalText = document.getElementById('sum-total')?.textContent || '';
+      const total = Number(totalText.replace(/[^\d.]/g, '')) || 0;
+
+      try {
+        const orders = JSON.parse(localStorage.getItem('bigtoy_orders') || '[]');
+        orders.unshift({
+          id: orderId,
+          customerName,
+          mobile,
+          email: session?.email || '',
+          paymentMethod: method,
+          total,
+          status: 'Order Confirmed',
+          createdAt: new Date().toISOString()
+        });
+        localStorage.setItem('bigtoy_orders', JSON.stringify(orders));
+      } catch (e) {}
+
       const box = document.getElementById('order-confirm');
-      box.innerHTML = `Order <strong>${orderId}</strong> placed via <strong>${method}</strong>! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.`;
+      box.innerHTML = `Order <strong>${orderId}</strong> placed via <strong>${method}</strong>${mobile ? ` (Mobile: <span class="font-mono">${mobile}</span>)` : ''}! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.`;
       box.classList.remove('hidden');
     }
     syncPaymentUI();
+    prefillCustomerShipping();
     loadCart();
   </script>
 
