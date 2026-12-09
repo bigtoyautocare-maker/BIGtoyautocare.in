@@ -633,17 +633,9 @@ body {
   }
 }
 
-/* Studio HUD */
+/* Studio HUD (hidden per user request) */
 .studio-hud {
-  position: absolute;
-  left: 50%;
-  bottom: 1.35rem;
-  transform: translateX(-50%);
-  z-index: 20;
-  width: min(460px, 86vw);
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
+  display: none;
 }
 
 .hud-meta {
