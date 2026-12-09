@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account, Login, Wishlist &amp; Order Tracking — BIGtoy Autocare</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'racing-red': '#E10600',
+        'racing-red-deep': '#B30500',
+        'bright-red': '#FF2525',
+        'pure-white': '#FFFFFF',
+        'deep-black': '#080808',
+        'dark-charcoal': '#151515',
+        'light-grey': '#B8B8B8',
+        'border-grey': '#292929',
+        'success': '#16A34A',
+        'warning': '#F59E0B',
+        'light-primary': '#C80500',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E10600',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#292929',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F2F2F2',
+        'light-on-secondary-container': '#151515',
+        'light-tertiary': '#9E3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#080808',
+        'light-surface': '#FAFAFA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F4',
+        'light-surface-container': '#ECECEC',
+        'light-surface-container-high': '#E4E4E4',
+        'light-surface-container-highest': '#DADADA',
+        'light-on-surface': '#080808',
+        'light-on-surface-variant': '#4A4A4A',
+        'light-outline': '#737373',
+        'light-outline-variant': '#D4D4D4',
+        'dark-primary': '#FF2525',
+        'dark-on-primary': '#1B1B1B',
+        'dark-primary-container': '#E10600',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#FF6B6B',
+        'dark-on-secondary': '#3A0000',
+        'dark-secondary-container': '#3B0A0A',
+        'dark-on-secondary-container': '#FFDAD6',
+        'dark-tertiary': '#FFB695',
+        'dark-on-tertiary': '#571E00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#080808',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#080808',
+        'dark-surface-container-lowest': '#080808',
+        'dark-surface-container-low': '#151515',
+        'dark-surface-container': '#151515',
+        'dark-surface-container-high': '#1E1E1E',
+        'dark-surface-container-highest': '#262626',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#B8B8B8',
+        'dark-outline': '#8A8A8A',
+        'dark-outline-variant': '#292929',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-tilt': '200ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-tilt': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-tilt': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;family=Alata&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .btn-red-gradient { background: linear-gradient(135deg, #E10600 0%, #B30500 100%); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-racing-red selection:text-pure-white">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-40 bg-dark-surface-container-lowest border-b border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="/" class="flex items-center shrink-0"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-9 w-auto object-contain"></a>
+        <nav class="hidden lg:flex items-center gap-gutter-lg" aria-label="Main navigation">
+          <a href="/" class="font-label text-label-lg text-dark-on-surface hover:text-pure-white">Home</a>
+          <a href="../shop-all/ShopAllProducts.html" class="font-label text-label-lg text-dark-on-surface hover:text-pure-white">Shop All</a>
+          <a href="../about-contact/AboutAndContact.html#about" class="font-label text-label-lg text-dark-on-surface hover:text-pure-white">About Us</a>
+          <a href="../about-contact/AboutAndContact.html#contact" class="font-label text-label-lg text-dark-on-surface hover:text-pure-white">Contact Us</a>
+          <a href="../about-contact/AboutAndContact.html#faqs" class="font-label text-label-lg text-dark-on-surface hover:text-pure-white">FAQs</a>
+          <a href="../account-tracking/AccountAndOrders.html#tracking" class="font-label text-label-lg text-bright-red">Track Order</a>
+        </nav>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../checkout/CartAndCheckout.html" aria-label="Shopping cart" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full btn-red-gradient text-pure-white"><span class="material-symbols-outlined text-title-lg">shopping_bag</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-12 flex flex-col gap-12">
+      <!-- Login & Register -->
+      <section id="login" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+        <div class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-headline-lg text-pure-white">Login to My Account</h1>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Sign in with your mobile number or email to manage orders and saved items.</p>
+          <form onsubmit="event.preventDefault(); toast(&#39;Signed in successfully&#39;)" class="flex flex-col gap-3">
+            <input type="text" required placeholder="Email or 10-digit Mobile Number" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input type="password" required placeholder="Password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <button type="submit" class="py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Login</button>
+          </form>
+        </div>
+
+        <div id="register" class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-lg text-pure-white">Create an Account</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Register for faster checkout and real-time order tracking across India.</p>
+          <form onsubmit="event.preventDefault(); toast(&#39;Account created!&#39;)" class="flex flex-col gap-3">
+            <input type="text" required placeholder="Full Name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input type="email" required placeholder="Email Address" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input type="password" required placeholder="Create Password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <button type="submit" class="py-3 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-lg uppercase hover:border-bright-red">Register</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Order Tracking -->
+      <section id="tracking" class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-lg text-pure-white">Track Your Order</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant">Enter your BIGtoy Autocare Order ID and registered email or mobile number.</p>
+        <div class="flex flex-col sm:flex-row gap-3 max-w-2xl">
+          <input type="text" id="track-id" placeholder="Order ID (e.g. BT-2026-001)" class="flex-1 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+          <button type="button" onclick="trackOrder()" class="px-6 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Track Order</button>
+        </div>
+        <div id="track-status" class="hidden p-4 rounded-md bg-dark-surface-container-low border border-racing-red">
+          <p class="font-headline text-title-md text-pure-white" id="track-title"></p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Order Confirmed → Packed at Palghar Studio → Ready for Dispatch</p>
+        </div>
+      </section>
+
+      <!-- Wishlist -->
+      <section id="wishlist" class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-lg text-pure-white">My Wishlist</h2>
+        <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <p class="font-body text-body-md text-dark-on-surface-variant sm:col-span-2">Your wishlist is ready. Tap the heart icon on any of our 4 products to save it here.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-10">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col sm:flex-row items-center justify-between gap-4">
+        <a href="/"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-7 w-auto object-contain"></a>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">© 2026 BIGtoy Autocare • Virar West, Palghar, Maharashtra - 401303</p>
+      </div>
+    </footer>
+  </div>
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
+  <script>
+    function trackOrder() {
+      const id = document.getElementById('track-id').value.trim() || 'BT-2026-001';
+      document.getElementById('track-title').textContent = 'Tracking Status for ' + id;
+      document.getElementById('track-status').classList.remove('hidden');
+    }
+    function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
+    try {
+      const w = JSON.parse(localStorage.getItem('bigtoy_wishlist') || '[]');
+      if (w.length) {
+        document.getElementById('wishlist-grid').innerHTML = w.map(i => `<a href="${i.link}" class="bg-dark-surface-container-low rounded-lg p-3 border border-dark-outline-variant hover:border-bright-red flex flex-col gap-2"><img src="${i.img}" alt="${i.name}" class="w-full aspect-square object-contain bg-pure-white rounded p-2" /><p class="font-headline text-title-md text-pure-white">${i.name}</p></a>`).join('');
+      }
+    } catch (e) {}
+  </script>
+
+
+</body></html>

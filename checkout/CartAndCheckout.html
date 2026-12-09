@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart &amp; Checkout — BIGtoy Autocare</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'racing-red': '#E10600',
+        'racing-red-deep': '#B30500',
+        'bright-red': '#FF2525',
+        'pure-white': '#FFFFFF',
+        'deep-black': '#080808',
+        'dark-charcoal': '#151515',
+        'light-grey': '#B8B8B8',
+        'border-grey': '#292929',
+        'success': '#16A34A',
+        'warning': '#F59E0B',
+        'light-primary': '#C80500',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E10600',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#292929',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F2F2F2',
+        'light-on-secondary-container': '#151515',
+        'light-tertiary': '#9E3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#080808',
+        'light-surface': '#FAFAFA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F4',
+        'light-surface-container': '#ECECEC',
+        'light-surface-container-high': '#E4E4E4',
+        'light-surface-container-highest': '#DADADA',
+        'light-on-surface': '#080808',
+        'light-on-surface-variant': '#4A4A4A',
+        'light-outline': '#737373',
+        'light-outline-variant': '#D4D4D4',
+        'dark-primary': '#FF2525',
+        'dark-on-primary': '#1B1B1B',
+        'dark-primary-container': '#E10600',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#FF6B6B',
+        'dark-on-secondary': '#3A0000',
+        'dark-secondary-container': '#3B0A0A',
+        'dark-on-secondary-container': '#FFDAD6',
+        'dark-tertiary': '#FFB695',
+        'dark-on-tertiary': '#571E00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#080808',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#080808',
+        'dark-surface-container-lowest': '#080808',
+        'dark-surface-container-low': '#151515',
+        'dark-surface-container': '#151515',
+        'dark-surface-container-high': '#1E1E1E',
+        'dark-surface-container-highest': '#262626',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#B8B8B8',
+        'dark-outline': '#8A8A8A',
+        'dark-outline-variant': '#292929',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-tilt': '200ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-tilt': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-tilt': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;family=Alata&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .btn-red-gradient { background: linear-gradient(135deg, #E10600 0%, #B30500 100%); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-racing-red selection:text-pure-white">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-40 bg-dark-surface-container-lowest border-b border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="/" class="flex items-center shrink-0"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-9 w-auto object-contain"></a>
+        <div class="flex items-center gap-gutter-md">
+          <a href="../shop-all/ShopAllProducts.html" class="font-label text-label-md text-dark-on-surface-variant hover:text-pure-white">Continue Shopping</a>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-pure-white"><span class="material-symbols-outlined text-title-md text-bright-red">lock</span> Secure Checkout</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+        <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-headline-lg text-pure-white">Shopping Cart</h1>
+          <div id="checkout-cart-list" class="flex flex-col gap-gutter-sm"></div>
+        </section>
+
+        <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-pure-white">Shipping Address (India)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <input type="text" placeholder="Full Name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input type="tel" placeholder="10-digit Mobile Number" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+            <input type="text" placeholder="House / Flat / Street Address" class="sm:col-span-2 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input type="text" placeholder="City / District" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            <input type="text" placeholder="6-digit PIN Code" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+          </div>
+        </section>
+
+        <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-pure-white">Payment Method</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-racing-red cursor-pointer"><input type="radio" name="pay" checked class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">UPI (GPay / PhonePe / Paytm)</span></label>
+            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer"><input type="radio" name="pay" class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">Credit / Debit Card</span></label>
+            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer"><input type="radio" name="pay" class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">Net Banking</span></label>
+            <label class="flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer"><input type="radio" name="pay" class="text-racing-red focus:ring-racing-red"><span class="font-label text-label-lg text-pure-white">Cash on Delivery</span></label>
+          </div>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+        <div class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md sticky top-24">
+          <h2 class="font-headline text-headline-md text-pure-white">Order Summary</h2>
+          <div class="flex flex-col gap-2 text-body-md">
+            <div class="flex justify-between"><span class="text-dark-on-surface-variant">Subtotal</span><span id="sum-sub" class="text-pure-white tabular-nums">Editable</span></div>
+            <div class="flex justify-between"><span class="text-dark-on-surface-variant">Shipping</span><span class="text-pure-white">Calculated at dispatch</span></div>
+            <div class="border-t border-dark-outline-variant pt-3 mt-1 flex justify-between items-baseline">
+              <span class="font-headline text-title-lg text-pure-white">Total</span>
+              <span id="sum-total" class="font-headline text-headline-md text-pure-white tabular-nums">Editable</span>
+            </div>
+          </div>
+          <button type="button" onclick="placeOrder()" class="w-full py-3.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Place Order</button>
+          <div id="order-confirm" class="hidden p-4 rounded-md bg-dark-secondary-container border border-racing-red text-pure-white font-body text-body-sm">Order placed! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-10 mt-12">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col sm:flex-row items-center justify-between gap-4">
+        <a href="/"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-7 w-auto object-contain"></a>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">© 2026 BIGtoy Autocare • <a href="../about-contact/AboutAndContact.html#policies" class="hover:text-pure-white">Shipping, Returns, Privacy &amp; Terms</a></p>
+      </div>
+    </footer>
+  </div>
+  <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png">
+    const fallbackCart = [
+      { name: 'BIGtoy Autocare Lavender Fragrance Car & Bike Shampoo 200ml', price: null, qty: 1, img: '/uploads/17-7655e7.png' }
+    ];
+    function loadCart() {
+      let c = fallbackCart;
+      try { const s = localStorage.getItem('bigtoy_cart'); if (s && JSON.parse(s).length) c = JSON.parse(s); } catch (e) {}
+      document.getElementById('checkout-cart-list').innerHTML = c.map(i => `
+        <div class="flex items-center gap-4 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant">
+          <img src="${i.img}" alt="${i.name}" class="w-14 h-14 rounded bg-pure-white object-contain p-1" />
+          <div class="flex-1 min-w-0">
+            <p class="font-headline text-title-md text-pure-white truncate">${i.name}</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Qty: ${i.qty} • ${i.price ? '₹' + i.price : 'Price: Editable'}</p>
+          </div>
+        </div>`).join('');
+      const hasPrices = c.every(i => i.price);
+      if (hasPrices) {
+        const sub = c.reduce((a, b) => a + b.price * b.qty, 0);
+        document.getElementById('sum-sub').textContent = '₹' + sub;
+        document.getElementById('sum-total').textContent = '₹' + sub;
+      }
+    }
+    function placeOrder() { document.getElementById('order-confirm').classList.remove('hidden'); }
+    loadCart();
+  </script>
+
+
+</body></html>
