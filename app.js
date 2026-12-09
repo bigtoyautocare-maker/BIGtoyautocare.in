@@ -15,6 +15,7 @@
   const hudScrubberFill = document.getElementById("hud-scrubber-fill");
   const autoplayBtn = document.getElementById("autoplay-btn");
   const autoplayLabel = document.getElementById("autoplay-label");
+  const topChrome = document.querySelector(".top-chrome");
   const topNav = document.querySelector(".top-nav");
   const mobileToggleBtn = document.getElementById("mobile-menu-btn");
   const mobileMenuPanel = document.getElementById("mobile-menu-panel");
@@ -310,7 +311,7 @@
       e.preventDefault();
       setAutoScroll(false);
       closeAllMenus();
-      const navHeight = topNav ? topNav.offsetHeight : 64;
+      const navHeight = topChrome ? topChrome.offsetHeight : (topNav ? topNav.offsetHeight : 96);
       const top = targetEl.getBoundingClientRect().top + window.scrollY - navHeight + 2;
       window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     });

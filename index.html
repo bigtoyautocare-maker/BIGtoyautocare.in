@@ -174,8 +174,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
 
-  <!-- Unified Transparent Top Navigation Bar -->
-  <header class="top-nav">
+  <!-- Unified Top Announcement Bar + Transparent Navigation Bar -->
+  <div class="top-chrome">
+    <div class="top-announcement">
+      <p>BIGtoy AUTOCARE INDIA &nbsp;•&nbsp; pH-NEUTRAL CAR &amp; BIKE CARE FORMULATIONS</p>
+    </div>
+
+    <header class="top-nav">
     <a href="#hero" class="nav-brand" data-section>
       <img src="/uploads/bigtoy-logo.png" alt="BIGtoy Auto Care" class="nav-logo" />
     </a>
@@ -273,7 +278,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
       </button>
     </div>
-  </header>
+    </header>
+  </div>
 
   <!-- Mobile Transparent Section Menu -->
   <div id="mobile-menu-panel" class="mobile-menu-panel" aria-label="Mobile section menu">
@@ -372,14 +378,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Stitch BIGtoy Autocare Storefront (Remaining Sections Below Scroll Animation) -->
   <div class="flex flex-col bg-dark-surface text-dark-on-surface font-body" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Top Announcement Bar -->
-    <div class="bg-dark-surface-container-lowest border-t border-b border-dark-outline-variant py-2.5 px-gutter-md text-center">
-      <p class="font-label text-label-md text-dark-on-surface-variant tracking-wide" data-design-text-token="label-md">
-        BIGtoy AUTOCARE INDIA &nbsp;•&nbsp; pH-NEUTRAL CAR &amp; BIKE CARE FORMULATIONS
-      </p>
-    </div>
-
-    <main class="flex-1">
+    <main class="flex-1 border-t border-dark-outline-variant">
 
       <!-- 2. SHOP OUR PRODUCTS — 3D PRODUCT SHOWCASE (STRICTLY 4 PRODUCTS) -->
       <section id="showcase" data-nav-group="products" class="section-anchor max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section">
