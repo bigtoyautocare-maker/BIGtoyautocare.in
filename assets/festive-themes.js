@@ -14,9 +14,12 @@
         "Full-bleed starry midnight winter scenery with glowing Christmas trees, Santa sleigh across the moon, snowman, red & gold gifts, frosted glass sections & snowfall.",
       defaultGreeting: "🎄 MERRY CHRISTMAS FROM BIGtoy AUTOCARE  •  WINTER WONDERLAND EDITION",
       bgImage: "/uploads/themes/christmas-bg.jpg",
+      mobileBgImage: "/uploads/themes/christmas-mobile-bg.jpg",
       bgFallback: "linear-gradient(180deg, #060d20 0%, #0b1633 60%, #101f44 100%)",
       glassSurface: "rgba(9, 16, 36, 0.56)",
       glassCard: "rgba(12, 21, 46, 0.72)",
+      mobileGlassSurface: "rgba(9, 16, 36, 0.26)",
+      mobileGlassCard: "rgba(12, 21, 46, 0.54)",
       glassBorder: "rgba(255, 255, 255, 0.16)",
       hoverBorder: "rgba(252, 211, 77, 0.65)",
       hoverGlow: "0 14px 36px -8px rgba(225, 6, 0, 0.28), 0 0 22px rgba(252, 211, 77, 0.15)",
@@ -32,9 +35,12 @@
         "Scenic obsidian night sky with champagne-gold fireworks, warm mist horizon, frosted glass cards & golden starlight drift.",
       defaultGreeting: "✨ HAPPY NEW YEAR FROM BIGtoy AUTOCARE  •  GOLD STUDIO EDITION",
       bgImage: "/uploads/themes/newyear-bg.jpg",
+      mobileBgImage: "/uploads/themes/newyear-mobile-bg.jpg",
       bgFallback: "linear-gradient(180deg, #060812 0%, #111524 65%, #1c1912 100%)",
       glassSurface: "rgba(10, 12, 22, 0.58)",
       glassCard: "rgba(16, 18, 30, 0.74)",
+      mobileGlassSurface: "rgba(10, 12, 22, 0.28)",
+      mobileGlassCard: "rgba(16, 18, 30, 0.56)",
       glassBorder: "rgba(250, 204, 21, 0.20)",
       hoverBorder: "rgba(250, 204, 21, 0.68)",
       hoverGlow: "0 14px 36px -8px rgba(212, 175, 55, 0.28)",
@@ -50,9 +56,12 @@
         "Scenic royal indigo night backdrop with glowing brass diyas, warm golden lanterns, frosted cards & amber sparks.",
       defaultGreeting: "🪔 HAPPY DIWALI FROM BIGtoy AUTOCARE  •  FESTIVAL OF LIGHTS",
       bgImage: "/uploads/themes/diwali-bg.jpg",
+      mobileBgImage: "/uploads/themes/diwali-mobile-bg.jpg",
       bgFallback: "linear-gradient(180deg, #080710 0%, #151026 65%, #24160e 100%)",
       glassSurface: "rgba(13, 11, 24, 0.58)",
       glassCard: "rgba(20, 16, 34, 0.74)",
+      mobileGlassSurface: "rgba(13, 11, 24, 0.28)",
+      mobileGlassCard: "rgba(20, 16, 34, 0.56)",
       glassBorder: "rgba(245, 158, 11, 0.22)",
       hoverBorder: "rgba(251, 191, 36, 0.7)",
       hoverGlow: "0 14px 36px -8px rgba(245, 158, 11, 0.28)",
@@ -157,10 +166,11 @@
     );
   }
 
-  function getBackdropCss(preset, dimOpacity) {
+  function getBackdropCss(preset, dimOpacity, preferMobile) {
     const dim = dimOpacity != null ? dimOpacity : 0.36;
-    if (preset.bgImage) {
-      return `linear-gradient(180deg, rgba(5,9,20,${dim}) 0%, rgba(5,9,20,${(dim * 0.75).toFixed(2)}) 50%, rgba(5,9,20,${(dim + 0.14).toFixed(2)}) 100%), url('${preset.bgImage}')`;
+    const imgUrl = preferMobile && preset.mobileBgImage ? preset.mobileBgImage : preset.bgImage;
+    if (imgUrl) {
+      return `linear-gradient(180deg, rgba(5,9,20,${dim}) 0%, rgba(5,9,20,${(dim * 0.68).toFixed(2)}) 50%, rgba(5,9,20,${(dim + 0.12).toFixed(2)}) 100%), url('${imgUrl}')`;
     }
     return preset.bgFallback;
   }
@@ -173,9 +183,14 @@
       document.head.appendChild(varsEl);
     }
 
+    const desktopBg = getBackdropCss(preset, 0.34, false);
+    const mobileBg = getBackdropCss(preset, 0.20, true);
+    const mobSurface = preset.mobileGlassSurface || "rgba(10, 14, 28, 0.32)";
+    const mobCard = preset.mobileGlassCard || "rgba(14, 20, 38, 0.58)";
+
     varsEl.textContent = showBackdrop
       ? `
-      html, body, .bg-dark-surface {
+      html, body, .bg-dark-surface, .min-h-screen {
         background-color: transparent !important;
       }
       body > div, body > header, body > main, body > footer, body > section:not(#hero) {
@@ -185,6 +200,25 @@
       #hero {
         position: relative;
         z-index: 3;
+      }
+      #bigtoy-festive-bg {
+        position: fixed;
+        inset: 0;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100lvh;
+        min-height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+        background-color: #060c1d;
+        background-image: ${desktopBg};
+        background-size: cover;
+        background-position: center bottom;
+        background-repeat: no-repeat;
+        transform: translate3d(0, 0, 0);
+        -webkit-transform: translate3d(0, 0, 0);
       }
       .bg-dark-surface-container-low,
       .bg-dark-surface-container-lowest,
@@ -215,6 +249,26 @@
         background: rgba(8, 15, 34, 0.62) !important;
         border-color: ${preset.glassBorder} !important;
       }
+      @media (max-width: 767px) {
+        #bigtoy-festive-bg {
+          background-image: ${mobileBg} !important;
+          background-position: center center !important;
+          background-size: cover !important;
+        }
+        .bg-dark-surface-container-low,
+        .bg-dark-surface-container-lowest,
+        footer#footer {
+          background-color: ${mobSurface} !important;
+          backdrop-filter: blur(4px);
+          -webkit-backdrop-filter: blur(4px);
+        }
+        .bg-dark-surface-container,
+        .showcase-card {
+          background-color: ${mobCard} !important;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+        }
+      }
     `
       : `
       .showcase-card:hover, .tilt-card:hover {
@@ -242,17 +296,6 @@
         const bgEl = document.createElement("div");
         bgEl.id = "bigtoy-festive-bg";
         bgEl.setAttribute("aria-hidden", "true");
-        bgEl.style.cssText = `
-          position:fixed;
-          inset:0;
-          z-index:0;
-          pointer-events:none;
-          background-color:#060c1d;
-          background-image:${getBackdropCss(preset, 0.34)};
-          background-size:cover;
-          background-position:center bottom;
-          background-repeat:no-repeat;
-        `;
         document.body.insertBefore(bgEl, document.body.firstChild);
       }
     } else if (showBackdrop) {
