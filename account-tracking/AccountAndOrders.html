@@ -224,9 +224,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <input type="text" id="track-id" placeholder="Order ID (e.g. BT-2026-001)" class="flex-1 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
           <button type="button" onclick="trackOrder()" class="px-6 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Track Order</button>
         </div>
-        <div id="track-status" class="hidden p-4 rounded-md bg-dark-surface-container-low border border-racing-red flex-col gap-1.5">
+        <div id="track-status" class="hidden p-4 rounded-md bg-dark-surface-container-low border border-racing-red flex-col gap-2">
           <p class="font-headline text-title-md text-pure-white" id="track-title"></p>
           <p class="font-body text-body-sm text-dark-on-surface-variant" id="track-details">Order Confirmed → Packed at Palghar Studio → Ready for Dispatch</p>
+          <div id="track-cancel-box" class="hidden pt-2 border-t border-dark-outline-variant"></div>
         </div>
         <div id="recent-orders-wrap" class="hidden flex-col gap-3 pt-2 border-t border-dark-outline-variant">
           <h3 class="font-headline text-title-md text-pure-white">Recent Orders</h3>
@@ -496,6 +497,139 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function getOrders() {
       try { return JSON.parse(localStorage.getItem('bigtoy_orders') || '[]'); } catch (e) { return []; }
     }
+    function saveOrders(list) {
+      try { localStorage.setItem('bigtoy_orders', JSON.stringify(list)); } catch (e) {}
+    }
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getOrderHoursElapsed(order) {
+      if (!order || !order.createdAt) return 0;
+      const ms = Date.now() - new Date(order.createdAt).getTime();
+      if (!Number.isFinite(ms) || ms < 0) return 0;
+      return ms / (1000 * 60 * 60);
+    }
+
+    function getSupportWhatsapp() {
+      try {
+        const s = window.BIGtoyRuntime ? window.BIGtoyRuntime.getSiteSettings() : {};
+        return String(s.whatsappNumber || '919272000324').replace(/\D/g, '') || '919272000324';
+      } catch (e) {
+        return '919272000324';
+      }
+    }
+
+    function cancelOrderSelf(orderId, reasonInputId) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      const order = orders[idx];
+      if (order.status === 'Cancelled' || order.status === 'Refunded' || order.status === 'Delivered') return;
+      if (getOrderHoursElapsed(order) > 12) {
+        toast('12-hour window expired. Please send cancellation reason on WhatsApp.');
+        renderRecentOrders();
+        return;
+      }
+      const inputEl = document.getElementById(reasonInputId);
+      const reason = (inputEl ? inputEl.value.trim() : '') || 'Customer self-cancelled within 12 hours';
+      orders[idx].status = 'Cancelled';
+      orders[idx].cancelType = 'Self-Cancelled (Within 12 Hours)';
+      orders[idx].cancelReason = reason;
+      orders[idx].cancelledAt = new Date().toISOString();
+      orders[idx].refundStatus = (order.paymentMethod || '').includes('COD') ? 'Not Applicable (COD)' : 'Refund Pending';
+      saveOrders(orders);
+      toast('Order cancelled. Refund status marked for Owner review.');
+      renderRecentOrders();
+      const trackInput = document.getElementById('track-id');
+      if (trackInput && trackInput.value.trim().toLowerCase() === orderId.toLowerCase()) trackOrder();
+    }
+
+    function requestWhatsappCancel(orderId, reasonInputId) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      const order = orders[idx];
+      const inputEl = document.getElementById(reasonInputId);
+      const reason = inputEl ? inputEl.value.trim() : '';
+      if (reason.length < 4) {
+        toast('Please enter your cancellation reason first.');
+        if (inputEl) inputEl.focus();
+        return;
+      }
+      orders[idx].cancelRequested = true;
+      orders[idx].cancelType = 'WhatsApp Request (> 12 Hours)';
+      orders[idx].cancelReason = reason;
+      orders[idx].cancelRequestedAt = new Date().toISOString();
+      if (orders[idx].status !== 'Cancelled' && orders[idx].status !== 'Refunded') {
+        orders[idx].status = 'Refund Requested';
+      }
+      saveOrders(orders);
+
+      const waNum = getSupportWhatsapp();
+      const msg = [
+        `Hello BIGtoy Autocare Customer Care,`,
+        `I want to request cancellation for Order ${order.id} (placed >12 hours ago).`,
+        `Customer: ${order.customerName || order.name || 'Customer'} (${order.mobile || '-'})`,
+        `Amount: ₹${order.total || 0} • Ref: ${order.paymentReference || order.paymentMethod || '-'}`,
+        `Reason: ${reason}`
+      ].join('\n');
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      toast('Cancellation request logged & WhatsApp opened!');
+      renderRecentOrders();
+      const trackInput = document.getElementById('track-id');
+      if (trackInput && trackInput.value.trim().toLowerCase() === orderId.toLowerCase()) trackOrder();
+    }
+
+    function renderOrderCancelControls(order, prefix) {
+      const status = order.status || 'Confirmed';
+      if (status === 'Cancelled' || status === 'Refunded') {
+        return `
+          <div class="mt-2 pt-2 border-t border-dark-outline-variant text-xs space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-racing-red/20 text-bright-red font-semibold">Cancelled</span>
+              <span class="text-amber-300 font-semibold">Refund: ${escHtml(order.refundStatus || 'Refund Pending')}</span>
+            </div>
+            ${order.cancelReason ? `<p class="text-dark-on-surface-variant">Reason: ${escHtml(order.cancelReason)}</p>` : ''}
+            ${order.refundRef ? `<p class="text-emerald-400 font-mono">Refund Ref: ${escHtml(order.refundRef)}</p>` : ''}
+          </div>`;
+      }
+      if (order.cancelRequested || status === 'Refund Requested') {
+        return `
+          <div class="mt-2 pt-2 border-t border-dark-outline-variant text-xs space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">WhatsApp Cancellation Requested</span>
+            <p class="text-dark-on-surface-variant">Reason sent to support: ${escHtml(order.cancelReason || '')}</p>
+          </div>`;
+      }
+      if (status === 'Delivered') return '';
+
+      const hrs = getOrderHoursElapsed(order);
+      const reasonId = `${prefix}-reason-${order.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+      if (hrs <= 12) {
+        const remMin = Math.max(1, Math.round((12 - hrs) * 60));
+        const remLabel = `${Math.floor(remMin / 60)}h ${remMin % 60}m left`;
+        return `
+          <div class="mt-2 pt-2 border-t border-dark-outline-variant flex flex-col gap-2">
+            <p class="text-[11px] text-emerald-400">Self-cancellation available (${remLabel} inside 12-hour window)</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="${reasonId}" type="text" placeholder="Optional reason (e.g. Ordered by mistake)" class="flex-1 px-2.5 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white text-xs" />
+              <button type="button" onclick="cancelOrderSelf('${escHtml(order.id)}', '${reasonId}')" class="px-3 py-1.5 rounded bg-racing-red/20 border border-racing-red/60 text-bright-red hover:bg-racing-red hover:text-white font-label text-xs uppercase transition-colors cursor-pointer">Cancel Order</button>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="mt-2 pt-2 border-t border-dark-outline-variant flex flex-col gap-2">
+          <p class="text-[11px] text-amber-300">12-hour window passed. Send your reason on WhatsApp to Customer Care to request cancellation:</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="${reasonId}" type="text" placeholder="Enter reason for cancellation (required)" class="flex-1 px-2.5 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white text-xs" />
+            <button type="button" onclick="requestWhatsappCancel('${escHtml(order.id)}', '${reasonId}')" class="px-3 py-1.5 rounded bg-emerald-600/20 border border-emerald-500/60 text-emerald-300 hover:bg-emerald-600 hover:text-white font-label text-xs uppercase transition-colors cursor-pointer">Cancel via WhatsApp</button>
+          </div>
+        </div>`;
+    }
 
     function renderRecentOrders() {
       const orders = getOrders();
@@ -511,11 +645,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       list.innerHTML = orders.map(o => `
         <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-mono-md text-pure-white">${o.id}</span>
-            <span class="font-label text-label-sm text-bright-red">${o.status || 'Confirmed'}</span>
+            <span class="font-mono text-mono-md text-pure-white">${escHtml(o.id)}</span>
+            <span class="font-label text-label-sm ${o.status === 'Cancelled' ? 'text-dark-outline' : 'text-bright-red'}">${escHtml(o.status || 'Confirmed')}</span>
           </div>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">${o.customerName || 'Customer'} • Mobile: <span class="font-mono text-pure-white">${o.mobile || 'Not provided'}</span></p>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">${o.paymentMethod || ''} ${o.total ? '• ₹' + o.total : ''}</p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">${escHtml(o.customerName || o.name || 'Customer')} • Mobile: <span class="font-mono text-pure-white">${escHtml(o.mobile || 'Not provided')}</span></p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">${escHtml(o.paymentMethod || '')} ${o.total ? '• ₹' + o.total : ''} ${o.paymentReference ? '• Ref: ' + escHtml(o.paymentReference) : ''}</p>
+          ${renderOrderCancelControls(o, 'rec')}
         </div>`).join('');
     }
 
@@ -526,12 +661,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const user = getSession();
       document.getElementById('track-title').textContent = 'Tracking Status for ' + id;
       const detailsEl = document.getElementById('track-details');
+      const cancelBox = document.getElementById('track-cancel-box');
       if (match) {
-        detailsEl.textContent = `${match.customerName || 'Customer'} (${match.mobile || 'No mobile'}) • ${match.paymentMethod} • Order Confirmed → Packed at Palghar Studio`;
-      } else if (user && user.mobile) {
-        detailsEl.textContent = `Registered Mobile: +91 ${user.mobile} • Order Confirmed → Packed at Palghar Studio → Ready for Dispatch`;
+        detailsEl.textContent = `${match.customerName || match.name || 'Customer'} (${match.mobile || 'No mobile'}) • ${match.paymentMethod || ''} • Status: ${match.status || 'Confirmed'}`;
+        if (cancelBox) {
+          cancelBox.innerHTML = renderOrderCancelControls(match, 'trk');
+          cancelBox.classList.toggle('hidden', !cancelBox.innerHTML.trim());
+        }
       } else {
-        detailsEl.textContent = 'Order Confirmed → Packed at Palghar Studio → Ready for Dispatch';
+        if (cancelBox) cancelBox.classList.add('hidden');
+        if (user && user.mobile) {
+          detailsEl.textContent = `Registered Mobile: +91 ${user.mobile} • Order Confirmed → Packed at Palghar Studio → Ready for Dispatch`;
+        } else {
+          detailsEl.textContent = 'Order Confirmed → Packed at Palghar Studio → Ready for Dispatch';
+        }
       }
       const box = document.getElementById('track-status');
       box.classList.remove('hidden');

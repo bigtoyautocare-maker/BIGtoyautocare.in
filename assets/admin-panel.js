@@ -30,6 +30,7 @@
       "cms",
       "products",
       "orders",
+      "cancelled",
       "customers",
       "payments",
       "marketing",
@@ -37,13 +38,14 @@
       "analytics",
       "staff",
     ],
-    manager: ["overview", "cms", "products", "orders", "customers", "marketing", "analytics"],
-    staff: ["overview", "orders", "products"],
+    manager: ["overview", "cms", "products", "orders", "cancelled", "customers", "marketing", "analytics"],
+    staff: ["overview", "orders", "cancelled", "products"],
   };
 
   const NAV_ITEMS = [
     { id: "overview", label: "Dashboard", icon: "dashboard" },
     { id: "orders", label: "Orders", icon: "receipt_long" },
+    { id: "cancelled", label: "Cancelled Orders", icon: "cancel_presentation" },
     { id: "products", label: "Products", icon: "inventory_2" },
     { id: "customers", label: "Customers", icon: "group" },
     { id: "payments", label: "Payments", icon: "payments" },
@@ -150,17 +152,28 @@
     a.click();
   }
 
+  function getCancelledOrderCount() {
+    const orders = readJSON(STORAGE.ORDERS, []);
+    return orders.filter(
+      (o) => o.status === "Cancelled" || o.status === "Refund Requested" || o.cancelRequested
+    ).length;
+  }
+
   function renderNav() {
     const nav = document.getElementById("panel-nav");
     if (!nav) return;
+    const cancelCount = getCancelledOrderCount();
     nav.innerHTML = NAV_ITEMS.filter((item) => canAccess(item.id))
       .map(
         (item) => `
       <button type="button" data-tab="${item.id}" class="nav-tab ${
           activeTab === item.id ? "active" : "border-transparent text-dark-on-surface-variant hover:text-white hover:bg-dark-surface-container"
-        } border rounded-xl px-3 py-2.5 text-xs font-semibold flex items-center gap-2.5 shrink-0 lg:w-full text-left cursor-pointer transition-colors">
-        <span class="material-symbols-outlined text-[18px]">${item.icon}</span>
-        <span>${item.label}</span>
+        } border rounded-xl px-3 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shrink-0 lg:w-full text-left cursor-pointer transition-colors">
+        <span class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[18px]">${item.icon}</span>
+          <span>${item.label}</span>
+        </span>
+        ${item.id === "cancelled" && cancelCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-racing-red text-white text-[10px] font-bold">${cancelCount}</span>` : ""}
       </button>`
       )
       .join("");
@@ -623,6 +636,170 @@
     });
   }
 
+  function renderCancelledOrders(container) {
+    const allOrders = readJSON(STORAGE.ORDERS, []);
+    const cancelledList = allOrders
+      .map((o, idx) => ({ o, idx }))
+      .filter(({ o }) =>
+        o.status === "Cancelled" ||
+        o.status === "Refund Requested" ||
+        o.status === "Refunded" ||
+        Boolean(o.cancelRequested)
+      );
+
+    const pendingRefundItems = cancelledList.filter(
+      ({ o }) => o.refundStatus !== "Refunded" && o.status !== "Refunded" && !(o.paymentMethod || "").includes("COD")
+    );
+    const pendingRefundTotal = pendingRefundItems.reduce((s, { o }) => s + Number(o.total || 0), 0);
+    const refundedTotal = cancelledList
+      .filter(({ o }) => o.refundStatus === "Refunded" || o.status === "Refunded")
+      .reduce((s, { o }) => s + Number(o.total || 0), 0);
+
+    container.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-headline text-xl font-bold text-white">Cancelled Orders &amp; Customer Refund Queue</h2>
+          <p class="text-xs text-dark-on-surface-variant">Separate list of customer self-cancellations (&lt;12h) and WhatsApp cancel requests (&gt;12h) with payment/UTR details for fast refunds.</p>
+        </div>
+        <button type="button" id="export-cancelled-csv" class="px-4 py-2 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-xs font-semibold text-white cursor-pointer">Export Cancelled &amp; Refunds CSV</button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="panel-card p-4"><div class="text-[11px] uppercase text-dark-outline">Total Cancelled / Requests</div><div class="font-headline text-2xl font-bold text-white mt-1">${cancelledList.length}</div></div>
+        <div class="panel-card p-4"><div class="text-[11px] uppercase text-dark-outline">Pending Refunds</div><div class="font-headline text-2xl font-bold text-bright-red mt-1">${pendingRefundItems.length}</div></div>
+        <div class="panel-card p-4"><div class="text-[11px] uppercase text-dark-outline">Refund Due Amount</div><div class="font-headline text-2xl font-bold text-amber-400 mt-1">₹${pendingRefundTotal}</div></div>
+        <div class="panel-card p-4"><div class="text-[11px] uppercase text-dark-outline">Completed Refunds</div><div class="font-headline text-2xl font-bold text-emerald-400 mt-1">₹${refundedTotal}</div></div>
+      </div>
+
+      <div class="panel-card p-5 overflow-x-auto">
+        ${
+          cancelledList.length
+            ? `<table class="w-full text-left text-xs min-w-[960px]">
+                <thead class="text-dark-outline uppercase border-b border-dark-outline-variant">
+                  <tr>
+                    <th class="py-2 pr-3">Order ID &amp; Time</th>
+                    <th class="py-2 px-2">Customer &amp; Contact</th>
+                    <th class="py-2 px-2">Amount &amp; Paid Ref (UTR)</th>
+                    <th class="py-2 px-2">Cancel Type &amp; Reason</th>
+                    <th class="py-2 px-2">Refund Status</th>
+                    <th class="py-2 px-2">Refund Ref / UTR</th>
+                    <th class="py-2 pl-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant">
+                  ${cancelledList
+                    .map(({ o, idx }) => {
+                      const mobDigits = String(o.mobile || "").replace(/\D/g, "");
+                      const waMob = mobDigits.length === 10 ? "91" + mobDigits : mobDigits;
+                      const refStatus = o.status === "Refunded" ? "Refunded" : (o.refundStatus || ((o.paymentMethod || "").includes("COD") ? "Not Applicable (COD)" : "Refund Pending"));
+                      return `
+                        <tr>
+                          <td class="py-3 pr-3 font-semibold text-white">${esc(o.id)}<div class="text-[11px] text-dark-outline">${esc(o.cancelledAt ? o.cancelledAt.slice(0, 16).replace("T", " ") : (o.date || ""))}</div></td>
+                          <td class="py-3 px-2">
+                            <div class="font-semibold text-white">${esc(o.customerName || o.name || "Customer")}</div>
+                            <div class="text-[11px] text-dark-on-surface-variant">${esc(o.mobile || o.email || "-")}</div>
+                            ${waMob ? `<a href="https://wa.me/${esc(waMob)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-emerald-400 hover:underline">WhatsApp Customer →</a>` : ""}
+                          </td>
+                          <td class="py-3 px-2">
+                            <div class="font-bold text-white">₹${Number(o.total || 0)}</div>
+                            <div class="text-[11px] text-dark-on-surface-variant">${esc(o.paymentMethod || "Online")}</div>
+                            ${o.paymentReference ? `<div class="text-[11px] font-mono text-amber-300">UTR: ${esc(o.paymentReference)}</div>` : ""}
+                          </td>
+                          <td class="py-3 px-2 max-w-[220px]">
+                            <span class="px-1.5 py-0.5 rounded ${o.cancelRequested && o.status !== "Cancelled" && o.status !== "Refunded" ? "bg-amber-500/20 text-amber-300" : "bg-racing-red/20 text-bright-red"} text-[10px] font-semibold">${esc(o.cancelType || o.status || "Cancelled")}</span>
+                            <div class="text-[11px] text-dark-on-surface-variant mt-1 break-words">${esc(o.cancelReason || "No reason specified")}</div>
+                          </td>
+                          <td class="py-3 px-2">
+                            <select data-ref-status="${idx}" class="panel-input !w-36 !py-1">
+                              ${["Refund Pending", "Processing", "Refunded", "Not Applicable (COD)"]
+                                .map((st) => `<option value="${st}" ${refStatus === st ? "selected" : ""}>${st}</option>`)
+                                .join("")}
+                            </select>
+                          </td>
+                          <td class="py-3 px-2"><input data-ref-utr="${idx}" value="${esc(o.refundRef || "")}" placeholder="Refund UTR / Txn ID" class="panel-input !w-36 !py-1" /></td>
+                          <td class="py-3 pl-2 text-right space-x-1.5 whitespace-nowrap">
+                            ${o.status === "Refund Requested" ? `<button type="button" data-approve-cancel="${idx}" class="px-2.5 py-1.5 rounded bg-amber-600 text-white font-semibold cursor-pointer">Approve Cancel</button>` : ""}
+                            <button type="button" data-mark-refunded="${idx}" class="px-2.5 py-1.5 rounded bg-emerald-600 text-white font-semibold cursor-pointer">Mark Refunded</button>
+                            <button type="button" data-ref-save="${idx}" class="px-2.5 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-white font-semibold cursor-pointer">Save</button>
+                          </td>
+                        </tr>`;
+                    })
+                    .join("")}
+                </tbody>
+              </table>`
+            : `<p class="text-xs text-dark-outline">No cancelled orders or refund requests yet.</p>`
+        }
+      </div>
+    `;
+
+    const expBtn = container.querySelector("#export-cancelled-csv");
+    if (expBtn) {
+      expBtn.onclick = () => {
+        exportCSV(
+          "bigtoy-cancelled-refunds.csv",
+          ["Order ID", "Customer", "Mobile", "Amount", "Payment Method", "Paid Ref/UTR", "Cancel Type", "Cancel Reason", "Refund Status", "Refund Ref"],
+          cancelledList.map(({ o }) => [o.id, o.customerName || o.name, o.mobile, o.total, o.paymentMethod, o.paymentReference, o.cancelType, o.cancelReason, o.refundStatus, o.refundRef])
+        );
+      };
+    }
+
+    container.querySelectorAll("[data-ref-save]").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.refSave);
+        const list = readJSON(STORAGE.ORDERS, []);
+        if (!list[idx]) return;
+        const rStatus = container.querySelector(`[data-ref-status="${idx}"]`).value;
+        const rUtr = container.querySelector(`[data-ref-utr="${idx}"]`).value.trim();
+        list[idx].refundStatus = rStatus;
+        list[idx].refundRef = rUtr;
+        if (rStatus === "Refunded") {
+          list[idx].status = "Refunded";
+          list[idx].paymentStatus = "Refunded";
+        }
+        writeJSON(STORAGE.ORDERS, list);
+        logAction(`Updated refund for ${list[idx].id} -> ${rStatus}`);
+        toast("Refund details saved!");
+        renderNav();
+        renderCancelledOrders(container);
+      };
+    });
+
+    container.querySelectorAll("[data-approve-cancel]").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.approveCancel);
+        const list = readJSON(STORAGE.ORDERS, []);
+        if (!list[idx]) return;
+        list[idx].status = "Cancelled";
+        list[idx].cancelledAt = new Date().toISOString();
+        list[idx].refundStatus = (list[idx].paymentMethod || "").includes("COD") ? "Not Applicable (COD)" : "Refund Pending";
+        writeJSON(STORAGE.ORDERS, list);
+        logAction(`Approved WhatsApp cancel request for ${list[idx].id}`);
+        toast("Order cancelled & moved to Refund Pending!");
+        renderNav();
+        renderCancelledOrders(container);
+      };
+    });
+
+    container.querySelectorAll("[data-mark-refunded]").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.markRefunded);
+        const list = readJSON(STORAGE.ORDERS, []);
+        if (!list[idx]) return;
+        const rUtr = container.querySelector(`[data-ref-utr="${idx}"]`).value.trim();
+        list[idx].status = "Refunded";
+        list[idx].refundStatus = "Refunded";
+        list[idx].paymentStatus = "Refunded";
+        if (rUtr) list[idx].refundRef = rUtr;
+        list[idx].refundedAt = new Date().toISOString();
+        writeJSON(STORAGE.ORDERS, list);
+        logAction(`Marked order ${list[idx].id} as Refunded`);
+        toast("Order marked as Refunded!");
+        renderNav();
+        renderCancelledOrders(container);
+      };
+    });
+  }
+
   function renderOrders(container) {
     const orders = readJSON(STORAGE.ORDERS, []);
     container.innerHTML = `
@@ -698,9 +875,18 @@
         if (!list[idx]) return;
         list[idx].status = container.querySelector(`[data-ord-status="${idx}"]`).value;
         list[idx].trackingId = container.querySelector(`[data-ord-track="${idx}"]`).value.trim();
-        if (list[idx].status === "Refunded") list[idx].paymentStatus = "Refunded";
+        if (list[idx].status === "Cancelled") {
+          list[idx].cancelledAt = list[idx].cancelledAt || new Date().toISOString();
+          list[idx].cancelType = list[idx].cancelType || "Admin Cancelled";
+          list[idx].refundStatus = list[idx].refundStatus || ((list[idx].paymentMethod || "").includes("COD") ? "Not Applicable (COD)" : "Refund Pending");
+        }
+        if (list[idx].status === "Refunded") {
+          list[idx].paymentStatus = "Refunded";
+          list[idx].refundStatus = "Refunded";
+        }
         writeJSON(STORAGE.ORDERS, list);
         logAction(`Updated order ${list[idx].id} -> ${list[idx].status}`);
+        renderNav();
         toast("Order updated!");
       };
     });
@@ -1343,6 +1529,7 @@
       cms: renderCMS,
       products: renderProducts,
       orders: renderOrders,
+      cancelled: renderCancelledOrders,
       customers: renderCustomers,
       payments: renderPayments,
       marketing: renderMarketing,
