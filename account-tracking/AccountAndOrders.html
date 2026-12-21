@@ -402,6 +402,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       setSession(safeProfile);
       e.target.reset();
       toast('Account created! Welcome, ' + fullName);
+      redirectIfCheckoutRequested();
     }
 
     async function handleLogin(e) {
@@ -434,6 +435,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         e.target.reset();
         toast(admRes.admin.role.toUpperCase() + ' Access Unlocked!');
+        redirectIfCheckoutRequested();
         return;
       }
 
@@ -492,6 +494,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       setSession(safeProfile);
       e.target.reset();
       toast('Signed in successfully');
+      redirectIfCheckoutRequested();
+    }
+
+    function redirectIfCheckoutRequested() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('redirect') === 'checkout') {
+          setTimeout(() => {
+            window.location.href = '../checkout/CartAndCheckout.html';
+          }, 500);
+        }
+      } catch (e) {}
     }
 
     function getOrders() {

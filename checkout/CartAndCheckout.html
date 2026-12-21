@@ -158,7 +158,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h1 class="font-headline text-headline-lg text-pure-white">Shopping Cart</h1>
           <div id="checkout-cart-list" class="flex flex-col gap-gutter-sm"></div>
-          <p id="ship-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
+        </section>
+
+        <!-- Login Required Gate -->
+        <section id="checkout-auth-gate" class="hidden bg-dark-surface-container rounded-xl p-gutter-lg border border-racing-red flex-col gap-3">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-bright-red text-2xl shrink-0">lock_person</span>
+            <div>
+              <h2 class="font-headline text-title-lg text-pure-white">Login Required to Place Order</h2>
+              <p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Only logged-in BIGtoy Autocare customers can place orders, track deliveries, and manage cancellations/refunds.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="../account-tracking/AccountAndOrders.html?redirect=checkout#login" class="px-5 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider">Login to Place Order →</a>
+            <a href="../account-tracking/AccountAndOrders.html?redirect=checkout#register" class="px-5 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md uppercase hover:border-bright-red">Create Account</a>
+          </div>
+        </section>
+
+        <!-- Signed-in Checkout Badge -->
+        <section id="checkout-auth-ok" class="hidden bg-emerald-950/35 rounded-xl px-4 py-3 border border-emerald-500/40 items-center justify-between gap-2 text-xs">
+          <span class="text-emerald-300 font-semibold" id="checkout-auth-user">Signed in</span>
+          <a href="../account-tracking/AccountAndOrders.html" class="text-dark-on-surface-variant hover:text-pure-white underline">Switch Account</a>
         </section>
 
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
@@ -201,7 +221,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
             </label>
           </div>
-          <p id="ship-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
         </section>
       </div>
 
@@ -287,6 +306,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png">
     let currentCoupon = null;
     let pendingOrderDraft = null;
+
+    function getCustomerSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem('bigtoy_session') || 'null');
+        return s && s.id ? s : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function syncCheckoutAuthState() {
+      const session = getCustomerSession();
+      const gateEl = document.getElementById('checkout-auth-gate');
+      const okEl = document.getElementById('checkout-auth-ok');
+      const userLabel = document.getElementById('checkout-auth-user');
+      if (gateEl) {
+        gateEl.classList.toggle('hidden', Boolean(session));
+        gateEl.classList.toggle('flex', !session);
+      }
+      if (okEl) {
+        okEl.classList.toggle('hidden', !session);
+        okEl.classList.toggle('flex', Boolean(session));
+      }
+      if (userLabel && session) {
+        userLabel.textContent = `Logged in as ${session.fullName || 'Customer'}${session.mobile ? ' (+91 ' + session.mobile + ')' : ''}`;
+      }
+      updatePayButtonLabel();
+    }
 
     function getCartItems() {
       try {
@@ -422,6 +469,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function updatePayButtonLabel(finalTotal) {
       const btn = document.getElementById('checkout-pay-btn');
       if (!btn) return;
+      const session = getCustomerSession();
+      const items = getCartItems();
+      if (!session && items.length > 0) {
+        btn.disabled = false;
+        btn.textContent = 'Login Required to Place Order';
+        return;
+      }
       const selected = document.querySelector('input[name="pay"]:checked:not(:disabled)');
       const method = selected ? selected.value : '';
       const amt = typeof finalTotal === 'number'
@@ -682,17 +736,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return;
       }
 
+      const session = getCustomerSession();
+      if (!session) {
+        if (chkErr) {
+          chkErr.innerHTML = 'Please <a href="../account-tracking/AccountAndOrders.html?redirect=checkout#login" class="underline font-bold">login or create an account</a> first to place an order.';
+          chkErr.classList.remove('hidden');
+        }
+        const gateEl = document.getElementById('checkout-auth-gate');
+        if (gateEl) gateEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
       const shipping = validateShipping();
       if (!shipping) return;
 
       const selected = document.querySelector('input[name="pay"]:checked:not(:disabled)');
       const method = selected ? selected.value : 'UPI (GPay / PhonePe / Paytm)';
-      let session = null;
-      try { session = JSON.parse(localStorage.getItem('bigtoy_session') || 'null'); } catch (e) {}
 
       const draft = {
+        customerSession: {
+          id: session.id,
+          fullName: session.fullName || '',
+          email: session.email || '',
+          mobile: session.mobile || ''
+        },
         shipping,
-        email: session?.email || '',
+        email: session.email || '',
         items,
         coupon: currentCoupon,
         paymentMethod: method
@@ -788,6 +857,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
+    syncCheckoutAuthState();
     hydratePaymentSettings();
     prefillCustomerShipping();
     loadCart();

@@ -101,6 +101,15 @@ export default async function handler(req, res) {
     }
   }
 
+  const customerId = String(body?.customerSession?.id || "").trim();
+  if (!customerId) {
+    res.status(401).json({
+      ok: false,
+      error: "Please login to your BIGtoy account before placing an order.",
+    });
+    return;
+  }
+
   const shipping = body?.shipping || {};
   const fullName = String(shipping.name || "").trim();
   const mobileDigits = String(shipping.mobile || "").replace(/\D/g, "");
@@ -188,6 +197,7 @@ export default async function handler(req, res) {
     ok: true,
     order: {
       id: orderId,
+      customerId,
       date: new Date().toLocaleDateString("en-IN"),
       name: fullName,
       customerName: fullName,
