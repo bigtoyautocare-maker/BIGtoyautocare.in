@@ -158,6 +158,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h1 class="font-headline text-headline-lg text-pure-white">Shopping Cart</h1>
           <div id="checkout-cart-list" class="flex flex-col gap-gutter-sm"></div>
+          <p id="ship-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
         </section>
 
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
@@ -169,6 +170,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <input id="ship-city" type="text" placeholder="City / District" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
             <input id="ship-pin" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit PIN Code" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
           </div>
+          <p id="ship-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
         </section>
 
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
@@ -199,6 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
             </label>
           </div>
+          <p id="ship-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
         </section>
       </div>
 
@@ -219,11 +222,57 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span id="sum-total" class="font-headline text-headline-md text-pure-white tabular-nums">Editable</span>
             </div>
           </div>
-          <button type="button" onclick="placeOrder()" class="w-full py-3.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Place Order</button>
-          <div id="order-confirm" class="hidden p-4 rounded-md bg-dark-secondary-container border border-racing-red text-pure-white font-body text-body-sm">Order placed! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.</div>
+          <button id="checkout-pay-btn" type="button" onclick="placeOrder()" class="w-full py-3.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed">Proceed to Pay</button>
+          <p id="checkout-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
+          <div id="order-confirm" class="hidden p-4 rounded-md bg-emerald-950/50 border border-emerald-500/60 text-pure-white font-body text-body-sm">Order successful! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.</div>
         </div>
       </aside>
     </main>
+
+    <!-- Secure UPI Payment Step Modal (shown before order is confirmed) -->
+    <div id="upi-payment-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div class="w-full max-w-md bg-dark-surface-container border border-racing-red/60 rounded-2xl p-6 text-pure-white shadow-2xl space-y-4 my-auto">
+        <div class="flex items-start justify-between gap-3 border-b border-dark-outline-variant pb-3">
+          <div>
+            <p class="font-label text-[11px] uppercase tracking-wider text-bright-red">Step 2 of 2 • Complete UPI Payment</p>
+            <h3 class="font-headline text-xl font-bold text-pure-white mt-0.5">Pay <span id="upi-modal-amount" class="text-bright-red">₹0</span> via UPI</h3>
+          </div>
+          <button type="button" onclick="cancelPendingPayment()" aria-label="Cancel payment" class="w-8 h-8 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-pure-white flex items-center justify-center hover:border-bright-red">✕</button>
+        </div>
+
+        <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-xl p-4 flex flex-col items-center text-center gap-3">
+          <div class="bg-pure-white p-2.5 rounded-lg">
+            <img id="upi-qr-img" src="" alt="BIGtoy Autocare UPI Payment QR Code" onerror="this.parentElement.style.display='none'" class="w-44 h-44 object-contain" />
+          </div>
+          <div class="w-full space-y-1">
+            <p class="text-xs text-dark-on-surface-variant">Scan with GPay, PhonePe, Paytm or BHIM UPI</p>
+            <div class="flex items-center justify-center gap-2 bg-dark-surface-container rounded-lg px-3 py-2 border border-dark-outline-variant">
+              <span class="text-xs text-dark-on-surface-variant">UPI ID:</span>
+              <code id="upi-merchant-id" class="font-mono text-xs text-pure-white font-semibold">bigtoyautocare@upi</code>
+              <button type="button" onclick="copyUpiId()" class="text-[11px] text-bright-red font-semibold hover:underline">Copy</button>
+            </div>
+            <p id="upi-copy-msg" class="hidden text-[11px] text-emerald-400">UPI ID copied!</p>
+          </div>
+          <a id="upi-intent-link" href="#" class="w-full py-2.5 px-4 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-xs uppercase tracking-wider hover:border-bright-red inline-flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-base">account_balance_wallet</span>
+            <span>Open UPI App (GPay / PhonePe / Paytm)</span>
+          </a>
+        </div>
+
+        <form id="upi-verify-form" onsubmit="submitUpiUtr(event)" class="space-y-3 pt-1 border-t border-dark-outline-variant">
+          <div>
+            <label for="upi-utr-input" class="block text-xs font-semibold text-pure-white mb-1">Enter 12-Digit UPI Ref / UTR Number After Paying</label>
+            <input id="upi-utr-input" type="text" inputmode="numeric" maxlength="12" required placeholder="e.g. 435612345678 (12 digits)" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-sm" />
+            <p class="text-[11px] text-dark-on-surface-variant mt-1">Your order will be confirmed only after payment verification.</p>
+          </div>
+          <p id="upi-modal-err" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
+          <div class="flex gap-2">
+            <button type="button" onclick="cancelPendingPayment()" class="px-4 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-xs uppercase hover:text-pure-white">Cancel</button>
+            <button id="upi-confirm-btn" type="submit" class="flex-1 py-2.5 px-4 rounded-md btn-red-gradient text-pure-white font-label text-xs uppercase tracking-wider">Verify Payment &amp; Confirm Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <footer class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-10 mt-12">
       <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -236,53 +285,120 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="/assets/site-runtime.js"></script>
   <script src="/assets/admin-editor.js"></script>
   <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png">
-    const fallbackCart = [
-      { name: 'BIGtoy Autocare Lavender Fragrance Car & Bike Shampoo 200ml', price: 139, mrp: 149, qty: 1, img: '/uploads/17-7655e7.png' }
-    ];
-    function resolveCheckoutPricing(item) {
-      const fallback = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(item.name) : { price: 0, mrp: 0, discount: 0 };
-      const price = item.price && Number(item.price) > 0 ? Number(item.price) : fallback.price;
-      const mrp = item.mrp && Number(item.mrp) > 0 ? Number(item.mrp) : fallback.mrp;
-      const discount = window.BIGtoyPricing ? window.BIGtoyPricing.calcDiscountPercent(mrp, price) : 0;
-      return { price, mrp, discount };
+    let currentCoupon = null;
+    let pendingOrderDraft = null;
+
+    function getCartItems() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
     }
+
+    function saveCartItems(items) {
+      try { localStorage.setItem('bigtoy_cart', JSON.stringify(items)); } catch (e) {}
+      loadCart();
+    }
+
+    function updateCartQty(idx, delta) {
+      const items = getCartItems();
+      if (!items[idx]) return;
+      items[idx].qty = Math.max(1, Number(items[idx].qty || 1) + delta);
+      saveCartItems(items);
+    }
+
+    function removeCartItem(idx) {
+      const items = getCartItems();
+      items.splice(idx, 1);
+      saveCartItems(items);
+    }
+
+    function getPaymentConfig() {
+      let cfg = {
+        gatewayName: 'Razorpay / UPI Direct',
+        merchantUpiId: 'bigtoyautocare@upi',
+        keyId: '',
+        upiEnabled: true,
+        cardEnabled: true,
+        netBankingEnabled: true,
+        codEnabled: false
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem('bigtoy_payment_settings') || '{}');
+        cfg = { ...cfg, ...saved };
+      } catch (e) {}
+      return cfg;
+    }
+
+    function resolveCheckoutPricing(item) {
+      const fallback = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(item.name) : { id: 'custom', price: 0, mrp: 0, discount: 0 };
+      const price = fallback.price > 0 ? fallback.price : (Number(item.price) || 0);
+      const mrp = fallback.mrp > 0 ? fallback.mrp : (Number(item.mrp) || price);
+      const discount = window.BIGtoyPricing ? window.BIGtoyPricing.calcDiscountPercent(mrp, price) : 0;
+      return { id: fallback.id || item.id || 'custom', price, mrp, discount };
+    }
+
     function loadCart() {
-      let c = fallbackCart;
-      try { const s = localStorage.getItem('bigtoy_cart'); if (s && JSON.parse(s).length) c = JSON.parse(s); } catch (e) {}
+      const cart = getCartItems();
+      const listEl = document.getElementById('checkout-cart-list');
+      const payBtn = document.getElementById('checkout-pay-btn');
+
+      if (!cart.length) {
+        listEl.innerHTML = `
+          <div class="p-6 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-center space-y-3">
+            <p class="font-body text-body-md text-dark-on-surface-variant">Your shopping cart is currently empty.</p>
+            <a href="../shop-all/ShopAllProducts.html" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase">Shop BIGtoy Products →</a>
+          </div>`;
+        window.__btCartItems = [];
+        updateOrderTotals(0);
+        if (payBtn) payBtn.disabled = true;
+        return;
+      }
+
+      if (payBtn) payBtn.disabled = false;
       let sub = 0;
-      document.getElementById('checkout-cart-list').innerHTML = c.map(i => {
-        const { price, mrp, discount } = resolveCheckoutPricing(i);
-        if (price > 0) sub += price * i.qty;
+      const normalized = [];
+
+      listEl.innerHTML = cart.map((i, idx) => {
+        const { id, price, mrp, discount } = resolveCheckoutPricing(i);
+        const qty = Math.max(1, Number(i.qty || 1));
+        if (price > 0) sub += price * qty;
+        normalized.push({ id, name: i.name, qty, price: price || 0 });
         const priceDisplay = price > 0
           ? `${mrp > price ? `<span class="line-through text-dark-outline">₹${mrp}</span> ` : ''}<span class="text-pure-white font-semibold">₹${price}</span>${discount > 0 ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-racing-red text-pure-white font-label text-label-sm">${discount}% OFF</span>` : ''}`
-          : 'Price: Editable';
+          : 'Unavailable';
         return `
-        <div class="flex items-center gap-4 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant">
-          <img src="${i.img}" alt="${i.name}" class="w-14 h-14 rounded bg-pure-white object-contain p-1" />
+        <div class="flex items-center gap-3 sm:gap-4 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant">
+          <img src="${i.img}" alt="${i.name}" class="w-14 h-14 rounded bg-pure-white object-contain p-1 shrink-0" />
           <div class="flex-1 min-w-0">
             <p class="font-headline text-title-md text-pure-white truncate">${i.name}</p>
-            <p class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">Qty: ${i.qty} • ${priceDisplay}</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">₹${price} × ${qty} = <strong class="text-pure-white">₹${price * qty}</strong> (${priceDisplay})</p>
+            <div class="mt-2 flex items-center gap-2">
+              <div class="inline-flex items-center rounded bg-dark-surface-container border border-dark-outline-variant">
+                <button type="button" onclick="updateCartQty(${idx}, -1)" class="px-2.5 py-0.5 text-pure-white hover:text-bright-red text-sm">-</button>
+                <span class="px-2 font-mono text-xs text-pure-white tabular-nums">${qty}</span>
+                <button type="button" onclick="updateCartQty(${idx}, 1)" class="px-2.5 py-0.5 text-pure-white hover:text-bright-red text-sm">+</button>
+              </div>
+              <button type="button" onclick="removeCartItem(${idx})" class="text-xs text-dark-on-surface-variant hover:text-bright-red">Remove</button>
+            </div>
           </div>
         </div>`;
       }).join('');
-      let currentSub = 0, currentCartItems = [], appliedCoupon = null;
-      if (sub > 0) {
-        currentSub = sub;
-        updateOrderTotals(sub);
-      }
-      window.__btCartItems = cart.map(i => {
-        const p = resolveCheckoutPricing(i);
-        return { name: i.name, qty: i.qty, price: p.price || 0 };
-      });
+
+      window.__btCartItems = normalized;
+      updateOrderTotals(sub);
     }
-    let currentCoupon = null;
+
     function getCheckoutSub() {
       const txt = document.getElementById('sum-sub')?.textContent || '0';
       return Number(txt.replace(/[^\d.]/g, '')) || 0;
     }
+
     function updateOrderTotals(sub) {
       let discountAmt = 0;
-      if (currentCoupon) {
+      if (currentCoupon && sub > 0) {
         discountAmt = currentCoupon.type === 'percent'
           ? Math.round((sub * Number(currentCoupon.value || 0)) / 100)
           : Math.min(sub, Number(currentCoupon.value || 0));
@@ -297,9 +413,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         discRow.classList.add('hidden');
         discRow.classList.remove('flex');
       }
+      const finalTotal = Math.max(0, sub - discountAmt);
       document.getElementById('sum-sub').textContent = '₹' + sub;
-      document.getElementById('sum-total').textContent = '₹' + Math.max(0, sub - discountAmt);
+      document.getElementById('sum-total').textContent = '₹' + finalTotal;
+      updatePayButtonLabel(finalTotal);
     }
+
+    function updatePayButtonLabel(finalTotal) {
+      const btn = document.getElementById('checkout-pay-btn');
+      if (!btn) return;
+      const selected = document.querySelector('input[name="pay"]:checked:not(:disabled)');
+      const method = selected ? selected.value : '';
+      const amt = typeof finalTotal === 'number'
+        ? finalTotal
+        : (Number((document.getElementById('sum-total')?.textContent || '0').replace(/[^\d.]/g, '')) || 0);
+      if (method.includes('COD')) {
+        btn.textContent = amt > 0 ? `Place COD Order (₹${amt})` : 'Place COD Order';
+      } else {
+        btn.textContent = amt > 0 ? `Proceed to Pay ₹${amt}` : 'Proceed to Pay';
+      }
+    }
+
     function applyCoupon() {
       const code = (document.getElementById('coupon-code')?.value || '').trim().toUpperCase();
       const msgEl = document.getElementById('coupon-msg');
@@ -322,12 +456,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       msgEl.className = 'text-xs text-emerald-400';
       updateOrderTotals(getCheckoutSub());
     }
+
     function hydratePaymentSettings() {
-      let cfg = { upiEnabled: true, cardEnabled: true, netBankingEnabled: true, codEnabled: false };
-      try {
-        const saved = JSON.parse(localStorage.getItem('bigtoy_payment_settings') || '{}');
-        cfg = { ...cfg, ...saved };
-      } catch (e) {}
+      const cfg = getPaymentConfig();
       const map = [
         ['upi-option', cfg.upiEnabled],
         ['card-option', cfg.cardEnabled],
@@ -350,6 +481,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (badge) badge.textContent = cfg.codEnabled ? 'Online + COD Available' : 'Online Payments Only';
       syncPaymentUI();
     }
+
     function syncPaymentUI() {
       const options = document.querySelectorAll('.pay-option');
       options.forEach(opt => {
@@ -358,8 +490,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         opt.classList.toggle('border-racing-red', isChecked);
         opt.classList.toggle('border-dark-outline-variant', !isChecked);
       });
+      updatePayButtonLabel();
     }
     document.querySelectorAll('input[name="pay"]').forEach(r => r.addEventListener('change', syncPaymentUI));
+
+    const shipMobInput = document.getElementById('ship-mobile');
+    if (shipMobInput) {
+      shipMobInput.addEventListener('input', () => {
+        shipMobInput.value = shipMobInput.value.replace(/\D/g, '').slice(0, 10);
+      });
+    }
+    const shipPinInput = document.getElementById('ship-pin');
+    if (shipPinInput) {
+      shipPinInput.addEventListener('input', () => {
+        shipPinInput.value = shipPinInput.value.replace(/\D/g, '').slice(0, 6);
+      });
+    }
+    const utrInput = document.getElementById('upi-utr-input');
+    if (utrInput) {
+      utrInput.addEventListener('input', () => {
+        utrInput.value = utrInput.value.replace(/\D/g, '').slice(0, 12);
+      });
+    }
+
     function prefillCustomerShipping() {
       try {
         const session = JSON.parse(localStorage.getItem('bigtoy_session') || 'null');
@@ -370,50 +523,271 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (mobileEl && !mobileEl.value && session.mobile) mobileEl.value = session.mobile;
       } catch (e) {}
     }
-    function placeOrder() {
-      const selected = document.querySelector('input[name="pay"]:checked:not(:disabled)');
-      const method = selected ? selected.value : 'UPI (GPay / PhonePe / Paytm)';
-      const orderId = 'BT-' + Math.floor(100000 + Math.random() * 900000);
-      let session = null;
-      try { session = JSON.parse(localStorage.getItem('bigtoy_session') || 'null'); } catch (e) {}
-      const customerName = (document.getElementById('ship-name')?.value || session?.fullName || 'Guest Customer').trim();
-      const rawMob = (document.getElementById('ship-mobile')?.value || session?.mobile || '').replace(/\D/g, '');
-      const mobile = rawMob.length === 12 && rawMob.startsWith('91') ? rawMob.slice(2) : rawMob.slice(0, 10);
-      const addrParts = [
-        document.getElementById('ship-address')?.value?.trim(),
-        document.getElementById('ship-city')?.value?.trim(),
-        document.getElementById('ship-pin')?.value?.trim()
-      ].filter(Boolean);
-      const totalText = document.getElementById('sum-total')?.textContent || '';
-      const total = Number(totalText.replace(/[^\d.]/g, '')) || 0;
-      const discountAmount = Number((document.getElementById('sum-discount')?.textContent || '').replace(/[^\d.]/g, '')) || 0;
 
+    function validateShipping() {
+      const errBox = document.getElementById('ship-error');
+      const chkErr = document.getElementById('checkout-error');
+      if (errBox) errBox.classList.add('hidden');
+      if (chkErr) chkErr.classList.add('hidden');
+
+      const name = (document.getElementById('ship-name')?.value || '').trim();
+      const rawMob = (document.getElementById('ship-mobile')?.value || '').replace(/\D/g, '');
+      const mobile = rawMob.length === 12 && rawMob.startsWith('91') ? rawMob.slice(2) : rawMob;
+      const address = (document.getElementById('ship-address')?.value || '').trim();
+      const city = (document.getElementById('ship-city')?.value || '').trim();
+      const pin = (document.getElementById('ship-pin')?.value || '').trim();
+
+      let msg = '';
+      if (name.length < 2) msg = 'Please enter your full name for delivery.';
+      else if (!/^[6-9]\d{9}$/.test(mobile)) msg = 'Please enter a valid 10-digit Indian mobile number.';
+      else if (address.length < 5) msg = 'Please enter your complete house / flat / street address.';
+      else if (city.length < 2) msg = 'Please enter your city / district.';
+      else if (!/^\d{6}$/.test(pin)) msg = 'Please enter a valid 6-digit Indian PIN code.';
+
+      if (msg) {
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove('hidden');
+        }
+        if (chkErr) {
+          chkErr.textContent = msg;
+          chkErr.classList.remove('hidden');
+        }
+        return null;
+      }
+      return { name, mobile, address, city, pin };
+    }
+
+    function finalizeConfirmedOrder(order) {
       try {
         const orders = JSON.parse(localStorage.getItem('bigtoy_orders') || '[]');
-        orders.unshift({
-          id: orderId,
-          date: new Date().toLocaleDateString('en-IN'),
-          name: customerName,
-          customerName,
-          mobile,
-          email: session?.email || '',
-          address: addrParts.join(', '),
-          items: window.__btCartItems || [],
-          couponCode: currentCoupon ? currentCoupon.code : '',
-          discountAmount,
-          paymentMethod: method,
-          paymentStatus: method.includes('COD') ? 'Pending' : 'Paid',
-          total,
-          status: 'Pending',
-          createdAt: new Date().toISOString()
-        });
+        orders.unshift(order);
         localStorage.setItem('bigtoy_orders', JSON.stringify(orders));
+        localStorage.setItem('bigtoy_cart', JSON.stringify([]));
       } catch (e) {}
 
+      pendingOrderDraft = null;
+      document.getElementById('upi-payment-modal').classList.add('hidden');
+      loadCart();
+
       const box = document.getElementById('order-confirm');
-      box.innerHTML = `Order <strong>${orderId}</strong> placed via <strong>${method}</strong>${mobile ? ` (Mobile: <span class="font-mono">${mobile}</span>)` : ''}! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.`;
+      box.innerHTML = `
+        <div class="font-headline text-base font-bold text-emerald-400 mb-1">Order Successful! Payment Received.</div>
+        <div>Order <strong>${order.id}</strong> (₹${order.total}) confirmed via <strong>${order.paymentMethod}</strong>${order.paymentReference ? ` • Ref: <span class="font-mono">${order.paymentReference}</span>` : ''}. Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.</div>`;
       box.classList.remove('hidden');
     }
+
+    async function completeServerOrder(payload) {
+      const res = await fetch('/api/orders/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Could not confirm order.');
+      }
+      finalizeConfirmedOrder(data.order);
+    }
+
+    function loadRazorpaySdk() {
+      if (window.Razorpay) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Failed to load Razorpay payment window.'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function openUpiPaymentModal(amount, referenceId) {
+      const cfg = getPaymentConfig();
+      const upiId = (cfg.merchantUpiId || 'bigtoyautocare@upi').trim();
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('BIGtoy Autocare')}&tr=${encodeURIComponent(referenceId)}&tn=${encodeURIComponent('BIGtoy Order ' + referenceId)}&am=${encodeURIComponent(String(amount))}&cu=INR`;
+
+      document.getElementById('upi-modal-amount').textContent = '₹' + amount;
+      document.getElementById('upi-merchant-id').textContent = upiId;
+      document.getElementById('upi-intent-link').href = upiUri;
+      const qrEl = document.getElementById('upi-qr-img');
+      qrEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(upiUri);
+      document.getElementById('upi-utr-input').value = '';
+      document.getElementById('upi-modal-err').classList.add('hidden');
+      document.getElementById('upi-payment-modal').classList.remove('hidden');
+    }
+
+    function copyUpiId() {
+      const txt = document.getElementById('upi-merchant-id')?.textContent || '';
+      if (navigator.clipboard && txt) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      const m = document.getElementById('upi-copy-msg');
+      if (m) {
+        m.classList.remove('hidden');
+        setTimeout(() => m.classList.add('hidden'), 1800);
+      }
+    }
+
+    function cancelPendingPayment() {
+      pendingOrderDraft = null;
+      document.getElementById('upi-payment-modal').classList.add('hidden');
+      const chkErr = document.getElementById('checkout-error');
+      if (chkErr) {
+        chkErr.textContent = 'Payment cancelled — your order was not placed.';
+        chkErr.classList.remove('hidden');
+      }
+    }
+
+    async function submitUpiUtr(e) {
+      e.preventDefault();
+      if (!pendingOrderDraft) return;
+      const errEl = document.getElementById('upi-modal-err');
+      const btn = document.getElementById('upi-confirm-btn');
+      errEl.classList.add('hidden');
+      const utr = (document.getElementById('upi-utr-input')?.value || '').trim();
+      if (!/^\d{12}$/.test(utr)) {
+        errEl.textContent = 'Enter a valid 12-digit numeric UPI Reference / UTR number from your GPay / PhonePe / Paytm receipt.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Verifying Payment...';
+      try {
+        await completeServerOrder({
+          ...pendingOrderDraft,
+          paymentMode: 'upi_utr',
+          utr
+        });
+      } catch (err) {
+        errEl.textContent = err.message || 'Payment verification failed.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Payment & Confirm Order';
+      }
+    }
+
+    async function placeOrder() {
+      const items = window.__btCartItems || [];
+      const chkErr = document.getElementById('checkout-error');
+      const confirmBox = document.getElementById('order-confirm');
+      if (chkErr) chkErr.classList.add('hidden');
+      if (confirmBox) confirmBox.classList.add('hidden');
+
+      if (!items.length) {
+        if (chkErr) {
+          chkErr.textContent = 'Your cart is empty. Add products before proceeding to payment.';
+          chkErr.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const shipping = validateShipping();
+      if (!shipping) return;
+
+      const selected = document.querySelector('input[name="pay"]:checked:not(:disabled)');
+      const method = selected ? selected.value : 'UPI (GPay / PhonePe / Paytm)';
+      let session = null;
+      try { session = JSON.parse(localStorage.getItem('bigtoy_session') || 'null'); } catch (e) {}
+
+      const draft = {
+        shipping,
+        email: session?.email || '',
+        items,
+        coupon: currentCoupon,
+        paymentMethod: method
+      };
+
+      const cfg = getPaymentConfig();
+      const payBtn = document.getElementById('checkout-pay-btn');
+
+      // COD is only allowed when explicitly enabled in Owner Panel
+      if (method.includes('COD')) {
+        if (!cfg.codEnabled) {
+          if (chkErr) {
+            chkErr.textContent = 'Cash on Delivery is currently disabled.';
+            chkErr.classList.remove('hidden');
+          }
+          return;
+        }
+        payBtn.disabled = true;
+        try {
+          await completeServerOrder({ ...draft, paymentMode: 'cod', codEnabled: true });
+        } catch (err) {
+          chkErr.textContent = err.message;
+          chkErr.classList.remove('hidden');
+        } finally {
+          payBtn.disabled = false;
+        }
+        return;
+      }
+
+      payBtn.disabled = true;
+      payBtn.textContent = 'Initializing Secure Payment...';
+      try {
+        const payRes = await fetch('/api/payments/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items, coupon: currentCoupon, paymentMethod: method })
+        });
+        const payData = await payRes.json();
+        if (!payRes.ok || !payData.ok) {
+          throw new Error(payData.error || 'Could not initialize payment.');
+        }
+
+        if (payData.gateway === 'razorpay') {
+          await loadRazorpaySdk();
+          const rzp = new window.Razorpay({
+            key: payData.keyId,
+            amount: payData.amountPaise,
+            currency: payData.currency || 'INR',
+            name: 'BIGtoy Autocare',
+            description: 'Automotive Care Order',
+            order_id: payData.razorpayOrderId,
+            prefill: { name: shipping.name, contact: shipping.mobile, email: draft.email },
+            theme: { color: '#E10600' },
+            handler: async function (rpResp) {
+              try {
+                const ver = await fetch('/api/payments/verify', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(rpResp)
+                });
+                const verJson = await ver.json();
+                if (!ver.ok || !verJson.ok) throw new Error(verJson.error || 'Signature mismatch.');
+                await completeServerOrder({ ...draft, paymentMode: 'razorpay', razorpay: rpResp });
+              } catch (err) {
+                chkErr.textContent = err.message || 'Payment verification failed.';
+                chkErr.classList.remove('hidden');
+              }
+            }
+          });
+          rzp.on('payment.failed', function (resp) {
+            chkErr.textContent = resp?.error?.description || 'Payment failed. Order was not placed.';
+            chkErr.classList.remove('hidden');
+          });
+          rzp.open();
+          return;
+        }
+
+        // Direct Merchant UPI flow when Razorpay server keys are not configured
+        if (!method.toUpperCase().includes('UPI')) {
+          chkErr.textContent = 'Card & Net Banking require Razorpay API keys to be configured in Vercel. Please choose UPI (GPay / PhonePe / Paytm) to pay now.';
+          chkErr.classList.remove('hidden');
+          return;
+        }
+
+        pendingOrderDraft = draft;
+        openUpiPaymentModal(payData.amount, payData.referenceId);
+      } catch (err) {
+        chkErr.textContent = err.message || 'Payment initialization failed.';
+        chkErr.classList.remove('hidden');
+      } finally {
+        payBtn.disabled = false;
+        updatePayButtonLabel();
+      }
+    }
+
     hydratePaymentSettings();
     prefillCustomerShipping();
     loadCart();

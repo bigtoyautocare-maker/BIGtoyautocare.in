@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 import registerHandler from "../api/auth/register.js";
 import loginHandler from "../api/auth/login.js";
 import adminLoginHandler from "../api/admin/login.js";
+import createOrderHandler from "../api/orders/create.js";
+import createPaymentOrderHandler from "../api/payments/create-order.js";
+import verifyPaymentHandler from "../api/payments/verify.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -75,7 +78,14 @@ function resolveFilePath(urlPath) {
 const server = http.createServer(async (req, res) => {
   const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
 
-  if (urlPath === "/api/auth/register" || urlPath === "/api/auth/login" || urlPath === "/api/admin/login") {
+  if (
+    urlPath === "/api/auth/register" ||
+    urlPath === "/api/auth/login" ||
+    urlPath === "/api/admin/login" ||
+    urlPath === "/api/orders/create" ||
+    urlPath === "/api/payments/create-order" ||
+    urlPath === "/api/payments/verify"
+  ) {
     try {
       req.body = await readJsonBody(req);
     } catch {
@@ -88,6 +98,12 @@ const server = http.createServer(async (req, res) => {
       await registerHandler(req, adaptedRes);
     } else if (urlPath === "/api/admin/login") {
       await adminLoginHandler(req, adaptedRes);
+    } else if (urlPath === "/api/orders/create") {
+      await createOrderHandler(req, adaptedRes);
+    } else if (urlPath === "/api/payments/create-order") {
+      await createPaymentOrderHandler(req, adaptedRes);
+    } else if (urlPath === "/api/payments/verify") {
+      await verifyPaymentHandler(req, adaptedRes);
     } else {
       await loginHandler(req, adaptedRes);
     }
