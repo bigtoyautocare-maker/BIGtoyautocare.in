@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIGtoy Autocare — Owner Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'racing-red': '#E10600',
+            'racing-red-deep': '#B30500',
+            'bright-red': '#FF2525',
+            'pure-white': '#FFFFFF',
+            'deep-black': '#080808',
+            'dark-charcoal': '#151515',
+            'dark-surface-container': '#151515',
+            'dark-surface-container-high': '#1E1E1E',
+            'dark-outline-variant': '#292929',
+            'dark-on-surface-variant': '#B8B8B8',
+            'dark-outline': '#8A8A8A'
+          },
+          fontFamily: {
+            headline: ['Syne', 'sans-serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #080808; color: #FFFFFF; font-family: 'Inter', sans-serif; }
+    .btn-red { background: linear-gradient(135deg, #E10600 0%, #B30500 100%); }
+    .btn-red:hover { background: linear-gradient(135deg, #FF2525 0%, #E10600 100%); }
+    .panel-card { background: #151515; border: 1px solid #292929; border-radius: 14px; }
+    .panel-input {
+      background: #080808; border: 1px solid #292929; color: #FFFFFF;
+      border-radius: 8px; padding: 9px 12px; font-size: 13px; width: 100%;
+    }
+    .panel-input:focus { outline: none; border-color: #E10600; }
+    .nav-tab.active { background: linear-gradient(135deg, rgba(225,6,0,0.22), rgba(179,5,0,0.14)); border-color: #E10600; color: #FFFFFF; }
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-modal, #invoice-modal * { visibility: visible; }
+      #invoice-modal { position: absolute; inset: 0; background: #fff !important; color: #000 !important; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-racing-red selection:text-white">
+  <!-- AUTH GATE -->
+  <section id="admin-login-view" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top,rgba(225,6,0,0.18),#080808_55%)]">
+    <div class="w-full max-w-md panel-card p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-6">
+        <a href="/" class="inline-flex items-center gap-2">
+          <img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-10 w-auto object-contain" />
+        </a>
+        <span class="px-2.5 py-1 rounded-full bg-racing-red/15 border border-racing-red/40 text-bright-red text-[11px] font-semibold tracking-wider uppercase">Owner &amp; Staff Portal</span>
+      </div>
+
+      <h1 class="font-headline text-2xl font-bold text-white mb-1">BIGtoy Owner Control</h1>
+      <p class="text-xs text-dark-on-surface-variant mb-6">Restricted access for Website Owner, Managers, and authorized Staff only.</p>
+
+      <form id="panel-login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-dark-on-surface-variant uppercase tracking-wider mb-1.5">Admin / Staff Username</label>
+          <input id="panel-login-user" type="text" required autocomplete="username" placeholder="Enter Owner ID or Staff Username" class="panel-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-dark-on-surface-variant uppercase tracking-wider mb-1.5">Password</label>
+          <input id="panel-login-pass" type="password" required autocomplete="current-password" placeholder="Enter Password" class="panel-input" />
+        </div>
+        <div id="panel-2fa-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-amber-400 uppercase tracking-wider mb-1.5">2FA Security PIN</label>
+          <input id="panel-login-pin" type="password" inputmode="numeric" placeholder="Enter 4-6 digit 2FA PIN" class="panel-input" />
+        </div>
+        <p id="panel-login-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-lg px-3 py-2"></p>
+        <button type="submit" class="w-full py-3 rounded-lg btn-red text-white font-semibold text-sm tracking-wide uppercase transition-all cursor-pointer">
+          Sign In to Control Panel
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-dark-outline-variant">
+        <div class="text-[11px] text-dark-outline mb-2 font-semibold uppercase tracking-wider">3 Access Levels</div>
+        <div class="grid grid-cols-3 gap-2 text-[11px]">
+          <div class="bg-deep-black border border-dark-outline-variant rounded-lg p-2">
+            <div class="text-bright-red font-bold">1. Owner</div>
+            <div class="text-dark-on-surface-variant">100% Full Access</div>
+          </div>
+          <div class="bg-deep-black border border-dark-outline-variant rounded-lg p-2">
+            <div class="text-white font-bold">2. Manager</div>
+            <div class="text-dark-on-surface-variant">Products &amp; Orders</div>
+          </div>
+          <div class="bg-deep-black border border-dark-outline-variant rounded-lg p-2">
+            <div class="text-dark-on-surface-variant font-bold">3. Staff</div>
+            <div class="text-dark-on-surface-variant">Order Fulfillment</div>
+          </div>
+        </div>
+        <a href="/" class="mt-4 inline-flex items-center gap-1 text-xs text-dark-on-surface-variant hover:text-white">
+          <span class="material-symbols-outlined text-sm">arrow_back</span> Back to Storefront
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD SHELL -->
+  <div id="admin-dashboard-view" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-deep-black/95 backdrop-blur border-b border-dark-outline-variant px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2">
+          <img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-8 sm:h-9 w-auto object-contain" />
+        </a>
+        <div class="h-5 w-px bg-dark-outline-variant hidden sm:block"></div>
+        <div>
+          <div class="text-xs font-headline font-bold text-white leading-tight">Owner Panel</div>
+          <div id="panel-role-subtitle" class="text-[11px] text-dark-on-surface-variant">BIGtoy Autocare Control Center</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="panel-user-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="panel-user-label">nitpatil555</span>
+          <span id="panel-role-pill" class="px-1.5 py-0.5 rounded bg-racing-red text-white text-[10px] font-bold uppercase">OWNER</span>
+        </span>
+        <a href="/" class="px-3 py-1.5 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-xs font-medium text-white hover:border-bright-red inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">open_in_new</span> Storefront
+        </a>
+        <button id="panel-logout-btn" type="button" class="px-3 py-1.5 rounded-lg bg-dark-surface-container border border-dark-outline-variant text-xs font-medium text-dark-on-surface-variant hover:text-white cursor-pointer">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex flex-col lg:flex-row max-w-[1440px] w-full mx-auto">
+      <aside class="lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-dark-outline-variant p-3 sm:p-4 bg-deep-black">
+        <nav id="panel-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <!-- Populated dynamically based on RBAC -->
+        </nav>
+      </aside>
+
+      <main id="panel-content" class="flex-1 p-4 sm:p-6 space-y-6 min-w-0">
+        <!-- Active module renders here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="panel-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-dark-surface-container-high border border-racing-red text-white text-xs font-semibold shadow-2xl"></div>
+
+  <!-- PRINTABLE INVOICE MODAL -->
+  <div id="invoice-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-black rounded-xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto">
+      <div id="invoice-body"></div>
+      <div class="no-print mt-6 flex justify-end gap-2 border-t border-gray-200 pt-4">
+        <button type="button" id="invoice-close-btn" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 cursor-pointer">Close</button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-[#E10600] text-white text-xs font-semibold cursor-pointer">Print / Save PDF Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/pricing.js"></script>
+  <script src="/assets/site-runtime.js"></script>
+  <script src="/assets/admin-editor.js"></script>
+  <script src="/assets/admin-panel.js"></script>
+</body>
+</html>

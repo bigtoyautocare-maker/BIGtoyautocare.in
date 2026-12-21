@@ -60,6 +60,9 @@ function resolveFilePath(urlPath) {
   if (urlPath === "/" || urlPath === "/home/BIGtoyAutocareHome.html") {
     return path.join(PROJECT_ROOT, "index.html");
   }
+  if (urlPath === "/admin" || urlPath === "/admin/") {
+    return path.join(PROJECT_ROOT, "admin", "index.html");
+  }
 
   const relativePath = urlPath.replace(/^\/+/, "");
   const resolvedPath = path.resolve(PROJECT_ROOT, relativePath);

@@ -168,7 +168,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-label text-label-sm text-bright-red uppercase tracking-wider">Signed In Account</p>
             <h2 id="profile-name" class="font-headline text-headline-lg text-pure-white mt-1"></h2>
           </div>
-          <button type="button" onclick="logoutAccount()" class="px-5 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md uppercase hover:border-bright-red">Logout</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="profile-admin-link" href="/admin/index.html" class="hidden px-5 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase">Open Owner Panel →</a>
+            <button type="button" onclick="logoutAccount()" class="px-5 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md uppercase hover:border-bright-red">Logout</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-2">
           <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant">
@@ -249,6 +252,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
   <script src="/assets/pricing.js"></script>
+  <script src="/assets/site-runtime.js"></script>
   <script src="/assets/admin-editor.js"></script>
   <script>
     const INDIAN_MOBILE_RE = /^[6-9]\d{9}$/;
@@ -297,6 +301,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('profile-id').textContent = user.id || 'BT-MEMBER';
         panel.classList.remove('hidden');
         panel.classList.add('flex');
+        const admLink = document.getElementById('profile-admin-link');
+        if (admLink) {
+          const isPanel = window.BIGtoyAdmin && window.BIGtoyAdmin.isAnyPanelUser && window.BIGtoyAdmin.isAnyPanelUser();
+          admLink.classList.toggle('hidden', !isPanel);
+        }
       } else {
         panel.classList.add('hidden');
         panel.classList.remove('flex');
@@ -402,13 +411,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const identifierRaw = document.getElementById('login-identifier').value.trim();
       const password = document.getElementById('login-password').value;
 
-      // Owner / Admin authentication check (nitpatil555)
-      if (identifierRaw.toLowerCase() === 'nitpatil555') {
+      // Owner / Manager / Staff authentication check
+      let staffUsers = [];
+      try { staffUsers = JSON.parse(localStorage.getItem('bigtoy_staff_accounts') || '[]'); } catch (err) {}
+      const isStaffLogin = staffUsers.some(u => (u.username || '').toLowerCase() === identifierRaw.toLowerCase());
+      if (identifierRaw.toLowerCase() === 'nitpatil555' || isStaffLogin) {
         const admRes = window.BIGtoyAdmin
           ? await window.BIGtoyAdmin.loginAdmin(identifierRaw, password)
           : { ok: false, error: 'Admin login module unavailable.' };
         if (!admRes.ok) {
-          errEl.textContent = admRes.error || 'Invalid owner ID or password.';
+          errEl.textContent = admRes.error || 'Invalid credentials.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -416,11 +428,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           id: admRes.admin.id,
           fullName: admRes.admin.fullName,
           mobile: '',
-          email: 'Owner Edit Mode Active',
-          role: 'owner',
+          email: admRes.admin.role.toUpperCase() + ' Control Active',
+          role: admRes.admin.role,
         });
         e.target.reset();
-        toast('Owner Edit Mode Unlocked!');
+        toast(admRes.admin.role.toUpperCase() + ' Access Unlocked!');
         return;
       }
 
@@ -454,6 +466,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       );
       if (!account) {
         errEl.textContent = 'No account found for that email or mobile number.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (account.blocked) {
+        errEl.textContent = 'Your account has been restricted by store support.';
         errEl.classList.remove('hidden');
         return;
       }

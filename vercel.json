@@ -7,6 +7,14 @@
     {
       "source": "/home/BIGtoyAutocareHome.html",
       "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/index.html"
     }
   ],
   "headers": [

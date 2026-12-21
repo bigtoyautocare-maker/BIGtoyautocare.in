@@ -7,6 +7,10 @@
   const OWNER_PASS_SHA256 =
     "4a22e54594ee1cfce5e448c6fa7aa7e5638b563d15fb94128173e0c60257d2b1";
   const ADMIN_SESSION_KEY = "bigtoy_admin_session";
+  const STAFF_ACCOUNTS_KEY = "bigtoy_staff_accounts";
+  const ADMIN_SECURITY_KEY = "bigtoy_admin_security";
+  const ACTIVITY_LOG_KEY = "bigtoy_admin_activities";
+  const LOGIN_HISTORY_KEY = "bigtoy_admin_logins";
   const PAGE_TEXT_KEY = "bigtoy_page_text::" + window.location.pathname;
   const PAGE_IMG_KEY = "bigtoy_page_imgs::" + window.location.pathname;
 
@@ -17,13 +21,32 @@
     if (typeof localStorage === "undefined") return null;
     try {
       const s = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || "null");
-      if (s && s.username === OWNER_USERNAME && s.role === "owner") return s;
+      if (s && s.role && ["owner", "manager", "staff"].includes(s.role)) return s;
     } catch (e) {}
     return null;
   }
 
   function isAdmin() {
+    const s = getAdminSession();
+    return Boolean(s && (s.role === "owner" || s.role === "manager"));
+  }
+
+  function isAnyPanelUser() {
     return Boolean(getAdminSession());
+  }
+
+  function recordLoginAndActivity(username, role, action) {
+    if (typeof localStorage === "undefined") return;
+    try {
+      if (action === "login") {
+        const logins = JSON.parse(localStorage.getItem(LOGIN_HISTORY_KEY) || "[]");
+        logins.unshift({ username, role, time: new Date().toISOString() });
+        localStorage.setItem(LOGIN_HISTORY_KEY, JSON.stringify(logins.slice(0, 50)));
+      }
+      const logs = JSON.parse(localStorage.getItem(ACTIVITY_LOG_KEY) || "[]");
+      logs.unshift({ username, role, action, time: new Date().toISOString() });
+      localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(logs.slice(0, 80)));
+    } catch (e) {}
   }
 
   async function sha256Hex(text) {
@@ -36,34 +59,54 @@
     return "";
   }
 
-  async function loginAdmin(username, password) {
+  async function loginAdmin(username, password, twoFactorPin) {
     const cleanUser = String(username || "").trim().toLowerCase();
     const rawPass = String(password || "");
     if (!cleanUser || !rawPass) {
-      return { ok: false, error: "Enter owner ID and password." };
+      return { ok: false, error: "Enter user ID and password." };
     }
 
+    const hash = await sha256Hex(rawPass);
+
+    // Check custom Owner security overrides (password change / 2FA PIN)
+    let sec = {};
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: cleanUser, password: rawPass }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ok && data.admin) {
-          saveAdminSession(data.admin);
-          return { ok: true, admin: data.admin };
-        }
-      } else if (res.status === 401 || res.status === 400) {
-        const data = await res.json().catch(() => ({}));
-        return { ok: false, error: data.error || "Invalid owner ID or password." };
-      }
+      sec = JSON.parse(localStorage.getItem(ADMIN_SECURITY_KEY) || "{}");
     } catch (e) {}
 
-    // Offline/static fallback check using SHA-256 hash comparison
-    const hash = await sha256Hex(rawPass);
-    if (cleanUser === OWNER_USERNAME && hash === OWNER_PASS_SHA256) {
+    if (cleanUser === OWNER_USERNAME) {
+      const expectedHash = sec.ownerPassSha256 || sec.ownerPassHash || OWNER_PASS_SHA256;
+      let valid = hash === expectedHash;
+
+      if (!valid && !sec.ownerPassSha256 && !sec.ownerPassHash) {
+        try {
+          const res = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: cleanUser, password: rawPass }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.ok) valid = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!valid) {
+        return { ok: false, error: "Invalid owner ID or password." };
+      }
+
+      if (sec.twoFactorEnabled && (sec.twoFactorPinHash || sec.twoFactorPin)) {
+        const pinClean = String(twoFactorPin || "").trim();
+        const pinHash = pinClean ? await sha256Hex(pinClean) : "";
+        const pinValid = sec.twoFactorPinHash
+          ? pinHash === sec.twoFactorPinHash
+          : pinClean === String(sec.twoFactorPin);
+        if (!pinValid) {
+          return { ok: false, needs2FA: true, error: "Enter your valid Owner 2FA PIN." };
+        }
+      }
+
       const admin = {
         id: "OWNER-NITPATIL555",
         username: OWNER_USERNAME,
@@ -72,10 +115,33 @@
         signedInAt: new Date().toISOString(),
       };
       saveAdminSession(admin);
+      recordLoginAndActivity(admin.username, admin.role, "login");
       return { ok: true, admin };
     }
 
-    return { ok: false, error: "Invalid owner ID or password." };
+    // Check Staff / Admin / Manager accounts created in Owner Panel
+    try {
+      const staff = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
+      const found = staff.find(
+        (u) => (u.username || "").toLowerCase() === cleanUser && u.active !== false
+      );
+      const storedHash = found && (found.passwordHash || found.passHash);
+      if (found && storedHash === hash) {
+        const admin = {
+          id: found.id,
+          username: found.username,
+          role: found.role || "staff",
+          fullName: found.fullName || found.username,
+          assignedTasks: found.assignedTasks || [],
+          signedInAt: new Date().toISOString(),
+        };
+        saveAdminSession(admin);
+        recordLoginAndActivity(admin.username, admin.role, "login");
+        return { ok: true, admin };
+      }
+    } catch (e) {}
+
+    return { ok: false, error: "Invalid owner/staff ID or password." };
   }
 
   function saveAdminSession(admin) {
@@ -446,9 +512,12 @@
   }
 
   function mountAdminToolbar() {
-    if (!isAdmin()) return;
+    const session = getAdminSession();
+    if (!session) return;
+    if (window.location.pathname.startsWith("/admin")) return;
     if (document.getElementById("bigtoy-admin-bar")) return;
 
+    const canEditContent = session.role === "owner" || session.role === "manager";
     const bar = document.createElement("div");
     bar.id = "bigtoy-admin-bar";
     bar.style.cssText =
@@ -456,25 +525,32 @@
     bar.innerHTML = `
       <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#FF2525;padding-left:4px;">
         <span style="width:7px;height:7px;border-radius:50%;background:#16A34A;"></span>
-        Owner: ${OWNER_USERNAME}
+        ${session.role.toUpperCase()}: ${session.username}
       </span>
-      <button type="button" id="bigtoy-prod-edit-btn" style="padding:5px 10px;border-radius:999px;border:1px solid #292929;background:linear-gradient(135deg,#E10600,#B30500);color:#fff;font-weight:600;cursor:pointer;font-size:11px;">Edit Products</button>
-      <button type="button" id="bigtoy-inline-toggle" style="padding:5px 10px;border-radius:999px;border:1px solid #292929;background:rgba(255,255,255,0.08);color:#fff;font-weight:600;cursor:pointer;font-size:11px;">Edit Text &amp; Images</button>
-      <button type="button" id="bigtoy-reset-page-btn" style="padding:5px 10px;border-radius:999px;border:1px solid #292929;background:transparent;color:#B8B8B8;cursor:pointer;font-size:11px;">Reset Page</button>
+      <a href="/admin/index.html" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.12);color:#fff;font-weight:600;text-decoration:none;font-size:11px;">Owner Panel →</a>
+      ${canEditContent ? `<button type="button" id="bigtoy-prod-edit-btn" style="padding:5px 10px;border-radius:999px;border:1px solid #292929;background:linear-gradient(135deg,#E10600,#B30500);color:#fff;font-weight:600;cursor:pointer;font-size:11px;">Edit Products</button>` : ""}
+      ${session.role === "owner" ? `<button type="button" id="bigtoy-inline-toggle" style="padding:5px 10px;border-radius:999px;border:1px solid #292929;background:rgba(255,255,255,0.08);color:#fff;font-weight:600;cursor:pointer;font-size:11px;">Edit Text &amp; Images</button>` : ""}
+      ${session.role === "owner" ? `<button type="button" id="bigtoy-reset-page-btn" style="padding:5px 10px;border-radius:999px;border:1px solid #292929;background:transparent;color:#B8B8B8;cursor:pointer;font-size:11px;">Reset Page</button>` : ""}
       <button type="button" id="bigtoy-admin-logout" style="padding:5px 10px;border-radius:999px;border:1px solid #292929;background:#262626;color:#fff;font-weight:600;cursor:pointer;font-size:11px;">Exit Admin</button>
     `;
     document.body.appendChild(bar);
 
-    bar.querySelector("#bigtoy-prod-edit-btn").onclick = () =>
-      openProductEditorModal(window.PRODUCT_ID || null);
-    bar.querySelector("#bigtoy-inline-toggle").onclick = toggleInlineEditMode;
-    bar.querySelector("#bigtoy-reset-page-btn").onclick = () => {
-      try {
-        localStorage.removeItem(PAGE_TEXT_KEY);
-        localStorage.removeItem(PAGE_IMG_KEY);
-      } catch (e) {}
-      window.location.reload();
-    };
+    const prodBtn = bar.querySelector("#bigtoy-prod-edit-btn");
+    if (prodBtn) {
+      prodBtn.onclick = () => openProductEditorModal(window.PRODUCT_ID || null);
+    }
+    const inlineBtn = bar.querySelector("#bigtoy-inline-toggle");
+    if (inlineBtn) inlineBtn.onclick = toggleInlineEditMode;
+    const resetBtn = bar.querySelector("#bigtoy-reset-page-btn");
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        try {
+          localStorage.removeItem(PAGE_TEXT_KEY);
+          localStorage.removeItem(PAGE_IMG_KEY);
+        } catch (e) {}
+        window.location.reload();
+      };
+    }
     bar.querySelector("#bigtoy-admin-logout").onclick = logoutAdmin;
   }
 
@@ -489,6 +565,10 @@
 
   window.BIGtoyAdmin = {
     isAdmin,
+    isAnyPanelUser,
+    getAdminSession,
+    sha256Hex,
+    recordLoginAndActivity,
     loginAdmin,
     logoutAdmin,
     openAdminLoginModal,

@@ -174,24 +174,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-headline text-headline-md text-pure-white">Payment Method</h2>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant">
+            <span id="pay-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant">
               Online Payments Only
             </span>
           </div>
           <div id="payment-options" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
-            <label class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-racing-red cursor-pointer transition-colors">
+            <label id="upi-option" class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-racing-red cursor-pointer transition-colors">
               <input type="radio" name="pay" value="UPI (GPay / PhonePe / Paytm)" checked class="text-racing-red focus:ring-racing-red">
               <span class="font-label text-label-lg text-pure-white">UPI (GPay / PhonePe / Paytm)</span>
             </label>
-            <label class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors">
+            <label id="card-option" class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors">
               <input type="radio" name="pay" value="Credit / Debit Card" class="text-racing-red focus:ring-racing-red">
               <span class="font-label text-label-lg text-pure-white">Credit / Debit Card</span>
             </label>
-            <label class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors">
+            <label id="netbanking-option" class="pay-option flex items-center gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors">
               <input type="radio" name="pay" value="Net Banking" class="text-racing-red focus:ring-racing-red">
               <span class="font-label text-label-lg text-pure-white">Net Banking</span>
             </label>
-            <!-- COD temporarily disabled until further notice -->
+            <!-- COD controlled via Owner Panel Payment Settings (disabled by default) -->
             <label id="cod-option" class="pay-option hidden items-center justify-between gap-3 p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer transition-colors" aria-hidden="true">
               <span class="flex items-center gap-3">
                 <input type="radio" name="pay" value="Cash on Delivery (COD)" disabled class="text-racing-red focus:ring-racing-red">
@@ -205,8 +205,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
         <div class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md sticky top-24">
           <h2 class="font-headline text-headline-md text-pure-white">Order Summary</h2>
+          <div class="flex gap-2">
+            <input id="coupon-code" type="text" placeholder="Coupon code (e.g. BIGTOY10)" class="flex-1 px-3 py-2 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white text-xs uppercase" />
+            <button type="button" onclick="applyCoupon()" class="px-3.5 py-2 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-xs uppercase hover:border-bright-red">Apply</button>
+          </div>
+          <p id="coupon-msg" class="hidden text-xs"></p>
           <div class="flex flex-col gap-2 text-body-md">
             <div class="flex justify-between"><span class="text-dark-on-surface-variant">Subtotal</span><span id="sum-sub" class="text-pure-white tabular-nums">Editable</span></div>
+            <div id="sum-discount-row" class="hidden justify-between text-emerald-400"><span>Coupon Discount</span><span id="sum-discount" class="tabular-nums">-₹0</span></div>
             <div class="flex justify-between"><span class="text-dark-on-surface-variant">Shipping</span><span class="text-pure-white">Calculated at dispatch</span></div>
             <div class="border-t border-dark-outline-variant pt-3 mt-1 flex justify-between items-baseline">
               <span class="font-headline text-title-lg text-pure-white">Total</span>
@@ -227,6 +233,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
   <script src="/assets/pricing.js"></script>
+  <script src="/assets/site-runtime.js"></script>
+  <script src="/assets/admin-editor.js"></script>
   <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png">
     const fallbackCart = [
       { name: 'BIGtoy Autocare Lavender Fragrance Car & Bike Shampoo 200ml', price: 139, mrp: 149, qty: 1, img: '/uploads/17-7655e7.png' }
@@ -257,10 +265,90 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>`;
       }).join('');
+      let currentSub = 0, currentCartItems = [], appliedCoupon = null;
       if (sub > 0) {
-        document.getElementById('sum-sub').textContent = '₹' + sub;
-        document.getElementById('sum-total').textContent = '₹' + sub;
+        currentSub = sub;
+        updateOrderTotals(sub);
       }
+      window.__btCartItems = cart.map(i => {
+        const p = resolveCheckoutPricing(i);
+        return { name: i.name, qty: i.qty, price: p.price || 0 };
+      });
+    }
+    let currentCoupon = null;
+    function getCheckoutSub() {
+      const txt = document.getElementById('sum-sub')?.textContent || '0';
+      return Number(txt.replace(/[^\d.]/g, '')) || 0;
+    }
+    function updateOrderTotals(sub) {
+      let discountAmt = 0;
+      if (currentCoupon) {
+        discountAmt = currentCoupon.type === 'percent'
+          ? Math.round((sub * Number(currentCoupon.value || 0)) / 100)
+          : Math.min(sub, Number(currentCoupon.value || 0));
+      }
+      const discRow = document.getElementById('sum-discount-row');
+      const discVal = document.getElementById('sum-discount');
+      if (discountAmt > 0 && discRow && discVal) {
+        discRow.classList.remove('hidden');
+        discRow.classList.add('flex');
+        discVal.textContent = '-₹' + discountAmt;
+      } else if (discRow) {
+        discRow.classList.add('hidden');
+        discRow.classList.remove('flex');
+      }
+      document.getElementById('sum-sub').textContent = '₹' + sub;
+      document.getElementById('sum-total').textContent = '₹' + Math.max(0, sub - discountAmt);
+    }
+    function applyCoupon() {
+      const code = (document.getElementById('coupon-code')?.value || '').trim().toUpperCase();
+      const msgEl = document.getElementById('coupon-msg');
+      msgEl.classList.remove('hidden');
+      let coupons = [{ code: 'BIGTOY10', type: 'percent', value: 10, active: true }];
+      try {
+        const saved = JSON.parse(localStorage.getItem('bigtoy_coupons') || 'null');
+        if (Array.isArray(saved) && saved.length) coupons = saved;
+      } catch (e) {}
+      const found = coupons.find(c => c.code === code && c.active !== false);
+      if (!found) {
+        currentCoupon = null;
+        msgEl.textContent = 'Invalid or inactive coupon code.';
+        msgEl.className = 'text-xs text-bright-red';
+        updateOrderTotals(getCheckoutSub());
+        return;
+      }
+      currentCoupon = found;
+      msgEl.textContent = `Coupon ${found.code} applied (${found.type === 'percent' ? found.value + '% OFF' : '₹' + found.value + ' OFF'})!`;
+      msgEl.className = 'text-xs text-emerald-400';
+      updateOrderTotals(getCheckoutSub());
+    }
+    function hydratePaymentSettings() {
+      let cfg = { upiEnabled: true, cardEnabled: true, netBankingEnabled: true, codEnabled: false };
+      try {
+        const saved = JSON.parse(localStorage.getItem('bigtoy_payment_settings') || '{}');
+        cfg = { ...cfg, ...saved };
+      } catch (e) {}
+      const map = [
+        ['upi-option', cfg.upiEnabled],
+        ['card-option', cfg.cardEnabled],
+        ['netbanking-option', cfg.netBankingEnabled],
+        ['cod-option', Boolean(cfg.codEnabled)]
+      ];
+      map.forEach(([id, enabled]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const radio = el.querySelector('input[type="radio"]');
+        el.classList.toggle('hidden', !enabled);
+        el.classList.toggle('flex', enabled);
+        el.setAttribute('aria-hidden', String(!enabled));
+        if (radio) radio.disabled = !enabled;
+      });
+      const firstEnabled = document.querySelector('input[name="pay"]:not(:disabled)');
+      const checkedEnabled = document.querySelector('input[name="pay"]:checked:not(:disabled)');
+      if (!checkedEnabled && firstEnabled) firstEnabled.checked = true;
+      const badge = document.getElementById('pay-mode-badge');
+      if (badge) badge.textContent = cfg.codEnabled ? 'Online + COD Available' : 'Online Payments Only';
+      syncPaymentUI();
     }
     function syncPaymentUI() {
       const options = document.querySelectorAll('.pay-option');
@@ -291,19 +379,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const customerName = (document.getElementById('ship-name')?.value || session?.fullName || 'Guest Customer').trim();
       const rawMob = (document.getElementById('ship-mobile')?.value || session?.mobile || '').replace(/\D/g, '');
       const mobile = rawMob.length === 12 && rawMob.startsWith('91') ? rawMob.slice(2) : rawMob.slice(0, 10);
+      const addrParts = [
+        document.getElementById('ship-address')?.value?.trim(),
+        document.getElementById('ship-city')?.value?.trim(),
+        document.getElementById('ship-pin')?.value?.trim()
+      ].filter(Boolean);
       const totalText = document.getElementById('sum-total')?.textContent || '';
       const total = Number(totalText.replace(/[^\d.]/g, '')) || 0;
+      const discountAmount = Number((document.getElementById('sum-discount')?.textContent || '').replace(/[^\d.]/g, '')) || 0;
 
       try {
         const orders = JSON.parse(localStorage.getItem('bigtoy_orders') || '[]');
         orders.unshift({
           id: orderId,
+          date: new Date().toLocaleDateString('en-IN'),
+          name: customerName,
           customerName,
           mobile,
           email: session?.email || '',
+          address: addrParts.join(', '),
+          items: window.__btCartItems || [],
+          couponCode: currentCoupon ? currentCoupon.code : '',
+          discountAmount,
           paymentMethod: method,
+          paymentStatus: method.includes('COD') ? 'Pending' : 'Paid',
           total,
-          status: 'Order Confirmed',
+          status: 'Pending',
           createdAt: new Date().toISOString()
         });
         localStorage.setItem('bigtoy_orders', JSON.stringify(orders));
@@ -313,7 +414,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       box.innerHTML = `Order <strong>${orderId}</strong> placed via <strong>${method}</strong>${mobile ? ` (Mobile: <span class="font-mono">${mobile}</span>)` : ''}! Track your shipment in <a href="../account-tracking/AccountAndOrders.html#tracking" class="text-bright-red underline">My Account &amp; Order Tracking</a>.`;
       box.classList.remove('hidden');
     }
-    syncPaymentUI();
+    hydratePaymentSettings();
     prefillCustomerShipping();
     loadCart();
   </script>
