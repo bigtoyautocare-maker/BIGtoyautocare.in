@@ -275,6 +275,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-1">
               <a href="${p.link}" class="font-headline text-title-md text-pure-white hover:text-bright-red">${pTitle}</a>
               <p class="font-body text-body-sm text-dark-on-surface-variant">${pSpec}</p>
+              <div data-rating-id="${p.id}" class="pt-0.5"></div>
             </div>
             <div class="flex items-center justify-between gap-2 pt-1">
               ${priceHtml}
@@ -286,6 +287,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </article>`;
       }).join('');
+      if (window.BIGtoyReviews) window.BIGtoyReviews.hydrateRatingBadges();
       if (window.BIGtoyAdmin) window.BIGtoyAdmin.applyAdminVisibility();
     }
     function addCart(name, img) {
@@ -297,6 +299,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     filterCatalog();
     window.filterCatalog = filterCatalog;
   </script>
+  <script src="/assets/reviews.js"></script>
   <script src="/assets/site-runtime.js"></script>
   <script src="/assets/festive-themes.js"></script>
   <script src="/assets/admin-editor.js"></script>

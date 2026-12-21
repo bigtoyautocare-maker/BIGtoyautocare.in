@@ -384,6 +384,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-0.5 sm:gap-gutter-xs min-w-0">
               <a href="/product-detail/ProductDetail.html" data-title-id="lavender-200" class="showcase-title font-headline text-[13px] leading-[1.3] sm:text-title-md text-pure-white hover:text-bright-red transition-colors min-h-[2.6em] sm:min-h-0">BIGtoy Autocare Lavender Fragrance Car &amp; Bike Shampoo 200ml</a>
               <p data-desc-id="lavender-200" class="showcase-desc font-body text-[11px] leading-[1.35] sm:text-body-sm text-dark-on-surface-variant">Lavender Fragrance • pH Neutral • 200ml Net</p>
+              <div data-rating-id="lavender-200" data-rating-compact="true" class="mt-0.5"></div>
             </div>
             <div class="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-1 min-w-0">
               <div class="flex flex-wrap items-baseline gap-1 sm:gap-1.5 tabular-nums min-w-0" data-price-id="lavender-200" data-price-compact="true">
@@ -413,6 +414,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-0.5 sm:gap-gutter-xs min-w-0">
               <a href="/product-detail-blue/BlueFoamShampooDetail.html" data-title-id="blue-200" class="showcase-title font-headline text-[13px] leading-[1.3] sm:text-title-md text-pure-white hover:text-bright-red transition-colors min-h-[2.6em] sm:min-h-0">BIGtoy Autocare Blue Foam Car &amp; Bike Shampoo 200ml</a>
               <p data-desc-id="blue-200" class="showcase-desc font-body text-[11px] leading-[1.35] sm:text-body-sm text-dark-on-surface-variant">Rich Blue Foam • pH Balanced • 200ml Net</p>
+              <div data-rating-id="blue-200" data-rating-compact="true" class="mt-0.5"></div>
             </div>
             <div class="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-1 min-w-0">
               <div class="flex flex-wrap items-baseline gap-1 sm:gap-1.5 tabular-nums min-w-0" data-price-id="blue-200" data-price-compact="true">
@@ -442,6 +444,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-0.5 sm:gap-gutter-xs min-w-0">
               <a href="/product-detail-pink/PinkFoamShampooDetail.html" data-title-id="pink-200" class="showcase-title font-headline text-[13px] leading-[1.3] sm:text-title-md text-pure-white hover:text-bright-red transition-colors min-h-[2.6em] sm:min-h-0">BIGtoy Autocare Pink Foam Car &amp; Bike Shampoo 200ml</a>
               <p data-desc-id="pink-200" class="showcase-desc font-body text-[11px] leading-[1.35] sm:text-body-sm text-dark-on-surface-variant">Rich Pink Foam • pH Balanced • 200ml Net</p>
+              <div data-rating-id="pink-200" data-rating-compact="true" class="mt-0.5"></div>
             </div>
             <div class="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-1 min-w-0">
               <div class="flex flex-wrap items-baseline gap-1 sm:gap-1.5 tabular-nums min-w-0" data-price-id="pink-200" data-price-compact="true">
@@ -471,6 +474,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-0.5 sm:gap-gutter-xs min-w-0">
               <a href="/product-detail-washer/WindshieldWasherDetail.html" data-title-id="washer-200" class="showcase-title font-headline text-[13px] leading-[1.3] sm:text-title-md text-pure-white hover:text-bright-red transition-colors min-h-[2.6em] sm:min-h-0">BIGtoy Autocare Windshield Washer Fluid Concentrate Liquid Vehicle Glass Cleaner</a>
               <p data-desc-id="washer-200" class="showcase-desc font-body text-[11px] leading-[1.35] sm:text-body-sm text-dark-on-surface-variant">Streak-Free Concentrate • 200ml Net</p>
+              <div data-rating-id="washer-200" data-rating-compact="true" class="mt-0.5"></div>
             </div>
             <div class="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-1 min-w-0">
               <div class="flex flex-wrap items-baseline gap-1 sm:gap-1.5 tabular-nums min-w-0" data-price-id="washer-200" data-price-compact="true">
@@ -569,25 +573,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- 7. CUSTOMER REVIEWS (Authentic Empty State + Live Submission) -->
+      <!-- 7. CUSTOMER REVIEWS (Verified Ratings + Interactive Star Submission) -->
       <section id="reviews" data-nav-group="reviews" class="section-anchor max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-6">
           <div>
             <h2 class="font-headline text-display-md-mobile lg:text-display-md text-pure-white">Customer Reviews</h2>
-            <p class="font-body text-body-md text-dark-on-surface-variant mt-gutter-xs">Verified feedback from Indian car &amp; bike owners.</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant mt-gutter-xs">Genuine feedback from Indian car &amp; bike owners.</p>
+            <div id="home-reviews-summary" class="mt-2 flex items-center text-body-sm"></div>
           </div>
-          <button type="button" onclick="document.getElementById('review-form-box').classList.toggle('hidden')" class="px-gutter-lg py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-lg hover:border-bright-red">Write a Review</button>
+          <button type="button" onclick="document.getElementById('review-form-box').classList.toggle('hidden')" class="self-start md:self-auto px-gutter-lg py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Write a Review</button>
         </div>
 
-        <form id="review-form-box" onsubmit="submitReview(event)" class="hidden mb-gutter-xl bg-dark-surface-container rounded-lg p-gutter-lg border border-dark-outline-variant grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-          <input type="text" id="rev-name" required placeholder="Your Name" class="px-gutter-md py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-          <input type="text" id="rev-text" required placeholder="Share your experience..." class="md:col-span-2 px-gutter-md py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-          <button type="submit" class="justify-self-start px-gutter-lg py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Post Review</button>
+        <div id="home-reviews-filters" class="flex flex-wrap gap-2 mb-6">
+          <button type="button" data-rev-filter="all" class="px-3.5 py-1.5 rounded-full bg-racing-red border border-racing-red text-pure-white font-label text-label-sm">All Products</button>
+          <button type="button" data-rev-filter="lavender-200" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-label-sm">Lavender Shampoo</button>
+          <button type="button" data-rev-filter="blue-200" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-label-sm">Blue Foam</button>
+          <button type="button" data-rev-filter="pink-200" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-label-sm">Pink Foam</button>
+          <button type="button" data-rev-filter="washer-200" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-label-sm">Windshield Washer</button>
+        </div>
+
+        <form id="review-form-box" class="hidden mb-gutter-xl bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="font-label text-label-md text-pure-white">Rate Your Experience:</span>
+            <div data-star-picker></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select id="rev-product" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm">
+              <option value="lavender-200">Lavender Fragrance Shampoo 200ml</option>
+              <option value="blue-200">Blue Foam Shampoo 200ml</option>
+              <option value="pink-200">Pink Foam Shampoo 200ml</option>
+              <option value="washer-200">Windshield Washer Fluid Concentrate</option>
+            </select>
+            <input type="text" id="rev-name" required placeholder="Your Name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm">
+            <input type="text" id="rev-city" placeholder="City or Vehicle (optional)" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm">
+          </div>
+          <textarea id="rev-text" rows="3" required placeholder="Share your honest experience with BIGtoy product..." class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm"></textarea>
+          <button type="submit" class="self-start px-gutter-lg py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Post Review</button>
         </form>
 
-        <div id="reviews-grid" class="bg-dark-surface-container rounded-lg p-gutter-xl border border-dark-outline-variant text-center">
-          <p class="font-body text-body-md text-dark-on-surface-variant">No customer reviews yet. Be the first driver to share your feedback.</p>
-        </div>
+        <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left"></div>
       </section>
 
       <!-- 8. INSTAGRAM SHOWCASE & NEWSLETTER -->
@@ -857,6 +881,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
 
   <script src="./assets/pricing.js"></script>
+  <script src="./assets/reviews.js"></script>
   <script src="./assets/site-runtime.js"></script>
   <script src="./assets/festive-themes.js"></script>
   <script src="./assets/admin-editor.js"></script>
@@ -885,6 +910,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-0.5 sm:gap-gutter-xs min-w-0">
             <a href="${p.link}" class="showcase-title font-headline text-[13px] leading-[1.3] sm:text-title-md text-pure-white hover:text-bright-red transition-colors min-h-[2.6em] sm:min-h-0">${p.title}</a>
             <p class="showcase-desc font-body text-[11px] leading-[1.35] sm:text-body-sm text-dark-on-surface-variant">${p.shortDesc}</p>
+            <div data-rating-id="${p.id}" data-rating-compact="true" class="mt-0.5"></div>
           </div>
           <div class="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-1 min-w-0">
             <div class="flex flex-wrap items-baseline gap-1 sm:gap-1.5 tabular-nums min-w-0">
@@ -900,6 +926,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </footer>`;
         grid.appendChild(card);
       });
+      if (window.BIGtoyReviews) window.BIGtoyReviews.hydrateRatingBadges();
       if (window.BIGtoyAdmin) window.BIGtoyAdmin.applyAdminVisibility();
     }
     syncCustomShowcaseProducts();
@@ -977,14 +1004,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200);
     }
     function subscribeNewsletter(e) { e.preventDefault(); document.getElementById('newsletter-msg').classList.remove('hidden'); document.getElementById('newsletter-email').value = ''; }
-    function submitReview(e) {
-      e.preventDefault();
-      const name = document.getElementById('rev-name').value, text = document.getElementById('rev-text').value;
-      const grid = document.getElementById('reviews-grid');
-      if (grid.textContent.includes('No customer reviews yet')) { grid.innerHTML = ''; grid.className = 'grid grid-cols-1 md:grid-cols-3 gap-gutter-lg text-left'; }
-      grid.insertAdjacentHTML('afterbegin', `<article class="bg-dark-surface-container rounded-lg p-gutter-lg border border-racing-red flex flex-col gap-2"><p class="font-body text-body-md text-pure-white">"${text}"</p><p class="font-label text-label-md text-dark-on-surface-variant">${name}</p></article>`);
-      e.target.reset(); document.getElementById('review-form-box').classList.add('hidden');
-    }
     if (typeof document !== 'undefined') {
       if (window.BIGtoyPricing) {
         window.BIGtoyPricing.hydratePriceSlots();

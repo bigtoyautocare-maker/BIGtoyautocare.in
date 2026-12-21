@@ -198,7 +198,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-mono text-mono-md text-dark-on-surface-variant">200ml Net</span>
             </div>
             <h1 data-title-id="blue-200" class="font-headline text-display-md-mobile lg:text-headline-lg text-pure-white">BIGtoy Autocare Blue Foam Car &amp; Bike Shampoo 200ml</h1>
-            <p class="font-body text-body-sm text-dark-on-surface-variant mt-2">Customer reviews: No ratings yet</p>
+            <div class="flex items-center gap-2 mt-2">
+              <span id="pdp-rating-display" class="font-body text-body-sm text-dark-on-surface-variant"></span>
+            </div>
           </div>
 
           <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-2">
@@ -284,6 +286,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
+      <!-- Customer Reviews -->
+      <section id="reviews" class="mt-16">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-headline text-headline-lg text-pure-white">Customer Reviews</h2>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Real driver feedback for Blue Foam Car &amp; Bike Shampoo 200ml.</p>
+          </div>
+          <button type="button" onclick="document.getElementById('rev-form').classList.toggle('hidden')" class="px-5 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md hover:border-bright-red">Write a Review</button>
+        </div>
+        <form id="rev-form" class="hidden mb-6 bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-label text-label-md text-pure-white">Your Rating:</span>
+            <div data-star-picker></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="rev-name" required placeholder="Your Name (e.g. Rahul Patil)" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm">
+            <input type="text" id="rev-city" placeholder="City or Vehicle (optional, e.g. Pune • Swift)" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm">
+          </div>
+          <textarea id="rev-msg" rows="3" required placeholder="Share how you used it and your honest review..." class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm"></textarea>
+          <button type="submit" class="self-start px-5 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider">Submit Review</button>
+        </form>
+        <div id="rev-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left"></div>
+      </section>
+
       <section class="mt-16 pt-12 border-t border-dark-outline-variant">
         <h2 class="font-headline text-headline-lg text-pure-white mb-6">Related Products</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
@@ -331,6 +357,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     loadAdminPrice();
     window.loadAdminPrice = loadAdminPrice;
   </script>
+  <script src="/assets/reviews.js"></script>
   <script src="/assets/site-runtime.js"></script>
   <script src="/assets/festive-themes.js"></script>
   <script src="/assets/admin-editor.js"></script>
