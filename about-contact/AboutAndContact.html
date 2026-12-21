@@ -432,19 +432,108 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Policies: Shipping, Returns, Terms -->
-      <section id="policies" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+      <!-- Policies: Shipping & Terms -->
+      <section id="policies" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
         <div id="shipping" class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant">
           <h2 class="font-headline text-title-lg text-pure-white mb-2">Shipping Policy</h2>
           <p class="font-body text-body-sm text-dark-on-surface-variant">Orders are dispatched from Virar West, Palghar across India within 1–2 business days. Estimated delivery is 3–6 business days depending on your PIN code.</p>
         </div>
-        <div id="returns" class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant">
-          <h2 class="font-headline text-title-lg text-pure-white mb-2">Returns &amp; Refunds Policy</h2>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">Damaged, leaked, or incorrect items are eligible for replacement or refund within 7 days of delivery with unboxing photos sent to bigtoyautocare@gmail.com.</p>
-        </div>
         <div id="terms" class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant">
           <h2 class="font-headline text-title-lg text-pure-white mb-2">Terms &amp; Conditions</h2>
           <p class="font-body text-body-sm text-dark-on-surface-variant">All BIGtoy Autocare products are intended for automotive exterior and windshield glass care. Follow dilution and storage instructions on each bottle label.</p>
+        </div>
+      </section>
+
+      <!-- Return & Refund Policy – BIGtoy Autocare -->
+      <section id="returns" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start pt-gutter-md border-t border-dark-outline-variant/70">
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <span class="self-start px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider">Return &amp; Refund Policy – BIGtoy Autocare</span>
+          <h2 class="font-headline text-headline-lg lg:text-display-md text-pure-white">Returns, Refunds &amp; Cancellations</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant leading-relaxed">At BIGtoy Autocare, we strive to provide high-quality products and a smooth shopping experience. If you face any issues with your order, we’re here to help.</p>
+          <div class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant flex flex-col gap-2 mt-1">
+            <p class="font-headline text-title-md text-pure-white">Need to File a Return Request?</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Share order details &amp; product photos/videos within 3 days of delivery:</p>
+            <a href="https://wa.me/917066711908" target="_blank" rel="noopener noreferrer" class="self-start inline-flex items-center gap-1.5 text-success font-label text-label-md hover:underline"><span class="material-symbols-outlined text-base">chat</span> WhatsApp (+91 7066711908)</a>
+            <a href="mailto:bigtoyautocare@gmail.com" class="font-body text-body-sm text-bright-red hover:underline">bigtoyautocare@gmail.com</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-3" id="returns-accordion">
+          <details open class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>1. Return Eligibility</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <p class="mb-2">You can request a return if:</p>
+              <ul class="flex flex-col gap-1.5 mb-2">
+                <li>• The product is <strong class="text-pure-white">damaged, defective, or leaking</strong></li>
+                <li>• You received the <strong class="text-pure-white">wrong product</strong></li>
+              </ul>
+              <p>Return request must be made within <strong class="text-pure-white">3 days of delivery</strong>.</p>
+            </div>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>2. Non-Returnable Items</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <p class="mb-2">We do not accept returns in the following cases:</p>
+              <ul class="flex flex-col gap-1.5">
+                <li>• Product has been used or partially consumed</li>
+                <li>• Request made after 3 days of delivery</li>
+                <li>• Damage caused due to misuse or improper handling</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>3. Return Process</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <p class="mb-2">To request a return:</p>
+              <ol class="flex flex-col gap-1.5 list-decimal list-inside">
+                <li>Contact us via WhatsApp or email</li>
+                <li>Share your <strong class="text-pure-white">order details and product photos/videos</strong></li>
+                <li>Our team will review and confirm your request</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>4. Refund Policy</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Once the return is approved, a refund will be processed</li>
+              <li>• Refund will be issued to the <strong class="text-pure-white">original payment method</strong></li>
+              <li>• Refund processing time: <strong class="text-pure-white">9–10 days</strong></li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>5. Replacement Option</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Instead of a refund, you can also request a <strong class="text-pure-white">replacement product</strong> (subject to availability).</p>
+          </details>
+
+          <details open class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>6. Cancellation Policy</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Orders can be cancelled <strong class="text-pure-white">before dispatch only</strong></li>
+              <li>• Once shipped, cancellation is not possible</li>
+            </ul>
+          </details>
         </div>
       </section>
 
