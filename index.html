@@ -603,24 +603,77 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </a>
           </div>
 
-          <div class="max-w-4xl mx-auto bg-dark-surface-container rounded-2xl border border-dark-outline-variant overflow-hidden shadow-2xl mb-16">
-            <div class="relative w-full bg-[#ffffff]">
-              <iframe
-                id="instagram-profile-embed"
-                src="https://www.instagram.com/bigtoyautocare/embed/"
-                title="BIGtoy Autocare Official Instagram Profile &amp; Posts"
-                loading="lazy"
-                allowtransparency="true"
-                class="w-full h-[395px] sm:h-[620px] lg:h-[750px] border-0 block"
-              ></iframe>
-            </div>
-            <div class="px-gutter-lg py-4 bg-dark-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-dark-outline-variant">
-              <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-bright-red text-title-lg">photo_camera</span>
-                <p class="font-body text-body-sm text-dark-on-surface-variant">Click any post above or open <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="text-pure-white font-semibold hover:text-bright-red">@bigtoyautocare</a> directly on Instagram.</p>
+          <div class="max-w-5xl mx-auto bg-dark-surface-container rounded-2xl border border-dark-outline-variant overflow-hidden shadow-2xl mb-16">
+            <!-- Clickable Instagram Profile Header -->
+            <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="p-4 sm:p-5 border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors group">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] shrink-0">
+                  <div class="w-full h-full rounded-full bg-deep-black flex items-center justify-center p-1.5 overflow-hidden">
+                    <img src="/uploads/bigtoy-logo.png" alt="@bigtoyautocare" class="w-full h-auto object-contain" />
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="font-headline text-title-md sm:text-title-lg text-pure-white truncate group-hover:text-bright-red transition-colors">@bigtoyautocare</p>
+                    <span class="material-symbols-outlined text-bright-red text-base shrink-0" aria-hidden="true">verified</span>
+                  </div>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant truncate">BIGtoy Autocare™ • Car &amp; Bike Care Formulations</p>
+                  <p class="font-mono text-[11px] text-dark-outline mt-0.5">4.1K+ followers &nbsp;•&nbsp; 12 posts</p>
+                </div>
               </div>
-              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider shrink-0">
-                Open Instagram Page <span class="material-symbols-outlined text-base">open_in_new</span>
+              <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider shrink-0">
+                View Profile <span class="material-symbols-outlined text-base">open_in_new</span>
+              </span>
+            </a>
+
+            <!-- Clickable 3x2 Desktop / 2x3 Mobile Instagram Posts Grid -->
+            <div id="instagram-posts-grid" class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+                <img src="/uploads/21-ac2611.png" alt="BIGtoy Ultra Foam Wash Shampoo on Instagram" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-base">play_arrow</span></span>
+                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Ultra Foam Wash • Lavender</p>
+                </div>
+              </a>
+
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+                <img src="/uploads/2-dd9523.png" alt="BIGtoy Pink Foam Car &amp; Bike Shampoo on Instagram" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
+                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Pink Foam Snow Cascade</p>
+                </div>
+              </a>
+
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+                <img src="/uploads/7-515022.png" alt="BIGtoy Blue Foam Car &amp; Bike Shampoo on Instagram" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
+                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Blue Foam High-Gloss Wash</p>
+                </div>
+              </a>
+
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+                <img src="/uploads/8-cac8b9.png" alt="Rich Blue Foam Wash Action on Instagram" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-base">play_arrow</span></span>
+                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Foam Cannon Weekend Session</p>
+                </div>
+              </a>
+
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+                <img src="/uploads/4-4cf551.png" alt="BIGtoy Pink Foam Balanced Wash on Instagram" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
+                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Thick Micro-Foam Detailing</p>
+                </div>
+              </a>
+
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+                <img src="/uploads/18-c66e47.png" alt="BIGtoy Windshield Washer Fluid Spray on Instagram" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-base">play_arrow</span></span>
+                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Crystal Clear Glass Care</p>
+                </div>
               </a>
             </div>
           </div>
