@@ -181,21 +181,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </a>
 
     <nav class="nav-links" aria-label="Main section navigation">
-      <!-- 360° Bottle Dropdown -->
-      <div class="nav-item">
-        <button type="button" class="nav-link-btn is-active" data-nav-target="bottle">
-          <span>360° Bottle</span>
-          <span class="material-symbols-outlined nav-chevron" aria-hidden="true">expand_more</span>
-        </button>
-        <div class="nav-dropdown" role="menu">
-          <div class="nav-dropdown-label">Scroll Animation</div>
-          <a href="#hero" data-progress="0"><span>01 · Bottle Front</span><span>0%</span></a>
-          <a href="#hero" data-progress="0.36"><span>02 · Surface Chemistry</span><span>36%</span></a>
-          <a href="#hero" data-progress="0.58"><span>03 · pH &amp; Dilution</span><span>58%</span></a>
-          <a href="#hero" data-progress="0.78"><span>04 · Snow Foam Cascade</span><span>78%</span></a>
-        </div>
-      </div>
-
       <!-- Products Dropdown -->
       <div class="nav-item">
         <a href="#showcase" class="nav-link-btn" data-section data-nav-target="products">
@@ -255,10 +240,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
 
     <div class="nav-controls">
-      <button id="autoplay-btn" class="nav-action" type="button" aria-pressed="false" title="Toggle 360° auto-scroll">
-        <span class="dot"></span>
-        <span id="autoplay-label" class="nav-action-text">Auto-Scroll</span>
-      </button>
       <button type="button" onclick="toggleSearchModal()" aria-label="Search products" class="nav-icon-btn">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
       </button>
@@ -278,13 +259,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Mobile Transparent Section Menu -->
   <div id="mobile-menu-panel" class="mobile-menu-panel" aria-label="Mobile section menu">
-    <div class="mobile-menu-group-title">360° Bottle Animation</div>
-    <div class="mobile-menu-links">
-      <a href="#hero" data-progress="0">Bottle Front</a>
-      <a href="#hero" data-progress="0.36">Surface Chemistry</a>
-      <a href="#hero" data-progress="0.58">pH &amp; Dilution</a>
-      <a href="#hero" data-progress="0.78">Foam Cascade</a>
-    </div>
     <div class="mobile-menu-group-title">Store Sections</div>
     <div class="mobile-menu-links">
       <a href="#showcase" data-section>Shop Products</a>
