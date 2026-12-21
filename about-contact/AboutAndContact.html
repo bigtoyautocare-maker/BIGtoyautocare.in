@@ -337,16 +337,99 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- FAQs -->
-      <section id="faqs" class="max-w-4xl flex flex-col gap-4">
-        <h2 class="font-headline text-headline-lg text-pure-white">Frequently Asked Questions</h2>
-        <details class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant" open>
-          <summary class="font-headline text-title-md text-pure-white cursor-pointer">Which sprayers work with BIGtoy Foam Shampoos?</summary>
-          <p class="font-body text-body-sm text-dark-on-surface-variant mt-2">All three BIGtoy Foam Shampoos (Lavender, Blue Foam, and Pink Foam) work with hand Pump Foam Sprayers, Pressure Washer Foam Cannons, and Air Foam Guns.</p>
-        </details>
-        <details class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant">
-          <summary class="font-headline text-title-md text-pure-white cursor-pointer">Are BIGtoy shampoos safe on ceramic coatings and wax?</summary>
-          <p class="font-body text-body-sm text-dark-on-surface-variant mt-2">Yes, they are pH-neutral / pH-balanced formulations designed to clean safely without stripping wax, sealants, or ceramic coatings.</p>
-        </details>
+      <section id="faqs" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <span class="self-start px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider">FAQs – BIGtoy Autocare</span>
+          <h2 class="font-headline text-headline-lg lg:text-display-md text-pure-white">Frequently Asked Questions</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant leading-relaxed">Everything you need to know about BIGtoy Autocare shampoos, dilution, delivery timelines, returns, and bulk orders.</p>
+          <div class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant flex flex-col gap-2 mt-1">
+            <p class="font-headline text-title-md text-pure-white">Still have a question?</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Reach our support team directly on WhatsApp or email.</p>
+            <a href="https://wa.me/917066711908" target="_blank" rel="noopener noreferrer" class="self-start inline-flex items-center gap-1.5 text-success font-label text-label-md hover:underline"><span class="material-symbols-outlined text-base">chat</span> Chat on WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-3" id="faqs-accordion">
+          <details open class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>1. What products does BIGtoy Autocare offer?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">We offer a range of premium car and bike care products including foam shampoos, cleaning accessories, and detailing tools designed for effective and safe vehicle cleaning.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>2. Are your shampoos safe for all vehicles?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">Yes, all BIGtoy Autocare shampoos are pH-neutral and safe for use on cars and bikes, including surfaces with wax, sealants, and ceramic coatings.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>3. Can I use your shampoo with a foam cannon?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">Yes, our shampoos are compatible with foam cannons as well as bucket wash methods, giving you flexibility for both professional and home use.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>4. How long does delivery take?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">Orders are usually dispatched within 24 hours and delivered within 7–8 working days across India.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>5. Do you offer returns or refunds?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">Yes, we offer returns and refunds in case of damaged, defective, or incorrect products. Please refer to our <a href="#returns" class="text-bright-red hover:underline">Return Policy</a> for detailed information.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>6. Is cash on delivery (COD) available?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">COD availability depends on your location. You can check available payment options during checkout.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>7. How can I contact customer support?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">You can reach us via WhatsApp, phone, or email. Our support team is always ready to assist you.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>8. Do you offer bulk or wholesale orders?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">Yes, we accept bulk and wholesale orders. Please contact us directly on WhatsApp or email for special pricing and details.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>9. Are your products suitable for professional use?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">Absolutely! Our products are designed for both professional detailers and everyday users who want high-quality results.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>10. Will the shampoo damage my car paint?</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-3 pt-3 border-t border-dark-outline-variant leading-relaxed">No, our formulas are designed to clean effectively without harming your vehicle’s paint or finish when used as directed.</p>
+          </details>
+        </div>
       </section>
 
       <!-- Policies: Shipping, Returns, Privacy, Terms -->
