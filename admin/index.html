@@ -41,11 +41,20 @@
     .btn-red { background: linear-gradient(135deg, #E10600 0%, #B30500 100%); }
     .btn-red:hover { background: linear-gradient(135deg, #FF2525 0%, #E10600 100%); }
     .panel-card { background: #151515; border: 1px solid #292929; border-radius: 14px; }
-    .panel-input {
-      background: #080808; border: 1px solid #292929; color: #FFFFFF;
-      border-radius: 8px; padding: 9px 12px; font-size: 13px; width: 100%;
+    .panel-input,
+    input.panel-input,
+    select.panel-input,
+    textarea.panel-input {
+      background-color: #080808 !important;
+      border: 1px solid #292929;
+      color: #FFFFFF !important;
+      color-scheme: dark;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      width: 100%;
     }
-    .panel-input:focus { outline: none; border-color: #E10600; }
+    .panel-input:focus { outline: none; border-color: #E10600 !important; }
     .nav-tab.active { background: linear-gradient(135deg, rgba(225,6,0,0.22), rgba(179,5,0,0.14)); border-color: #E10600; color: #FFFFFF; }
     @media print {
       body * { visibility: hidden; }

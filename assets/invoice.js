@@ -5,6 +5,31 @@
 
   const DEFAULT_GSTIN = "27GGTPP6339C1ZT";
   const DEFAULT_GST_PERCENT = 18;
+  const GST_SETTINGS_KEY = "bigtoy_gst_settings";
+
+  const DEFAULT_GST_SETTINGS = {
+    sellerName: "BIGtoy Autocare India",
+    sellerAddress: "Virar West, Palghar, Maharashtra - 401303, India",
+    sellerState: "Maharashtra",
+    sellerStateCode: "27",
+    gstin: DEFAULT_GSTIN,
+    gstPercent: DEFAULT_GST_PERCENT,
+    gstMode: "inclusive", // 'inclusive' or 'exclusive'
+    defaultHsn: "3402",
+    invoiceTitle: "Tax Invoice",
+    invoicePrefix: "INV-",
+    invoiceAccentColor: "#E10600",
+    showLogoOnInvoice: true,
+    showHsnColumn: true,
+    showBuyerGstin: true,
+    showPaymentRef: true,
+    showAmountInWords: true,
+    showDeclaration: true,
+    invoiceDeclaration:
+      "Declaration: We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.",
+    invoiceSignatory: "Authorized Signatory — BIGtoy Autocare India",
+    invoiceFooterNote: "Thank you for your business with BIGtoy Autocare!",
+  };
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -14,19 +39,30 @@
       .replace(/"/g, "&quot;");
   }
 
-  function getInvoiceSettings() {
+  function getGstSettings() {
     const runtime = window.BIGtoyRuntime ? window.BIGtoyRuntime.getSiteSettings() : {};
-    let saved = {};
+    let siteSaved = {};
+    let gstSaved = {};
     try {
-      saved = JSON.parse(localStorage.getItem("bigtoy_site_settings") || "{}");
+      siteSaved = JSON.parse(localStorage.getItem("bigtoy_site_settings") || "{}");
     } catch (e) {}
+    try {
+      gstSaved = JSON.parse(localStorage.getItem(GST_SETTINGS_KEY) || "{}");
+    } catch (e) {}
+
     return {
-      sellerName: "BIGtoy Autocare India",
-      sellerAddress: "Virar West, Palghar, Maharashtra - 401303, India",
-      gstin: (saved.gstin || runtime.gstin || DEFAULT_GSTIN).toUpperCase(),
-      gstPercent: Number(saved.gstPercent || runtime.gstPercent || DEFAULT_GST_PERCENT),
-      supportPhone: saved.supportPhone || runtime.supportPhone || "9272000324",
-      supportEmail: saved.supportEmail || runtime.supportEmail || "bigtoyautocare@gmail.com",
+      ...DEFAULT_GST_SETTINGS,
+      gstin: (gstSaved.gstin || siteSaved.gstin || runtime.gstin || DEFAULT_GSTIN).toUpperCase(),
+      gstPercent: Number(
+        gstSaved.gstPercent != null
+          ? gstSaved.gstPercent
+          : siteSaved.gstPercent != null
+          ? siteSaved.gstPercent
+          : DEFAULT_GST_PERCENT
+      ),
+      supportPhone: siteSaved.supportPhone || runtime.supportPhone || "9272000324",
+      supportEmail: siteSaved.supportEmail || runtime.supportEmail || "bigtoyautocare@gmail.com",
+      ...gstSaved,
     };
   }
 
@@ -58,14 +94,15 @@
     return `${parts.join(" ")} Rupees Only`;
   }
 
-  function isIntraStateMaharashtra(order) {
+  function isIntraState(order, sellerStateCode) {
+    const sc = String(sellerStateCode || "27").padStart(2, "0");
     const buyerGst = String(order.buyerGstin || "").trim().toUpperCase();
     if (/^\d{2}/.test(buyerGst)) {
-      return buyerGst.startsWith("27");
+      return buyerGst.slice(0, 2) === sc;
     }
     const addr = String(order.address || "");
     const pinMatch = addr.match(/\b(\d{6})\b/);
-    if (pinMatch) {
+    if (pinMatch && sc === "27") {
       const first2 = Number(pinMatch[1].slice(0, 2));
       return first2 >= 40 && first2 <= 44;
     }
@@ -77,87 +114,102 @@
   }
 
   function buildInvoiceBodyHtml(order) {
-    const cfg = getInvoiceSettings();
-    const gstPct = cfg.gstPercent || 18;
-    const divisor = 1 + gstPct / 100;
-    const invoiceNo = order.invoiceNo || `INV-${order.id || "BT"}`;
+    const cfg = getGstSettings();
+    const gstPct = Math.max(0, Number(cfg.gstPercent != null ? cfg.gstPercent : 18));
+    const accent = cfg.invoiceAccentColor || "#E10600";
+    const prefix = cfg.invoicePrefix != null ? cfg.invoicePrefix : "INV-";
+    const invoiceNo = order.invoiceNo || `${prefix}${order.id || "BT"}`;
     const dateStr = order.date || new Date(order.createdAt || Date.now()).toLocaleDateString("en-IN");
     const items = Array.isArray(order.items) && order.items.length
       ? order.items
       : [{ name: "BIGtoy Autocare Order", qty: 1, price: Number(order.total || 0) }];
 
     const discount = Number(order.discountAmount || 0);
-    const grandTotal = Number(order.total || 0);
-    const totalTaxable = +(grandTotal / divisor).toFixed(2);
-    const totalGst = +(grandTotal - totalTaxable).toFixed(2);
-    const intraState = isIntraStateMaharashtra(order);
+    const baseTotal = Number(order.total || 0);
+    const isExclusive = cfg.gstMode === "exclusive";
+    const divisor = 1 + gstPct / 100;
+
+    const totalTaxable = isExclusive ? +baseTotal.toFixed(2) : +(baseTotal / divisor).toFixed(2);
+    const totalGst = isExclusive
+      ? +((totalTaxable * gstPct) / 100).toFixed(2)
+      : +(baseTotal - totalTaxable).toFixed(2);
+    const grandTotal = isExclusive ? +(totalTaxable + totalGst).toFixed(2) : baseTotal;
+
+    const intraState = isIntraState(order, cfg.sellerStateCode);
     const cgst = +(totalGst / 2).toFixed(2);
     const sgst = +(totalGst - cgst).toFixed(2);
+    const hsnVal = cfg.defaultHsn || "3402";
 
     const rowsHtml = items
       .map((item, idx) => {
         const qty = Math.max(1, Number(item.qty || 1));
-        const unitIncl = Number(item.price || 0);
-        const lineIncl = unitIncl * qty;
-        const unitTaxable = +(unitIncl / divisor).toFixed(2);
-        const lineTaxable = +(lineIncl / divisor).toFixed(2);
+        const unitPrice = Number(item.price || 0);
+        const linePrice = unitPrice * qty;
+        const unitTaxable = isExclusive ? unitPrice : +(unitPrice / divisor).toFixed(2);
+        const lineTaxable = isExclusive ? linePrice : +(linePrice / divisor).toFixed(2);
+        const lineDisplayTotal = isExclusive ? +(lineTaxable * divisor).toFixed(2) : linePrice;
         return `
           <tr style="border-bottom:1px solid #e5e7eb;">
             <td style="padding:8px 6px;color:#6b7280;">${idx + 1}</td>
             <td style="padding:8px 6px;">
               <div style="font-weight:600;color:#111827;">${esc(item.name || "BIGtoy Product")}</div>
-              <div style="font-size:11px;color:#6b7280;">HSN: 3402 • GST ${gstPct}% (Incl.)</div>
+              ${cfg.showHsnColumn ? `<div style="font-size:11px;color:#6b7280;">HSN: ${esc(item.hsn || hsnVal)} • GST ${gstPct}% (${isExclusive ? "Excl." : "Incl."})</div>` : ""}
             </td>
             <td style="padding:8px 6px;text-align:center;">${qty}</td>
             <td style="padding:8px 6px;text-align:right;">₹${formatMoney(unitTaxable)}</td>
             <td style="padding:8px 6px;text-align:right;">₹${formatMoney(lineTaxable)}</td>
-            <td style="padding:8px 6px;text-align:right;font-weight:600;">₹${formatMoney(lineIncl)}</td>
+            <td style="padding:8px 6px;text-align:right;font-weight:600;">₹${formatMoney(lineDisplayTotal)}</td>
           </tr>`;
       })
       .join("");
 
     return `
       <div style="font-family:Inter,Arial,sans-serif;color:#111827;font-size:12px;line-height:1.5;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E10600;padding-bottom:14px;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid ${esc(accent)};padding-bottom:14px;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
           <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:#E10600;text-transform:uppercase;">Tax Invoice</div>
+            ${cfg.showLogoOnInvoice ? `<img src="/uploads/bigtoy-logo.png" alt="${esc(cfg.sellerName)}" style="height:34px;margin-bottom:6px;display:block;object-fit:contain;background:#080808;padding:4px 8px;border-radius:6px;" />` : ""}
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:${esc(accent)};text-transform:uppercase;">${esc(cfg.invoiceTitle || "Tax Invoice")}</div>
             <h2 style="margin:2px 0 4px;font-size:20px;font-weight:800;color:#111827;">${esc(cfg.sellerName)}</h2>
             <div style="color:#4b5563;">${esc(cfg.sellerAddress)}</div>
-            <div style="margin-top:4px;font-weight:700;color:#111827;">GSTIN: <span style="font-family:monospace;color:#E10600;">${esc(cfg.gstin)}</span></div>
+            <div style="margin-top:4px;font-weight:700;color:#111827;">GSTIN: <span style="font-family:monospace;color:${esc(accent)};">${esc(cfg.gstin)}</span></div>
             <div style="color:#4b5563;">Phone: +91 ${esc(cfg.supportPhone)} • Email: ${esc(cfg.supportEmail)}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-weight:700;font-size:13px;">Invoice #: ${esc(invoiceNo)}</div>
             <div>Order ID: <strong>${esc(order.id)}</strong></div>
             <div>Date: ${esc(dateStr)}</div>
-            <div>Place of Supply: <strong>${intraState ? "Maharashtra (27)" : "Inter-State"}</strong></div>
+            <div>Place of Supply: <strong>${intraState ? `${esc(cfg.sellerState)} (${esc(cfg.sellerStateCode)})` : "Inter-State"}</strong></div>
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:14px;">
           <div>
             <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:2px;">Billed / Shipped To</div>
-            ${order.buyerCompany ? `<div style="font-weight:700;">${esc(order.buyerCompany)}</div>` : ""}
+            ${cfg.showBuyerGstin && order.buyerCompany ? `<div style="font-weight:700;">${esc(order.buyerCompany)}</div>` : ""}
             <div style="font-weight:600;">${esc(order.customerName || order.name || "Customer")}</div>
-            ${order.buyerGstin ? `<div style="font-weight:700;color:#E10600;">Buyer GSTIN: <span style="font-family:monospace;">${esc(order.buyerGstin)}</span></div>` : ""}
+            ${cfg.showBuyerGstin && order.buyerGstin ? `<div style="font-weight:700;color:${esc(accent)};">Buyer GSTIN: <span style="font-family:monospace;">${esc(order.buyerGstin)}</span></div>` : ""}
             <div>Mobile: ${esc(order.mobile || "-")}</div>
             ${order.email ? `<div>Email: ${esc(order.email)}</div>` : ""}
             <div>Address: ${esc(order.address || "-")}</div>
           </div>
-          <div>
-            <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:2px;">Payment &amp; Dispatch Details</div>
-            <div>Method: <strong>${esc(order.paymentMethod || "Online")}</strong></div>
-            <div>Status: <strong>${esc(order.paymentStatus || "Paid")}</strong></div>
-            ${order.paymentReference ? `<div>Payment / UTR Ref: <span style="font-family:monospace;">${esc(order.paymentReference)}</span></div>` : ""}
-            <div>Order Status: <strong>${esc(order.status || "Confirmed")}</strong></div>
-          </div>
+          ${
+            cfg.showPaymentRef
+              ? `<div>
+                  <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:2px;">Payment &amp; Dispatch Details</div>
+                  <div>Method: <strong>${esc(order.paymentMethod || "Online")}</strong></div>
+                  <div>Status: <strong>${esc(order.paymentStatus || "Paid")}</strong></div>
+                  ${order.paymentReference ? `<div>Payment / UTR Ref: <span style="font-family:monospace;">${esc(order.paymentReference)}</span></div>` : ""}
+                  <div>Order Status: <strong>${esc(order.status || "Confirmed")}</strong></div>
+                </div>`
+              : ""
+          }
         </div>
 
         <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
           <thead>
             <tr style="background:#f3f4f6;border-top:1px solid #d1d5db;border-bottom:1px solid #d1d5db;text-align:left;font-size:11px;color:#374151;">
               <th style="padding:8px 6px;">#</th>
-              <th style="padding:8px 6px;">Item &amp; HSN</th>
+              <th style="padding:8px 6px;">Item${cfg.showHsnColumn ? " &amp; HSN" : ""}</th>
               <th style="padding:8px 6px;text-align:center;">Qty</th>
               <th style="padding:8px 6px;text-align:right;">Rate (Excl. Tax)</th>
               <th style="padding:8px 6px;text-align:right;">Taxable Value</th>
@@ -169,9 +221,17 @@
 
         <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;border-top:1px solid #e5e7eb;padding-top:12px;">
           <div style="max-width:340px;">
-            <div style="font-size:11px;color:#6b7280;">Amount Chargeable (in words):</div>
-            <div style="font-weight:700;color:#111827;">INR ${esc(numberToWordsInr(grandTotal))}</div>
-            <div style="font-size:10px;color:#6b7280;margin-top:8px;">Declaration: We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</div>
+            ${
+              cfg.showAmountInWords
+                ? `<div style="font-size:11px;color:#6b7280;">Amount Chargeable (in words):</div>
+                   <div style="font-weight:700;color:#111827;">INR ${esc(numberToWordsInr(grandTotal))}</div>`
+                : ""
+            }
+            ${
+              cfg.showDeclaration
+                ? `<div style="font-size:10px;color:#6b7280;margin-top:8px;">${esc(cfg.invoiceDeclaration)}</div>`
+                : ""
+            }
           </div>
           <table style="min-width:240px;border-collapse:collapse;font-size:12px;">
             ${discount > 0 ? `<tr><td style="padding:3px 6px;color:#15803d;">Coupon Discount (${esc(order.couponCode || "")})</td><td style="padding:3px 6px;text-align:right;color:#15803d;">-₹${formatMoney(discount)}</td></tr>` : ""}
@@ -189,27 +249,29 @@
           </table>
         </div>
 
-        <div style="margin-top:18px;padding-top:10px;border-top:1px dashed #d1d5db;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6b7280;">
-          <span>Computer-generated GST Tax Invoice • GSTIN ${esc(cfg.gstin)}</span>
-          <strong style="color:#111827;">For ${esc(cfg.sellerName)}</strong>
+        <div style="margin-top:18px;padding-top:10px;border-top:1px dashed #d1d5db;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11px;color:#6b7280;">
+          <span>${esc(cfg.invoiceFooterNote)} • GSTIN ${esc(cfg.gstin)}</span>
+          <strong style="color:#111827;">${esc(cfg.invoiceSignatory)}</strong>
         </div>
       </div>`;
   }
 
   function buildStandaloneDocumentHtml(order) {
-    const invNo = order.invoiceNo || `INV-${order.id || "BT"}`;
+    const cfg = getGstSettings();
+    const invNo = order.invoiceNo || `${cfg.invoicePrefix || "INV-"}${order.id || "BT"}`;
+    const accent = cfg.invoiceAccentColor || "#E10600";
     const body = buildInvoiceBodyHtml(order);
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GST Tax Invoice ${esc(invNo)} — BIGtoy Autocare</title>
+<title>GST Tax Invoice ${esc(invNo)} — ${esc(cfg.sellerName)}</title>
 <style>
   body { margin: 0; padding: 24px; background: #f3f4f6; font-family: Inter, Arial, sans-serif; }
   .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
   .bar { max-width: 820px; margin: 0 auto 14px; display: flex; justify-content: flex-end; }
-  .btn { background: #E10600; color: #fff; border: none; border-radius: 6px; padding: 9px 16px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .btn { background: ${esc(accent)}; color: #fff; border: none; border-radius: 6px; padding: 9px 16px; font-weight: 600; cursor: pointer; font-size: 13px; }
   @media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; } .bar { display: none; } }
 </style>
 </head>
@@ -222,7 +284,8 @@
 
   function downloadInvoiceFile(order) {
     if (!order) return;
-    const invNo = order.invoiceNo || `INV-${order.id || "BT"}`;
+    const cfg = getGstSettings();
+    const invNo = order.invoiceNo || `${cfg.invoicePrefix || "INV-"}${order.id || "BT"}`;
     const html = buildStandaloneDocumentHtml(order);
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -267,7 +330,6 @@
 
   function openInvoiceModal(order) {
     if (!order) return;
-    // Prefer Admin Panel's built-in modal if present, otherwise use shared storefront modal
     const adminModal = document.getElementById("invoice-modal");
     const adminBody = document.getElementById("invoice-body");
     if (adminModal && adminBody) {
@@ -301,7 +363,10 @@
 
   window.BIGtoyInvoice = {
     DEFAULT_GSTIN,
-    getInvoiceSettings,
+    GST_SETTINGS_KEY,
+    DEFAULT_GST_SETTINGS,
+    getGstSettings,
+    getInvoiceSettings: getGstSettings,
     buildInvoiceBodyHtml,
     buildStandaloneDocumentHtml,
     downloadInvoiceFile,

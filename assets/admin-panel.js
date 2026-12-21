@@ -22,6 +22,7 @@
     CHECKLIST: "bigtoy_owner_checklist",
     INFRA: "bigtoy_infra_vault",
     CART: "bigtoy_cart",
+    GST_SETTINGS: "bigtoy_gst_settings",
   };
 
   const ROLE_PERMISSIONS = {
@@ -33,6 +34,7 @@
       "cancelled",
       "customers",
       "payments",
+      "gst",
       "marketing",
       "security",
       "analytics",
@@ -49,6 +51,7 @@
     { id: "products", label: "Products", icon: "inventory_2" },
     { id: "customers", label: "Customers", icon: "group" },
     { id: "payments", label: "Payments", icon: "payments" },
+    { id: "gst", label: "GST & Invoices", icon: "description" },
     { id: "marketing", label: "Marketing", icon: "campaign" },
     { id: "cms", label: "Website & CMS", icon: "web" },
     { id: "analytics", label: "Analytics", icon: "analytics" },
@@ -202,6 +205,7 @@
       { id: "products", title: "Products", desc: "Prices, MRP, discounts & stock", stat: `${products.length} items`, icon: "inventory_2" },
       { id: "customers", title: "Customers", desc: "Accounts, phones & history", stat: `${accounts.length} users`, icon: "group" },
       { id: "payments", title: "Payments", desc: "UPI, cards, COD & GST sales", stat: `₹${totalSales}`, icon: "payments" },
+      { id: "gst", title: "GST & Invoices", desc: "Customize GSTIN & Tax Invoice format", stat: esc(settings.gstin || "27GGTPP6339C1ZT"), icon: "description" },
       { id: "marketing", title: "Marketing", desc: "Coupons, banners, pixels & WA", stat: `${readJSON(STORAGE.COUPONS, []).length} coupons`, icon: "campaign" },
       { id: "security", title: "Settings", desc: "Security, 2FA, backup & staff", stat: session.role.toUpperCase(), icon: "settings" },
     ].filter((m) => canAccess(m.id));
@@ -998,6 +1002,329 @@
     });
   }
 
+  function renderGstInvoices(container) {
+    const cfg = window.BIGtoyInvoice
+      ? window.BIGtoyInvoice.getGstSettings()
+      : {
+          sellerName: "BIGtoy Autocare India",
+          sellerAddress: "Virar West, Palghar, Maharashtra - 401303, India",
+          sellerState: "Maharashtra",
+          sellerStateCode: "27",
+          gstin: "27GGTPP6339C1ZT",
+          gstPercent: 18,
+          gstMode: "inclusive",
+          defaultHsn: "3402",
+          invoiceTitle: "Tax Invoice",
+          invoicePrefix: "INV-",
+          invoiceAccentColor: "#E10600",
+          showLogoOnInvoice: true,
+          showHsnColumn: true,
+          showBuyerGstin: true,
+          showPaymentRef: true,
+          showAmountInWords: true,
+          showDeclaration: true,
+          invoiceDeclaration:
+            "Declaration: We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.",
+          invoiceSignatory: "Authorized Signatory — BIGtoy Autocare India",
+          invoiceFooterNote: "Thank you for your business with BIGtoy Autocare!",
+        };
+
+    const orders = readJSON(STORAGE.ORDERS, []);
+    const sampleOrder = orders[0] || {
+      id: "BT-SAMPLE-01",
+      date: new Date().toLocaleDateString("en-IN"),
+      customerName: "Sample Bulk Studio",
+      buyerCompany: "Apex Detailing Pvt Ltd",
+      buyerGstin: "27ABCDE1234F1Z5",
+      mobile: "9876543210",
+      address: "Plot 14, Virar West, Palghar - 401303",
+      items: [{ name: "BIGtoy Autocare Blue Foam Car & Bike Shampoo 200ml", qty: 5, price: 169 }],
+      total: 845,
+      paymentMethod: "UPI (GPay / PhonePe / Paytm)",
+      paymentStatus: "Paid",
+      paymentReference: "435612345678",
+      status: "Confirmed",
+    };
+
+    container.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-headline text-xl font-bold text-white">GST Settings &amp; Tax Invoice Customizer</h2>
+          <p class="text-xs text-dark-on-surface-variant">Edit GSTIN, tax rate, inclusive/exclusive mode, Tax Invoice layout, or fix details on any individual order invoice.</p>
+        </div>
+        <button type="button" id="gst-reset-btn" class="px-3.5 py-2 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-xs font-semibold text-white cursor-pointer">Reset Default Format</button>
+      </div>
+
+      <form id="gst-template-form" class="panel-card p-5 space-y-4">
+        <h3 class="font-headline text-sm font-bold text-white">1. Seller GST Profile &amp; Tax Invoice Format</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Business / Seller Legal Name</label>
+            <input name="sellerName" value="${esc(cfg.sellerName)}" required class="panel-input" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Seller GSTIN (15 chars)</label>
+            <input name="gstin" value="${esc(cfg.gstin)}" maxlength="15" required class="panel-input font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Seller State &amp; State Code</label>
+            <div class="grid grid-cols-3 gap-2">
+              <input name="sellerState" value="${esc(cfg.sellerState)}" class="panel-input col-span-2" placeholder="Maharashtra" />
+              <input name="sellerStateCode" value="${esc(cfg.sellerStateCode)}" maxlength="2" class="panel-input font-mono" placeholder="27" />
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Business Address (Printed on Invoice)</label>
+            <input name="sellerAddress" value="${esc(cfg.sellerAddress)}" required class="panel-input" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Default HSN Code</label>
+            <input name="defaultHsn" value="${esc(cfg.defaultHsn)}" class="panel-input font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">GST Rate (%)</label>
+            <input name="gstPercent" type="number" min="0" max="28" step="0.5" value="${esc(cfg.gstPercent)}" class="panel-input" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">GST Calculation Mode</label>
+            <select name="gstMode" class="panel-input">
+              <option value="inclusive" ${cfg.gstMode !== "exclusive" ? "selected" : ""}>Inclusive (Prices include GST)</option>
+              <option value="exclusive" ${cfg.gstMode === "exclusive" ? "selected" : ""}>Exclusive (Add GST extra on invoice)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Invoice Header Title</label>
+            <input name="invoiceTitle" value="${esc(cfg.invoiceTitle)}" class="panel-input" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Invoice Number Prefix</label>
+            <input name="invoicePrefix" value="${esc(cfg.invoicePrefix)}" class="panel-input font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Invoice Accent Color</label>
+            <input name="invoiceAccentColor" type="color" value="${esc(cfg.invoiceAccentColor || "#E10600")}" class="h-10 w-24 rounded bg-deep-black border border-dark-outline-variant p-1" />
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Signatory Label</label>
+            <input name="invoiceSignatory" value="${esc(cfg.invoiceSignatory)}" class="panel-input" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-2.5 cursor-pointer">
+            <input type="checkbox" name="showLogoOnInvoice" ${cfg.showLogoOnInvoice ? "checked" : ""} /> <span>Show BIGtoy Logo</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-2.5 cursor-pointer">
+            <input type="checkbox" name="showHsnColumn" ${cfg.showHsnColumn ? "checked" : ""} /> <span>Show HSN &amp; Tax Rate</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-2.5 cursor-pointer">
+            <input type="checkbox" name="showBuyerGstin" ${cfg.showBuyerGstin ? "checked" : ""} /> <span>Show B2B Company &amp; GSTIN</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-2.5 cursor-pointer">
+            <input type="checkbox" name="showPaymentRef" ${cfg.showPaymentRef ? "checked" : ""} /> <span>Show Payment &amp; UTR Ref</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-2.5 cursor-pointer">
+            <input type="checkbox" name="showAmountInWords" ${cfg.showAmountInWords ? "checked" : ""} /> <span>Show Amount in Words</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-2.5 cursor-pointer">
+            <input type="checkbox" name="showDeclaration" ${cfg.showDeclaration ? "checked" : ""} /> <span>Show Declaration Text</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Invoice Declaration Text</label>
+            <textarea name="invoiceDeclaration" rows="2" class="panel-input">${esc(cfg.invoiceDeclaration)}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Invoice Footer Note</label>
+            <textarea name="invoiceFooterNote" rows="2" class="panel-input">${esc(cfg.invoiceFooterNote)}</textarea>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-lg btn-red text-white text-xs font-semibold uppercase cursor-pointer">Save GST &amp; Invoice Format</button>
+        </div>
+      </form>
+
+      <div class="panel-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-headline text-sm font-bold text-white">2. Edit / Fix Individual Order Invoice Details</h3>
+            <p class="text-xs text-dark-on-surface-variant">Select any placed order to fix Invoice #, Buyer Name, Company, Buyer GSTIN, Address, or Total if something was entered wrong.</p>
+          </div>
+        </div>
+        ${
+          orders.length
+            ? `<div class="space-y-3" id="order-inv-fix-wrap">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Select Order to Correct Invoice</label>
+                    <select id="gst-order-select" class="panel-input">
+                      ${orders.map((o, idx) => `<option value="${idx}">${esc(o.id)} — ${esc(o.customerName || o.name || "Customer")} (₹${Number(o.total || 0)})</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+                <form id="gst-order-edit-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Invoice Number</label>
+                    <input name="invoiceNo" class="panel-input font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Invoice Date</label>
+                    <input name="date" class="panel-input" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Buyer Name</label>
+                    <input name="customerName" class="panel-input" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Buyer Company (Bulk B2B)</label>
+                    <input name="buyerCompany" class="panel-input" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Buyer GSTIN (15 chars)</label>
+                    <input name="buyerGstin" maxlength="15" class="panel-input font-mono uppercase" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Grand Total (₹)</label>
+                    <input name="total" type="number" min="1" class="panel-input" />
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label class="block text-xs text-dark-on-surface-variant mb-1">Billing / Shipping Address</label>
+                    <input name="address" class="panel-input" />
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2 justify-end">
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold uppercase cursor-pointer">Save Corrected Order Invoice</button>
+                    <button type="button" id="gst-order-preview-btn" class="px-4 py-2 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-white text-xs font-semibold uppercase cursor-pointer">View Invoice</button>
+                    <button type="button" id="gst-order-dl-btn" class="px-4 py-2 rounded-lg btn-red text-white text-xs font-semibold uppercase cursor-pointer">Download Corrected GST Invoice</button>
+                  </div>
+                </form>
+              </div>`
+            : `<p class="text-xs text-dark-outline">No customer orders placed yet. Once an order is placed, you can customize or fix its individual Tax Invoice right here.</p>`
+        }
+      </div>
+
+      <div class="panel-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-headline text-sm font-bold text-white">3. Live Tax Invoice Preview</h3>
+          <button type="button" id="gst-sample-dl" class="px-3 py-1.5 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-xs font-semibold text-white cursor-pointer">Download Sample Invoice</button>
+        </div>
+        <div id="gst-live-preview" class="bg-white text-black rounded-xl p-5 sm:p-7 overflow-x-auto">
+          ${window.BIGtoyInvoice ? window.BIGtoyInvoice.buildInvoiceBodyHtml(sampleOrder) : ""}
+        </div>
+      </div>
+    `;
+
+    container.querySelector("#gst-reset-btn").onclick = () => {
+      try {
+        localStorage.removeItem(STORAGE.GST_SETTINGS);
+      } catch (e) {}
+      writeJSON(STORAGE.SITE_SETTINGS, {
+        ...getSiteSettings(),
+        gstin: "27GGTPP6339C1ZT",
+        gstPercent: 18,
+      });
+      logAction("Reset GST & Tax Invoice format to defaults");
+      toast("GST & Invoice format reset to defaults!");
+      renderGstInvoices(container);
+    };
+
+    container.querySelector("#gst-template-form").onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nextGst = {
+        sellerName: fd.get("sellerName").trim() || "BIGtoy Autocare India",
+        gstin: (fd.get("gstin") || "27GGTPP6339C1ZT").trim().toUpperCase(),
+        sellerState: fd.get("sellerState").trim() || "Maharashtra",
+        sellerStateCode: fd.get("sellerStateCode").trim() || "27",
+        sellerAddress: fd.get("sellerAddress").trim(),
+        defaultHsn: fd.get("defaultHsn").trim() || "3402",
+        gstPercent: Number(fd.get("gstPercent") || 18),
+        gstMode: fd.get("gstMode") || "inclusive",
+        invoiceTitle: fd.get("invoiceTitle").trim() || "Tax Invoice",
+        invoicePrefix: fd.get("invoicePrefix") != null ? fd.get("invoicePrefix").trim() : "INV-",
+        invoiceAccentColor: fd.get("invoiceAccentColor") || "#E10600",
+        invoiceSignatory: fd.get("invoiceSignatory").trim(),
+        invoiceDeclaration: fd.get("invoiceDeclaration").trim(),
+        invoiceFooterNote: fd.get("invoiceFooterNote").trim(),
+        showLogoOnInvoice: Boolean(fd.get("showLogoOnInvoice")),
+        showHsnColumn: Boolean(fd.get("showHsnColumn")),
+        showBuyerGstin: Boolean(fd.get("showBuyerGstin")),
+        showPaymentRef: Boolean(fd.get("showPaymentRef")),
+        showAmountInWords: Boolean(fd.get("showAmountInWords")),
+        showDeclaration: Boolean(fd.get("showDeclaration")),
+      };
+      writeJSON(STORAGE.GST_SETTINGS, nextGst);
+      writeJSON(STORAGE.SITE_SETTINGS, {
+        ...getSiteSettings(),
+        gstin: nextGst.gstin,
+        gstPercent: nextGst.gstPercent,
+      });
+      logAction(`Updated GST & Tax Invoice format (GSTIN: ${nextGst.gstin}, ${nextGst.gstPercent}%)`);
+      toast("GST & Tax Invoice format saved!");
+      renderGstInvoices(container);
+    };
+
+    const sampleDl = container.querySelector("#gst-sample-dl");
+    if (sampleDl && window.BIGtoyInvoice) {
+      sampleDl.onclick = () => window.BIGtoyInvoice.downloadInvoiceFile(sampleOrder);
+    }
+
+    const ordSel = container.querySelector("#gst-order-select");
+    const ordForm = container.querySelector("#gst-order-edit-form");
+    if (ordSel && ordForm) {
+      const populateOrdForm = () => {
+        const list = readJSON(STORAGE.ORDERS, []);
+        const o = list[Number(ordSel.value)];
+        if (!o) return;
+        const prefix = cfg.invoicePrefix != null ? cfg.invoicePrefix : "INV-";
+        ordForm.invoiceNo.value = o.invoiceNo || `${prefix}${o.id}`;
+        ordForm.date.value = o.date || "";
+        ordForm.customerName.value = o.customerName || o.name || "";
+        ordForm.buyerCompany.value = o.buyerCompany || "";
+        ordForm.buyerGstin.value = o.buyerGstin || "";
+        ordForm.total.value = Number(o.total || 0);
+        ordForm.address.value = o.address || "";
+      };
+      populateOrdForm();
+      ordSel.onchange = populateOrdForm;
+
+      ordForm.onsubmit = (e) => {
+        e.preventDefault();
+        const list = readJSON(STORAGE.ORDERS, []);
+        const idx = Number(ordSel.value);
+        if (!list[idx]) return;
+        list[idx].invoiceNo = ordForm.invoiceNo.value.trim();
+        list[idx].date = ordForm.date.value.trim();
+        list[idx].customerName = ordForm.customerName.value.trim();
+        list[idx].name = list[idx].customerName;
+        list[idx].buyerCompany = ordForm.buyerCompany.value.trim();
+        list[idx].buyerGstin = ordForm.buyerGstin.value.trim().toUpperCase();
+        list[idx].total = Number(ordForm.total.value) || list[idx].total;
+        list[idx].address = ordForm.address.value.trim();
+        writeJSON(STORAGE.ORDERS, list);
+        logAction(`Corrected Tax Invoice fields for ${list[idx].id}`);
+        toast("Order Tax Invoice details updated!");
+        renderGstInvoices(container);
+      };
+
+      container.querySelector("#gst-order-preview-btn").onclick = () => {
+        const list = readJSON(STORAGE.ORDERS, []);
+        const o = list[Number(ordSel.value)];
+        if (o && window.BIGtoyInvoice) window.BIGtoyInvoice.openInvoiceModal(o);
+      };
+      container.querySelector("#gst-order-dl-btn").onclick = () => {
+        const list = readJSON(STORAGE.ORDERS, []);
+        const o = list[Number(ordSel.value)];
+        if (o && window.BIGtoyInvoice) {
+          window.BIGtoyInvoice.downloadInvoiceFile(o);
+          toast("Corrected GST Tax Invoice downloaded!");
+        }
+      };
+    }
+  }
+
   function renderPayments(container) {
     const p = getPaymentSettings();
     const orders = readJSON(STORAGE.ORDERS, []);
@@ -1525,6 +1852,7 @@
       cancelled: renderCancelledOrders,
       customers: renderCustomers,
       payments: renderPayments,
+      gst: renderGstInvoices,
       marketing: renderMarketing,
       security: renderSecurity,
       analytics: renderAnalytics,
