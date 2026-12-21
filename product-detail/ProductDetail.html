@@ -273,20 +273,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- Quantity + CTA Buttons -->
-          <div class="flex flex-wrap items-center gap-gutter-md">
-            <div class="inline-flex items-center rounded-md bg-dark-surface-container border border-dark-outline-variant">
-              <button type="button" onclick="chgQty(-1)" class="px-3 py-2.5 text-pure-white hover:text-bright-red font-headline text-title-lg">-</button>
-              <span id="pdp-qty" class="px-4 py-2.5 font-mono text-mono-md text-pure-white tabular-nums">1</span>
-              <button type="button" onclick="chgQty(1)" class="px-3 py-2.5 text-pure-white hover:text-bright-red font-headline text-title-lg">+</button>
+          <div class="grid grid-cols-2 xl:grid-cols-[auto_1fr_1fr_auto] gap-3 items-stretch">
+            <div class="col-span-2 xl:col-span-1 flex items-center gap-3 xl:contents">
+              <div class="h-12 inline-flex items-center justify-between flex-1 xl:flex-none rounded-md bg-dark-surface-container border border-dark-outline-variant">
+                <button type="button" onclick="chgQty(-1)" class="h-full px-4 text-pure-white hover:text-bright-red font-headline text-title-lg leading-none">-</button>
+                <span id="pdp-qty" class="px-3 font-mono text-mono-md text-pure-white tabular-nums leading-none">1</span>
+                <button type="button" onclick="chgQty(1)" class="h-full px-4 text-pure-white hover:text-bright-red font-headline text-title-lg leading-none">+</button>
+              </div>
+              <button type="button" onclick="saveWishlist()" aria-label="Save to Wishlist" class="xl:hidden h-12 px-4 rounded-md bg-dark-surface-container border border-dark-outline-variant text-pure-white hover:border-bright-red inline-flex items-center justify-center gap-2 font-label text-label-md whitespace-nowrap">
+                <span class="material-symbols-outlined text-title-md leading-none" aria-hidden="true">favorite_border</span>
+                <span>Wishlist</span>
+              </button>
             </div>
-            <button type="button" onclick="pdpAddCart(false)" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span> Add to Cart
+            <button type="button" onclick="pdpAddCart(false)" class="h-12 inline-flex items-center justify-center gap-2 px-4 rounded-md btn-red-gradient text-pure-white font-label text-label-md sm:text-label-lg uppercase tracking-wider whitespace-nowrap leading-none">
+              <span class="material-symbols-outlined text-title-md leading-none" aria-hidden="true">shopping_bag</span>
+              <span>Add to Cart</span>
             </button>
-            <button type="button" onclick="pdpAddCart(true)" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-lg uppercase tracking-wider hover:border-bright-red">
-              Buy Now
+            <button type="button" onclick="pdpAddCart(true)" class="h-12 inline-flex items-center justify-center gap-2 px-4 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md sm:text-label-lg uppercase tracking-wider hover:border-bright-red whitespace-nowrap leading-none">
+              <span>Buy Now</span>
             </button>
-            <button type="button" onclick="saveWishlist()" aria-label="Save to Wishlist" class="w-12 h-12 rounded-md bg-dark-surface-container border border-dark-outline-variant text-pure-white hover:border-bright-red flex items-center justify-center">
-              <span class="material-symbols-outlined" aria-hidden="true">favorite_border</span>
+            <button type="button" onclick="saveWishlist()" aria-label="Save to Wishlist" class="hidden xl:inline-flex w-12 h-12 rounded-md bg-dark-surface-container border border-dark-outline-variant text-pure-white hover:border-bright-red items-center justify-center shrink-0">
+              <span class="material-symbols-outlined leading-none" aria-hidden="true">favorite_border</span>
             </button>
           </div>
 

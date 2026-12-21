@@ -231,14 +231,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="px-4 py-1.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md">200ml Net</span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-gutter-md">
-            <div class="inline-flex items-center rounded-md bg-dark-surface-container border border-dark-outline-variant">
-              <button type="button" onclick="chgQty(-1)" class="px-3 py-2.5 text-pure-white hover:text-bright-red font-headline text-title-lg">-</button>
-              <span id="pdp-qty" class="px-4 py-2.5 font-mono text-mono-md text-pure-white tabular-nums">1</span>
-              <button type="button" onclick="chgQty(1)" class="px-3 py-2.5 text-pure-white hover:text-bright-red font-headline text-title-lg">+</button>
+          <div class="grid grid-cols-2 xl:grid-cols-[auto_1fr_1fr_auto] gap-3 items-stretch">
+            <div class="col-span-2 xl:col-span-1 flex items-center gap-3 xl:contents">
+              <div class="h-12 inline-flex items-center justify-between flex-1 xl:flex-none rounded-md bg-dark-surface-container border border-dark-outline-variant">
+                <button type="button" onclick="chgQty(-1)" class="h-full px-4 text-pure-white hover:text-bright-red font-headline text-title-lg leading-none">-</button>
+                <span id="pdp-qty" class="px-3 font-mono text-mono-md text-pure-white tabular-nums leading-none">1</span>
+                <button type="button" onclick="chgQty(1)" class="h-full px-4 text-pure-white hover:text-bright-red font-headline text-title-lg leading-none">+</button>
+              </div>
+              <button type="button" onclick="saveWishlist()" aria-label="Save to Wishlist" class="xl:hidden h-12 px-4 rounded-md bg-dark-surface-container border border-dark-outline-variant text-pure-white hover:border-bright-red inline-flex items-center justify-center gap-2 font-label text-label-md whitespace-nowrap">
+                <span class="material-symbols-outlined text-title-md leading-none" aria-hidden="true">favorite_border</span>
+                <span>Wishlist</span>
+              </button>
             </div>
-            <button type="button" onclick="pdpAddCart(false)" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider"><span class="material-symbols-outlined text-title-md">shopping_bag</span> Add to Cart</button>
-            <button type="button" onclick="pdpAddCart(true)" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-lg uppercase tracking-wider hover:border-bright-red">Buy Now</button>
+            <button type="button" onclick="pdpAddCart(false)" class="h-12 inline-flex items-center justify-center gap-2 px-4 rounded-md btn-red-gradient text-pure-white font-label text-label-md sm:text-label-lg uppercase tracking-wider whitespace-nowrap leading-none">
+              <span class="material-symbols-outlined text-title-md leading-none" aria-hidden="true">shopping_bag</span>
+              <span>Add to Cart</span>
+            </button>
+            <button type="button" onclick="pdpAddCart(true)" class="h-12 inline-flex items-center justify-center gap-2 px-4 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md sm:text-label-lg uppercase tracking-wider hover:border-bright-red whitespace-nowrap leading-none">
+              <span>Buy Now</span>
+            </button>
+            <button type="button" onclick="saveWishlist()" aria-label="Save to Wishlist" class="hidden xl:inline-flex w-12 h-12 rounded-md bg-dark-surface-container border border-dark-outline-variant text-pure-white hover:border-bright-red items-center justify-center shrink-0">
+              <span class="material-symbols-outlined leading-none" aria-hidden="true">favorite_border</span>
+            </button>
           </div>
 
           <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-2">
@@ -312,6 +326,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function chgQty(d) { qty = Math.max(1, qty + d); document.getElementById('pdp-qty').textContent = qty; }
     function checkPin() { const pin = document.getElementById('pin-input').value.trim(), res = document.getElementById('pin-result'); res.textContent = /^\d{6}$/.test(pin) ? 'Delivery available for PIN ' + pin + ' (Estimated 3–5 business days)' : 'Please enter a valid 6-digit Indian PIN code.'; res.className = /^\d{6}$/.test(pin) ? 'font-body text-body-sm text-bright-red' : 'font-body text-body-sm text-dark-error'; }
     function pdpAddCart(go) { try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); const idx = c.findIndex(i => i.name === PRODUCT_NAME); if (idx > -1) { c[idx].qty += qty; c[idx].price = currentPrice; c[idx].mrp = currentMrp; } else c.push({ name: PRODUCT_NAME, price: currentPrice, mrp: currentMrp, qty, img: PRODUCT_IMG }); localStorage.setItem('bigtoy_cart', JSON.stringify(c)); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {} if (go) { window.location.href = '../checkout/CartAndCheckout.html'; return; } const t = document.getElementById('toast'); t.textContent = 'Added ' + qty + ' × ' + PRODUCT_NAME; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
+    function saveWishlist() { try { const w = JSON.parse(localStorage.getItem('bigtoy_wishlist') || '[]'); if (!w.some(i => i.name === PRODUCT_NAME)) w.push({ name: PRODUCT_NAME, img: PRODUCT_IMG, link: '../product-detail-blue/BlueFoamShampooDetail.html' }); localStorage.setItem('bigtoy_wishlist', JSON.stringify(w)); } catch (e) {} const t = document.getElementById('toast'); t.textContent = 'Saved to Wishlist'; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
     try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}
     loadAdminPrice();
     window.loadAdminPrice = loadAdminPrice;
