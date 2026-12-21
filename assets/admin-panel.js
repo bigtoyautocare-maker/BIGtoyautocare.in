@@ -23,12 +23,14 @@
     INFRA: "bigtoy_infra_vault",
     CART: "bigtoy_cart",
     GST_SETTINGS: "bigtoy_gst_settings",
+    FESTIVE_THEME: "bigtoy_festive_theme",
   };
 
   const ROLE_PERMISSIONS = {
     owner: [
       "overview",
       "cms",
+      "themes",
       "products",
       "orders",
       "cancelled",
@@ -40,7 +42,7 @@
       "analytics",
       "staff",
     ],
-    manager: ["overview", "cms", "products", "orders", "cancelled", "customers", "marketing", "analytics"],
+    manager: ["overview", "cms", "themes", "products", "orders", "cancelled", "customers", "marketing", "analytics"],
     staff: ["overview", "orders", "cancelled", "products"],
   };
 
@@ -53,6 +55,7 @@
     { id: "payments", label: "Payments", icon: "payments" },
     { id: "gst", label: "GST & Invoices", icon: "description" },
     { id: "marketing", label: "Marketing", icon: "campaign" },
+    { id: "themes", label: "Themes", icon: "celebration" },
     { id: "cms", label: "Website & CMS", icon: "web" },
     { id: "analytics", label: "Analytics", icon: "analytics" },
     { id: "security", label: "Security & Tech", icon: "shield_lock" },
@@ -206,6 +209,7 @@
       { id: "customers", title: "Customers", desc: "Accounts, phones & history", stat: `${accounts.length} users`, icon: "group" },
       { id: "payments", title: "Payments", desc: "UPI, cards, COD & GST sales", stat: `₹${totalSales}`, icon: "payments" },
       { id: "gst", title: "GST & Invoices", desc: "Customize GSTIN & Tax Invoice format", stat: esc(settings.gstin || "27GGTPP6339C1ZT"), icon: "description" },
+      { id: "themes", title: "Festive Themes", desc: "Christmas snow, gifts & festival ON/OFF", stat: readJSON(STORAGE.FESTIVE_THEME, {}).enabled ? "ACTIVE" : "OFF", icon: "celebration" },
       { id: "marketing", title: "Marketing", desc: "Coupons, banners, pixels & WA", stat: `${readJSON(STORAGE.COUPONS, []).length} coupons`, icon: "campaign" },
       { id: "security", title: "Settings", desc: "Security, 2FA, backup & staff", stat: session.role.toUpperCase(), icon: "settings" },
     ].filter((m) => canAccess(m.id));
@@ -334,6 +338,145 @@
         };
       }
     }
+  }
+
+  function renderThemes(container) {
+    const themeApi = window.BIGtoyThemes;
+    const cfg = themeApi ? themeApi.getThemeConfig() : readJSON(STORAGE.FESTIVE_THEME, { enabled: false, preset: "christmas", intensity: "medium", showParticles: true, showDecorations: true, showGreeting: true, greetingText: "" });
+    const presets = themeApi ? Object.values(themeApi.THEME_PRESETS) : [];
+
+    container.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-headline text-xl font-bold text-white">Festive Website Themes Manager</h2>
+          <p class="text-xs text-dark-on-surface-variant">Turn festival effects (such as Christmas snow, gifts &amp; tree decorations) ON or OFF across your live storefront anytime.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${cfg.enabled ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40" : "bg-dark-surface-container border border-dark-outline-variant text-dark-outline"}">
+            ${cfg.enabled ? "THEME ACTIVE: " + esc((themeApi && themeApi.THEME_PRESETS[cfg.preset]?.name) || cfg.preset) : "THEME OFF (Standard Storefront)"}
+          </span>
+          <button type="button" id="theme-master-toggle" class="px-4 py-2 rounded-lg ${cfg.enabled ? "bg-dark-surface-container-high border border-racing-red text-bright-red" : "btn-red text-white"} text-xs font-bold uppercase cursor-pointer">
+            ${cfg.enabled ? "Turn Theme OFF" : "Turn Theme ON"}
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${presets
+          .map((p) => {
+            const isSelected = cfg.preset === p.id;
+            const isLive = cfg.enabled && isSelected;
+            return `
+              <div class="panel-card p-4 flex flex-col justify-between gap-3 ${isLive ? "border-racing-red" : ""}">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-bright-red uppercase">${esc(p.badge)}</div>
+                    <div class="font-headline text-base font-bold text-white mt-0.5">${esc(p.name)}</div>
+                  </div>
+                  <span class="text-2xl leading-none">${esc(p.floatingIcons.slice(0, 2).join(" "))}</span>
+                </div>
+                <p class="text-[11px] text-dark-on-surface-variant">${esc(p.defaultGreeting)}</p>
+                <button type="button" data-select-preset="${esc(p.id)}" class="py-2 px-3 rounded-lg ${isLive ? "bg-emerald-600 text-white" : "btn-red text-white"} text-xs font-semibold uppercase cursor-pointer">
+                  ${isLive ? "Active on Website ✓" : "Apply & Turn ON"}
+                </button>
+              </div>`;
+          })
+          .join("")}
+      </div>
+
+      <form id="theme-options-form" class="panel-card p-5 space-y-4">
+        <h3 class="font-headline text-sm font-bold text-white">Theme Effects &amp; Display Options</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Animation Intensity</label>
+            <select name="intensity" class="panel-input">
+              <option value="subtle" ${cfg.intensity === "subtle" ? "selected" : ""}>Subtle (Light Snow / Sparkles)</option>
+              <option value="medium" ${cfg.intensity === "medium" ? "selected" : ""}>Medium (Balanced Festive Look)</option>
+              <option value="festive" ${cfg.intensity === "festive" ? "selected" : ""}>Full Festive Celebration</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Custom Festive Greeting Bar Text (Optional)</label>
+            <input name="greetingText" value="${esc(cfg.greetingText)}" placeholder="Leave blank to use selected theme greeting" class="panel-input" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-3 cursor-pointer">
+            <input type="checkbox" name="showParticles" ${cfg.showParticles !== false ? "checked" : ""} /> <span>Show Falling Snow / Particles</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-3 cursor-pointer">
+            <input type="checkbox" name="showDecorations" ${cfg.showDecorations !== false ? "checked" : ""} /> <span>Show Trees, Gifts &amp; Decorations</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-3 cursor-pointer">
+            <input type="checkbox" name="showGreeting" ${cfg.showGreeting !== false ? "checked" : ""} /> <span>Show Festive Top Greeting</span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="submit" class="px-5 py-2.5 rounded-lg btn-red text-white text-xs font-semibold uppercase cursor-pointer">Save Theme Options</button>
+        </div>
+      </form>
+
+      <div class="panel-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-headline text-sm font-bold text-white">Live Festive Preview</h3>
+          <a href="/" target="_blank" rel="noopener noreferrer" class="text-xs text-bright-red hover:underline">View on Live Website →</a>
+        </div>
+        <div id="theme-preview-stage" class="relative h-56 rounded-xl bg-[#050507] border border-dark-outline-variant overflow-hidden flex flex-col items-center justify-center p-4 text-center">
+          <img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-10 w-auto object-contain mb-2 relative z-10" />
+          <div class="font-headline text-lg font-bold text-white relative z-10">BIGtoy Autocare Storefront</div>
+          <p class="text-xs text-dark-on-surface-variant max-w-md mt-1 relative z-10">${
+            cfg.enabled
+              ? "Festive effects previewed cleanly around your brand & product cards without blocking clicks."
+              : "Theme is currently OFF. Turn ON any festive theme above to preview Christmas snow, trees & gifts here."
+          }</p>
+        </div>
+      </div>
+    `;
+
+    const stage = container.querySelector("#theme-preview-stage");
+    if (stage && themeApi && cfg.enabled) {
+      themeApi.renderThemeInto(stage, cfg, true);
+    }
+
+    container.querySelector("#theme-master-toggle").onclick = () => {
+      const next = { ...cfg, enabled: !cfg.enabled };
+      if (themeApi) themeApi.saveThemeConfig(next);
+      else writeJSON(STORAGE.FESTIVE_THEME, next);
+      logAction(`Turned Festive Theme ${next.enabled ? "ON (" + next.preset + ")" : "OFF"}`);
+      toast(next.enabled ? "Festive theme turned ON!" : "Festive theme turned OFF!");
+      renderThemes(container);
+    };
+
+    container.querySelectorAll("[data-select-preset]").forEach((btn) => {
+      btn.onclick = () => {
+        const next = { ...cfg, enabled: true, preset: btn.dataset.selectPreset };
+        if (themeApi) themeApi.saveThemeConfig(next);
+        else writeJSON(STORAGE.FESTIVE_THEME, next);
+        logAction(`Activated Festive Theme: ${next.preset}`);
+        toast(`Activated ${next.preset} theme on website!`);
+        renderThemes(container);
+      };
+    });
+
+    container.querySelector("#theme-options-form").onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const next = {
+        ...cfg,
+        intensity: fd.get("intensity") || "medium",
+        greetingText: fd.get("greetingText").trim(),
+        showParticles: Boolean(fd.get("showParticles")),
+        showDecorations: Boolean(fd.get("showDecorations")),
+        showGreeting: Boolean(fd.get("showGreeting")),
+      };
+      if (themeApi) themeApi.saveThemeConfig(next);
+      else writeJSON(STORAGE.FESTIVE_THEME, next);
+      logAction("Updated festive theme options");
+      toast("Theme options saved!");
+      renderThemes(container);
+    };
   }
 
   function renderCMS(container) {
@@ -1847,6 +1990,7 @@
     const renderers = {
       overview: renderOverview,
       cms: renderCMS,
+      themes: renderThemes,
       products: renderProducts,
       orders: renderOrders,
       cancelled: renderCancelledOrders,
