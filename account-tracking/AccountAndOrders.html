@@ -254,6 +254,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
   <script src="/assets/pricing.js"></script>
   <script src="/assets/site-runtime.js"></script>
+  <script src="/assets/invoice.js"></script>
   <script src="/assets/admin-editor.js"></script>
   <script>
     const INDIAN_MOBILE_RE = /^[6-9]\d{9}$/;
@@ -664,6 +665,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <p class="font-body text-body-sm text-dark-on-surface-variant">${escHtml(o.customerName || o.name || 'Customer')} • Mobile: <span class="font-mono text-pure-white">${escHtml(o.mobile || 'Not provided')}</span></p>
           <p class="font-body text-body-sm text-dark-on-surface-variant">${escHtml(o.paymentMethod || '')} ${o.total ? '• ₹' + o.total : ''} ${o.paymentReference ? '• Ref: ' + escHtml(o.paymentReference) : ''}</p>
+          <div class="flex flex-wrap gap-2 mt-1.5">
+            <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.downloadInvoiceByOrderId('${escHtml(o.id)}')" class="px-2.5 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-pure-white hover:border-bright-red font-label text-[11px] uppercase cursor-pointer">Download Tax Invoice</button>
+            <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.openInvoiceByOrderId('${escHtml(o.id)}')" class="px-2.5 py-1 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-[11px] uppercase cursor-pointer">View / Print Invoice</button>
+          </div>
           ${renderOrderCancelControls(o, 'rec')}
         </div>`).join('');
     }
@@ -679,7 +684,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (match) {
         detailsEl.textContent = `${match.customerName || match.name || 'Customer'} (${match.mobile || 'No mobile'}) • ${match.paymentMethod || ''} • Status: ${match.status || 'Confirmed'}`;
         if (cancelBox) {
-          cancelBox.innerHTML = renderOrderCancelControls(match, 'trk');
+          const invActions = `
+            <div class="flex flex-wrap gap-2 mb-2">
+              <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.downloadInvoiceByOrderId('${escHtml(match.id)}')" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-pure-white hover:border-bright-red font-label text-xs uppercase cursor-pointer">Download Tax Invoice</button>
+              <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.openInvoiceByOrderId('${escHtml(match.id)}')" class="px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-xs uppercase cursor-pointer">View / Print Invoice</button>
+            </div>`;
+          cancelBox.innerHTML = invActions + renderOrderCancelControls(match, 'trk');
           cancelBox.classList.toggle('hidden', !cancelBox.innerHTML.trim());
         }
       } else {

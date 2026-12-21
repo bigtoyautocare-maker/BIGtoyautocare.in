@@ -29,6 +29,7 @@
       supportEmail: "bigtoyautocare@gmail.com",
       lowStockThreshold: 5,
       gstPercent: 18,
+      gstin: "27GGTPP6339C1ZT",
     };
     if (typeof localStorage === "undefined") return defaults;
     try {

@@ -372,6 +372,14 @@
           <label class="block text-xs font-semibold text-dark-on-surface-variant mb-1">Low Stock Alert Threshold (Units)</label>
           <input type="number" name="lowStockThreshold" value="${esc(s.lowStockThreshold || 5)}" min="1" class="panel-input" />
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-dark-on-surface-variant mb-1">Business GSTIN (Printed on Tax Invoices)</label>
+          <input name="gstin" value="${esc(s.gstin || "27GGTPP6339C1ZT")}" class="panel-input font-mono uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-dark-on-surface-variant mb-1">GST Rate (%)</label>
+          <input type="number" name="gstPercent" value="${esc(s.gstPercent || 18)}" min="0" max="28" class="panel-input" />
+        </div>
         <div class="md:col-span-2 flex justify-end">
           <button type="submit" class="px-5 py-2.5 rounded-lg btn-red text-white text-xs font-semibold uppercase cursor-pointer">Save Website &amp; SEO Settings</button>
         </div>
@@ -390,6 +398,8 @@
         supportEmail: fd.get("supportEmail").trim(),
         accentColor: fd.get("accentColor"),
         lowStockThreshold: Number(fd.get("lowStockThreshold")) || 5,
+        gstin: (fd.get("gstin") || "27GGTPP6339C1ZT").trim().toUpperCase(),
+        gstPercent: Number(fd.get("gstPercent") || 18),
       };
       writeJSON(STORAGE.SITE_SETTINGS, next);
       logAction("Updated Website CMS & SEO Settings");
@@ -846,6 +856,7 @@
                       <td class="py-3 pl-2 text-right space-x-1.5 whitespace-nowrap">
                         <button type="button" data-ord-save="${i}" class="px-2.5 py-1.5 rounded bg-emerald-600 text-white font-semibold cursor-pointer">Save</button>
                         <button type="button" data-ord-inv="${i}" class="px-2.5 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-white font-semibold cursor-pointer">Invoice</button>
+                        <button type="button" data-ord-dl="${i}" class="px-2.5 py-1.5 rounded bg-racing-red text-white font-semibold cursor-pointer">Download GST</button>
                       </td>
                     </tr>`
                     )
@@ -895,38 +906,20 @@
       btn.onclick = () => {
         const o = orders[Number(btn.dataset.ordInv)];
         if (!o) return;
-        const gstPct = Number(getSiteSettings().gstPercent || 18);
-        const total = Number(o.total || 0);
-        const baseAmt = Math.round(total / (1 + gstPct / 100));
-        const gstAmt = total - baseAmt;
-        const invBody = document.getElementById("invoice-body");
-        invBody.innerHTML = `
-          <div class="flex justify-between items-start border-b border-gray-200 pb-4 mb-4">
-            <div>
-              <h2 class="text-xl font-bold text-[#E10600]">BIGtoy Autocare India</h2>
-              <p class="text-xs text-gray-600">Tax Invoice • Support: +91 ${esc(getSiteSettings().supportPhone || "9272000324")}</p>
-            </div>
-            <div class="text-right text-xs">
-              <div class="font-bold">Invoice #${esc(o.id)}</div>
-              <div>Date: ${esc(o.date || new Date().toLocaleDateString("en-IN"))}</div>
-            </div>
-          </div>
-          <div class="text-xs mb-4 space-y-1">
-            <div><strong>Billed To:</strong> ${esc(o.name || "Customer")} (${esc(o.mobile || "-")})</div>
-            <div><strong>Address:</strong> ${esc(o.address || "")}</div>
-            <div><strong>Payment:</strong> ${esc(o.paymentMethod || "Online")} (${esc(o.paymentStatus || "Paid")})</div>
-          </div>
-          <table class="w-full text-xs border-t border-b border-gray-200 my-4">
-            <thead><tr class="text-left text-gray-500"><th class="py-2">Description</th><th class="py-2 text-right">Amount</th></tr></thead>
-            <tbody>
-              <tr><td class="py-2">${esc((o.items && o.items.map((x) => `${x.name} x${x.qty}`).join(", ")) || "BIGtoy Autocare Detailing Order")}</td><td class="py-2 text-right">₹${baseAmt}</td></tr>
-              <tr><td class="py-1 text-gray-600">Inclusive GST (${gstPct}%)</td><td class="py-1 text-right">₹${gstAmt}</td></tr>
-              ${o.discountAmount ? `<tr><td class="py-1 text-green-700">Coupon Discount (${esc(o.couponCode || "")})</td><td class="py-1 text-right">-₹${o.discountAmount}</td></tr>` : ""}
-              <tr class="font-bold border-t border-gray-200"><td class="py-2">Grand Total</td><td class="py-2 text-right">₹${total}</td></tr>
-            </tbody>
-          </table>
-        `;
-        document.getElementById("invoice-modal").classList.remove("hidden");
+        if (window.BIGtoyInvoice) {
+          window.BIGtoyInvoice.openInvoiceModal(o);
+        }
+      };
+    });
+
+    container.querySelectorAll("[data-ord-dl]").forEach((btn) => {
+      btn.onclick = () => {
+        const o = orders[Number(btn.dataset.ordDl)];
+        if (!o) return;
+        if (window.BIGtoyInvoice) {
+          window.BIGtoyInvoice.downloadInvoiceFile(o);
+          toast("GST Tax Invoice downloaded!");
+        }
       };
     });
   }
@@ -1594,6 +1587,15 @@
     const invClose = document.getElementById("invoice-close-btn");
     if (invClose) {
       invClose.onclick = () => document.getElementById("invoice-modal").classList.add("hidden");
+    }
+    const invDl = document.getElementById("invoice-download-btn");
+    if (invDl) {
+      invDl.onclick = () => {
+        if (window.BIGtoyInvoice && window.__btCurrentInvoiceOrder) {
+          window.BIGtoyInvoice.downloadInvoiceFile(window.__btCurrentInvoiceOrder);
+          toast("GST Tax Invoice downloaded!");
+        }
+      };
     }
 
     syncShellState();

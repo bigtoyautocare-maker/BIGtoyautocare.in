@@ -120,6 +120,8 @@ export default async function handler(req, res) {
   const address = String(shipping.address || "").trim();
   const city = String(shipping.city || "").trim();
   const pin = String(shipping.pin || "").trim();
+  const buyerCompany = String(shipping.buyerCompany || "").trim().slice(0, 120);
+  const buyerGstin = String(shipping.buyerGstin || "").trim().toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 15);
 
   if (fullName.length < 2) {
     res.status(400).json({ ok: false, error: "Please enter a valid full name." });
@@ -135,6 +137,10 @@ export default async function handler(req, res) {
   }
   if (!/^\d{6}$/.test(pin)) {
     res.status(400).json({ ok: false, error: "Please enter a valid 6-digit Indian PIN code." });
+    return;
+  }
+  if (buyerGstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(buyerGstin)) {
+    res.status(400).json({ ok: false, error: "Please enter a valid 15-character Buyer GSTIN (or leave blank)." });
     return;
   }
 
@@ -193,14 +199,19 @@ export default async function handler(req, res) {
   }
 
   const orderId = "BT-" + Math.floor(100000 + Math.random() * 900000);
+  const invoiceNo = "INV-" + orderId;
   res.status(201).json({
     ok: true,
     order: {
       id: orderId,
+      invoiceNo,
+      sellerGstin: process.env.BIGTOY_GSTIN || "27GGTPP6339C1ZT",
       customerId,
       date: new Date().toLocaleDateString("en-IN"),
       name: fullName,
       customerName: fullName,
+      buyerCompany,
+      buyerGstin,
       mobile,
       email: String(body?.email || "").trim().toLowerCase(),
       address: `${address}, ${city} - ${pin}`,
