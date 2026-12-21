@@ -231,9 +231,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="nav-dropdown-label">Help &amp; Orders</div>
           <a href="/account-tracking/AccountAndOrders.html#tracking">Track Order</a>
           <a href="/account-tracking/AccountAndOrders.html">My Account</a>
-          <a href="/about-contact/AboutAndContact.html#about">About Us</a>
-          <a href="/about-contact/AboutAndContact.html#contact">Contact Us</a>
-          <a href="/about-contact/AboutAndContact.html#faqs">FAQs &amp; Policies</a>
+          <a href="/about-us.html">About Us</a>
+          <a href="/contact-us.html">Contact Us</a>
+          <a href="/faqs.html">FAQs</a>
+          <a href="/shipping-policy.html">Shipping Policy</a>
+          <a href="/return-refund-policy.html">Return &amp; Refund Policy</a>
+          <a href="/privacy-policy.html">Privacy Policy</a>
+          <a href="/terms-conditions.html">Terms &amp; Conditions</a>
         </div>
       </div>
     </nav>
@@ -268,10 +272,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <a href="#community" data-section>Newsletter</a>
       <a href="/shop-all/ShopAllProducts.html">Shop All Page</a>
     </div>
-    <div class="mobile-menu-group-title">Customer &amp; Orders</div>
+    <div class="mobile-menu-group-title">Customer &amp; Policies</div>
     <div class="mobile-menu-links">
       <a href="/account-tracking/AccountAndOrders.html#tracking">Track Order</a>
-      <a href="/about-contact/AboutAndContact.html#faqs">About &amp; FAQs</a>
+      <a href="/about-us.html">About Us</a>
+      <a href="/contact-us.html">Contact Us</a>
+      <a href="/faqs.html">FAQs</a>
+      <a href="/shipping-policy.html">Shipping Policy</a>
+      <a href="/return-refund-policy.html">Return &amp; Refund Policy</a>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-conditions.html">Terms &amp; Conditions</a>
     </div>
   </div>
 
@@ -534,151 +544,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- 6. BRAND STORY / ABOUT US -->
+      <!-- 6. BRAND STORY -->
       <section id="brand-story" data-nav-group="brand" class="section-anchor bg-dark-surface-container-lowest border-b border-dark-outline-variant py-section">
-        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-xl">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-            <div class="lg:col-span-5">
-              <img src="/uploads/bigtoy-angle-4k-a5b6ae.png" alt="BIGtoy Autocare studio bottle engineering" class="w-full max-h-[520px] rounded-xl border border-dark-outline-variant object-cover">
-            </div>
-            <div class="lg:col-span-7 flex flex-col gap-gutter-md">
-              <span class="self-start px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider">ABOUT US – BIGtoy Autocare</span>
-              <h2 class="font-headline text-display-md-mobile lg:text-display-md text-pure-white">WE CARE FOR EVERY DETAIL.</h2>
-              <p class="font-body text-body-lg text-pure-white/95 text-pretty">
-                Welcome to <strong>BIGtoy Autocare</strong> – where passion meets performance in car and bike care.
-              </p>
-              <p class="font-body text-body-md text-dark-on-surface-variant text-pretty">
-                At BIGtoy Autocare, we believe your vehicle is more than just a ride — it's a reflection of your style and pride. That’s why we are dedicated to delivering <strong class="text-pure-white font-normal">high-quality, reliable, and performance-driven autocare products</strong> that keep your vehicle looking brand new every day.
-              </p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-sm">
-                <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant"><p class="font-headline text-title-md text-pure-white">Made in India</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Virar West, Maharashtra</p></div>
-                <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant"><p class="font-headline text-title-md text-pure-white">pH Neutral</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Safe on paint &amp; coatings</p></div>
-                <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant"><p class="font-headline text-title-md text-pure-white">Founder &amp; CEO</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Nitesh Patil</p></div>
-              </div>
-            </div>
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5">
+            <img src="/uploads/bigtoy-angle-4k-a5b6ae.png" alt="BIGtoy Autocare studio bottle engineering" class="w-full max-h-[520px] rounded-xl border border-dark-outline-variant object-cover">
           </div>
-
-          <!-- Full About Us Story & Company Pillars (Expandable Accordion) -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start pt-gutter-md border-t border-dark-outline-variant/70">
-            <div class="lg:col-span-4 flex flex-col gap-3">
-              <h3 class="font-headline text-headline-md text-pure-white">Our Journey, Mission &amp; Promise</h3>
-              <p class="font-body text-body-md text-dark-on-surface-variant">From an Automobile Engineering dream during the pandemic to India's garages — explore the full story behind BIGtoy Autocare.</p>
-              <a href="/about-contact/AboutAndContact.html#about" class="self-start inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider mt-2">
-                Full About Page <span class="material-symbols-outlined text-base">arrow_forward</span>
-              </a>
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-display-md-mobile lg:text-display-md text-pure-white">WE CARE FOR EVERY DETAIL.</h2>
+            <p class="font-body text-body-lg text-dark-on-surface-variant text-pretty">
+              Born out of a deep passion for automotive detailing in India, BIGtoy Autocare makes studio-grade car and bike care accessible to every garage and driveway.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-md">
+              <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant"><p class="font-headline text-title-md text-pure-white">Made in India</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Virar West, Maharashtra</p></div>
+              <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant"><p class="font-headline text-title-md text-pure-white">pH Neutral</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Safe on paint &amp; coatings</p></div>
+              <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant"><p class="font-headline text-title-md text-pure-white">4 Core Products</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Focused studio range</p></div>
             </div>
-
-            <div class="lg:col-span-8 flex flex-col gap-3" id="brand-story-accordion">
-              <details open class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                  <span>Our Story: The Journey of BIGtoy Autocare</span>
-                  <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                </summary>
-                <div class="mt-4 pt-4 border-t border-dark-outline-variant flex flex-col gap-4 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
-                  <div>
-                    <h4 class="font-headline text-title-md text-pure-white mb-1.5">Driven by Passion, Engineered for Perfection</h4>
-                    <p class="mb-2">Every great brand starts with a challenge, and <strong class="text-pure-white">BIGtoy Autocare</strong> is no exception.</p>
-                    <p class="mb-2">Our story began during the uncertain times of the COVID-19 pandemic. Having completed my <strong class="text-pure-white">Diploma in Automobile Engineering</strong>, I graduated into a world where quality job opportunities were scarce. Like many young professionals, I took up small jobs to get by, but deep down, my passion for automobiles was looking for a bigger purpose.</p>
-                    <p class="mb-2">Determined to create something of my own, a close friend and I took a leap of faith and started a car washing center. While the business had a humble and slow start, it opened my eyes to a major gap in the market. Every day, while working closely with vehicles, I realized that car owners were struggling to find detailing products that offered professional showroom results without burning a hole in their pockets.</p>
-                    <p class="italic text-pure-white/90">That was the spark. I asked myself: Why not engineer our own high-quality automotive care brand right here in India?</p>
-                  </div>
-                  <div>
-                    <h4 class="font-headline text-title-md text-pure-white mb-1.5">From a Spark to a Brand: The Grind Behind the Shine</h4>
-                    <p class="mb-2">Turning this dream into reality wasn’t easy. As a young entrepreneur, I had to learn everything from scratch. I spent months diving deep into chemical research, understanding formulations, learning product packaging, and handling label designs. From A to Z, I immersed myself in every single detail to ensure absolute perfection.</p>
-                    <p class="mb-2">The biggest hurdle came with the official setups. For nearly <strong class="text-pure-white">5 months of relentless hard work and endless paperwork</strong>, our launch was on hold. But persistence paid off, and the day I finally received our GST number, <strong class="text-pure-white">BIGtoy Autocare</strong> was officially born.</p>
-                    <p>With everything ready, I launched our product lineup on India's biggest e-commerce platforms—Amazon and Flipkart. The universe rewarded our hard work immediately: <strong class="text-pure-white">just one day after listing, we received our very first order on Amazon!</strong> Soon after, orders from Flipkart started rolling in, confirming that vehicle lovers were waiting for exactly what we had built.</p>
-                  </div>
-                  <div>
-                    <h4 class="font-headline text-title-md text-pure-white mb-1.5">Our Vision: Premium Quality, Pocket-Friendly</h4>
-                    <p class="mb-2">Today, <strong class="text-pure-white">BIGtoy Autocare</strong> is no longer just a small dream; it is a rapidly growing brand recognized by car and bike enthusiasts across India. Our products, from high-foaming shampoos to advanced coatings, receive incredible love and glowing reviews daily from customers who trust us with their beloved rides.</p>
-                    <p class="mb-2">Looking back, the journey from an automobile engineering graduate to building a nationwide brand has been incredible. But our mission remains the same as day one.</p>
-                    <p class="mb-2 text-pure-white/95 border-l-2 border-racing-red pl-3">As the founder, my vision for <strong>BIGtoy Autocare</strong> is simple: To deliver world-class, premium quality automotive care products that are completely pocket-friendly for every vehicle lover in India.</p>
-                    <p class="mb-2">Thank you for being a part of our journey. Let's keep your rides shining, together!</p>
-                    <p class="font-headline text-title-md text-pure-white">— Nitesh Patil <span class="font-body text-body-sm text-bright-red block sm:inline sm:ml-2">Founder &amp; CEO, BIGtoy Autocare</span></p>
-                  </div>
-                </div>
-              </details>
-
-              <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                  <span>Who We Are</span>
-                  <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                </summary>
-                <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">BIGtoy Autocare is a growing Indian brand based in <strong class="text-pure-white">Virar, Maharashtra</strong>, focused on providing <strong class="text-pure-white">premium car &amp; bike cleaning solutions</strong> at affordable prices. We specialize in <strong class="text-pure-white">high-foaming, pH-neutral shampoos</strong> that are safe for all types of vehicles, including those with <strong class="text-pure-white">ceramic coatings and wax protection</strong>.</p>
-              </details>
-
-              <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                  <span>Our Mission</span>
-                  <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                </summary>
-                <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Our mission is simple: To make professional-grade car care <strong class="text-pure-white">accessible, effective, and affordable</strong> for every vehicle owner in India.</p>
-              </details>
-
-              <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                  <span>What Makes Us Different</span>
-                  <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                </summary>
-                <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant">
-                  <li>• High Foam Technology for deep cleaning</li>
-                  <li>• pH-Neutral Formulas – Safe on paint &amp; coatings</li>
-                  <li>• Streak-Free Finish – No residue, just shine</li>
-                  <li>• Premium Fragrances – Enhance your wash experience</li>
-                  <li>• Value for Money – Concentrated formulas that last longer</li>
-                </ul>
-              </details>
-
-              <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                  <span>Our Products</span>
-                  <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                </summary>
-                <div class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
-                  <p class="mb-1">We offer a range of <strong class="text-pure-white">fragrance-based car &amp; bike shampoos</strong> including:</p>
-                  <p>Lavender, Lemon, Rose, Orange &amp; Snow Foam variants — each designed to deliver <strong class="text-pure-white">powerful cleaning with a refreshing experience</strong>.</p>
-                </div>
-              </details>
-
-              <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                  <span>Our Commitment</span>
-                  <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                </summary>
-                <div class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant">
-                  <p class="mb-1.5">We are committed to:</p>
-                  <ul class="flex flex-col gap-1 mb-2">
-                    <li>• Consistent product quality</li>
-                    <li>• Customer satisfaction</li>
-                    <li>• Honest pricing</li>
-                    <li>• Continuous improvement</li>
-                  </ul>
-                  <p class="text-pure-white/90">Your trust drives us to keep innovating and improving every day.</p>
-                </div>
-              </details>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                  <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                    <span>Our Location</span>
-                    <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                  </summary>
-                  <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant">BIGtoy Autocare, Naringi Gaon, Virar West, Vasai-Virar, Maharashtra – 401305</p>
-                </details>
-
-                <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-                  <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                    <span>Let’s Connect</span>
-                    <span class="material-symbols-outlined text-bright-red transition-transform group-open:rotate-180">expand_more</span>
-                  </summary>
-                  <div class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant flex flex-col gap-1">
-                    <p>Have questions or bulk inquiries? We’re here to help!</p>
-                    <a href="mailto:bigtoyautocare@gmail.com" class="text-bright-red hover:underline">bigtoyautocare@gmail.com</a>
-                    <a href="tel:+917066711908" class="font-mono text-pure-white hover:text-bright-red">+91 7066711908</a>
-                    <a href="https://wa.me/917066711908" target="_blank" rel="noopener noreferrer" class="text-success hover:underline">WhatsApp Support Available</a>
-                  </div>
-                </details>
-              </div>
+            <div class="pt-gutter-sm">
+              <a href="/about-us.html" class="inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider">
+                Read Our Story <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </a>
             </div>
           </div>
         </div>
@@ -702,102 +587,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div id="reviews-grid" class="bg-dark-surface-container rounded-lg p-gutter-xl border border-dark-outline-variant text-center">
           <p class="font-body text-body-md text-dark-on-surface-variant">No customer reviews yet. Be the first driver to share your feedback.</p>
-        </div>
-      </section>
-
-      <!-- 7B. FREQUENTLY ASKED QUESTIONS -->
-      <section id="faqs" data-nav-group="faqs" class="section-anchor max-w-7xl mx-auto px-gutter-md lg:px-page-margin pb-section">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start pt-gutter-lg border-t border-dark-outline-variant">
-          <div class="lg:col-span-4 flex flex-col gap-3">
-            <span class="self-start px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider">FAQs – BIGtoy Autocare</span>
-            <h2 class="font-headline text-display-md-mobile lg:text-display-md text-pure-white">Frequently Asked Questions</h2>
-            <p class="font-body text-body-md text-dark-on-surface-variant">Clear answers on foam compatibility, coating safety, dispatch timelines, COD, and bulk orders.</p>
-            <a href="/about-contact/AboutAndContact.html#faqs" class="self-start inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider mt-1">
-              View All FAQs &amp; Policies <span class="material-symbols-outlined text-base">arrow_forward</span>
-            </a>
-          </div>
-
-          <div class="lg:col-span-8 flex flex-col gap-3" id="home-faqs-accordion">
-            <details open class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>1. What products does BIGtoy Autocare offer?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">We offer a range of premium car and bike care products including foam shampoos, cleaning accessories, and detailing tools designed for effective and safe vehicle cleaning.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>2. Are your shampoos safe for all vehicles?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Yes, all BIGtoy Autocare shampoos are pH-neutral and safe for use on cars and bikes, including surfaces with wax, sealants, and ceramic coatings.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>3. Can I use your shampoo with a foam cannon?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Yes, our shampoos are compatible with foam cannons as well as bucket wash methods, giving you flexibility for both professional and home use.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>4. How long does delivery take?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Orders are usually dispatched within 24 hours and delivered within 7–8 working days across India.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>5. Do you offer returns or refunds?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Yes, we offer returns and refunds in case of damaged, defective, or incorrect products. Please refer to our <a href="/about-contact/AboutAndContact.html#returns" class="text-bright-red hover:underline">Return Policy</a> for detailed information.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>6. Is cash on delivery (COD) available?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">COD availability depends on your location. You can check available payment options during checkout.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>7. How can I contact customer support?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">You can reach us via WhatsApp, phone, or email. Our support team is always ready to assist you.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>8. Do you offer bulk or wholesale orders?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Yes, we accept bulk and wholesale orders. Please contact us directly on WhatsApp or email for special pricing and details.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>9. Are your products suitable for professional use?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Absolutely! Our products are designed for both professional detailers and everyday users who want high-quality results.</p>
-            </details>
-
-            <details class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-md group">
-              <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-headline text-title-md text-pure-white">
-                <span>10. Will the shampoo damage my car paint?</span>
-                <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
-              </summary>
-              <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">No, our formulas are designed to clean effectively without harming your vehicle’s paint or finish when used as directed.</p>
-            </details>
-          </div>
         </div>
       </section>
 
@@ -855,12 +644,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h3 class="font-headline text-title-md text-pure-white mb-gutter-md">Support &amp; Policies</h3>
           <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant">
             <li><a href="/account-tracking/AccountAndOrders.html#tracking" class="hover:text-pure-white">My Account &amp; Order Tracking</a></li>
-            <li><a href="/about-contact/AboutAndContact.html#about" class="hover:text-pure-white">About Us &amp; Contact Us</a></li>
-            <li><a href="/about-contact/AboutAndContact.html#faqs" class="hover:text-pure-white">FAQs</a></li>
-            <li><a href="/about-contact/AboutAndContact.html#privacy" class="hover:text-pure-white">Privacy Policy</a></li>
-            <li><a href="/about-contact/AboutAndContact.html#returns" class="hover:text-pure-white">Return &amp; Refund Policy</a></li>
-            <li><a href="/about-contact/AboutAndContact.html#terms" class="hover:text-pure-white">Terms &amp; Conditions</a></li>
-            <li><a href="/about-contact/AboutAndContact.html#policies" class="hover:text-pure-white">Shipping Policy</a></li>
+            <li><a href="/about-us.html" class="hover:text-pure-white">About Us</a></li>
+            <li><a href="/contact-us.html" class="hover:text-pure-white">Contact Us</a></li>
+            <li><a href="/faqs.html" class="hover:text-pure-white">FAQs</a></li>
+            <li><a href="/shipping-policy.html" class="hover:text-pure-white">Shipping Policy</a></li>
+            <li><a href="/return-refund-policy.html" class="hover:text-pure-white">Return &amp; Refund Policy</a></li>
+            <li><a href="/privacy-policy.html" class="hover:text-pure-white">Privacy Policy</a></li>
+            <li><a href="/terms-conditions.html" class="hover:text-pure-white">Terms &amp; Conditions</a></li>
             <li><button type="button" onclick="window.BIGtoyAdmin && window.BIGtoyAdmin.openAdminLoginModal()" class="text-dark-outline hover:text-pure-white text-left">Owner Login</button></li>
           </ul>
         </div>
