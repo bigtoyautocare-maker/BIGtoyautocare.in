@@ -432,17 +432,94 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Shipping Policy & Quick Policy Links -->
-      <section id="policies" class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
-        <div id="shipping" class="flex-1">
-          <span class="inline-block px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider mb-2">Shipping Policy</span>
-          <h2 class="font-headline text-title-lg text-pure-white mb-1.5">Pan-India Dispatch from Virar West</h2>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">Orders are dispatched from Virar West, Palghar across India within 1–2 business days (usually within 24 hours). Estimated delivery is 3–8 working days depending on your PIN code.</p>
+      <!-- Shipping Policy – BIGtoy Autocare -->
+      <section id="policies" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start pt-gutter-md border-t border-dark-outline-variant/70">
+        <div id="shipping" class="lg:col-span-4 flex flex-col gap-3">
+          <span class="self-start px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider">Shipping Policy – BIGtoy Autocare</span>
+          <h2 class="font-headline text-headline-lg lg:text-display-md text-pure-white">Fast &amp; Safe Pan-India Delivery</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant leading-relaxed">At BIGtoy Autocare, we are committed to delivering your orders quickly, safely, and efficiently across India.</p>
+          <div class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant flex flex-col gap-2 mt-1">
+            <p class="font-headline text-title-md text-pure-white">Dispatch &amp; Tracking</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Dispatched within <strong class="text-pure-white">24 hours</strong> from Virar West • Estimated <strong class="text-pure-white">7–8 working days</strong> across India.</p>
+            <a href="../account-tracking/AccountAndOrders.html#tracking" class="self-start inline-flex items-center gap-1.5 text-bright-red font-label text-label-md hover:underline"><span class="material-symbols-outlined text-base">local_shipping</span> Track Your Order →</a>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="#returns" class="px-3 py-1.5 rounded-lg bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-pure-white hover:border-bright-red">Return Policy ↓</a>
+            <a href="#privacy" class="px-3 py-1.5 rounded-lg bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-pure-white hover:border-bright-red">Privacy Policy ↓</a>
+            <a href="#terms" class="px-3 py-1.5 rounded-lg bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-pure-white hover:border-bright-red">Terms &amp; Conditions ↓</a>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-          <a href="#returns" class="px-3.5 py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-md text-pure-white hover:border-bright-red">Return Policy ↓</a>
-          <a href="#privacy" class="px-3.5 py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-md text-pure-white hover:border-bright-red">Privacy Policy ↓</a>
-          <a href="#terms" class="px-3.5 py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-md text-pure-white hover:border-bright-red">Terms &amp; Conditions ↓</a>
+
+        <div class="lg:col-span-8 flex flex-col gap-3" id="shipping-accordion">
+          <details open class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>1. Order Processing</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">All orders are processed within <strong class="text-pure-white">24 hours</strong> of confirmation. Orders placed on weekends or public holidays may be processed on the next working day.</p>
+          </details>
+
+          <details open class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>2. Delivery Timeline</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Orders are delivered within <strong class="text-pure-white">7–8 working days</strong> across India</li>
+              <li>• Delivery time may vary slightly depending on your location and courier service availability</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>3. Shipping Charges</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Shipping charges (if applicable) will be displayed at checkout</li>
+              <li>• We may offer free shipping on selected products or promotional offers</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>4. Order Tracking</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Once your order is dispatched, you will receive tracking details via SMS, email, or WhatsApp so you can monitor your delivery in real-time.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>5. Packaging</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">We ensure all products are carefully packed to prevent <strong class="text-pure-white">leakage, damage, or breakage</strong> during transit.</p>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>6. Delivery Delays</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <p class="mb-2">While we strive to deliver on time, delays may occur due to unforeseen circumstances such as:</p>
+              <ul class="flex flex-col gap-1.5 mb-2">
+                <li>• Weather conditions</li>
+                <li>• Courier service issues</li>
+                <li>• Remote delivery locations</li>
+              </ul>
+              <p>We appreciate your patience in such cases.</p>
+            </div>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>7. Incorrect Address</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">Please ensure that your shipping details are accurate. BIGtoy Autocare will not be responsible for delays or losses caused by incorrect or incomplete address information.</p>
+          </details>
         </div>
       </section>
 
