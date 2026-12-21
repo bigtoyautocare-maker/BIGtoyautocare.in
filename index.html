@@ -603,76 +603,125 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </a>
           </div>
 
-          <div class="max-w-5xl mx-auto bg-dark-surface-container rounded-2xl border border-dark-outline-variant overflow-hidden shadow-2xl mb-16">
-            <!-- Clickable Instagram Profile Header -->
-            <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="p-4 sm:p-5 border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors group">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] shrink-0">
-                  <div class="w-full h-full rounded-full bg-deep-black flex items-center justify-center p-1.5 overflow-hidden">
+          <div class="max-w-4xl mx-auto bg-dark-surface-container rounded-2xl border border-dark-outline-variant overflow-hidden shadow-2xl mb-16">
+            <!-- Instagram Profile Header (Authentic IG Dark Mode Layout) -->
+            <div class="p-4 sm:p-7 flex flex-col gap-4">
+              <div class="flex items-center sm:items-start gap-4 sm:gap-8">
+                <!-- IG Story Ring Avatar -->
+                <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-[3px] bg-gradient-to-tr from-[#F9CE34] via-[#EE2A7B] to-[#6228D7] shrink-0 block">
+                  <div class="w-full h-full rounded-full bg-deep-black border-2 border-[#080808] flex items-center justify-center p-2 overflow-hidden">
                     <img src="/uploads/bigtoy-logo.png" alt="@bigtoyautocare" class="w-full h-auto object-contain" />
                   </div>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <p class="font-headline text-title-md sm:text-title-lg text-pure-white truncate group-hover:text-bright-red transition-colors">@bigtoyautocare</p>
-                    <span class="material-symbols-outlined text-bright-red text-base shrink-0" aria-hidden="true">verified</span>
+                </a>
+
+                <!-- Username, Verified Badge, Actions & Stats -->
+                <div class="flex-1 min-w-0 flex flex-col gap-2.5 sm:gap-3">
+                  <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-headline text-title-md sm:text-title-lg text-pure-white hover:opacity-85">
+                      <span>bigtoyautocare</span>
+                      <svg class="w-4 h-4 text-[#0095F6] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="Verified"><path d="M12 2.25l2.31 2.02 3.06-.22.84 2.95 2.66 1.53-.89 2.93 1.48 2.69-2.25 2.09-.22 3.06-2.95.84-1.53 2.66-2.93-.89-2.69 1.48-2.09-2.25-3.06-.22-.84-2.95-2.66-1.53.89-2.93-1.48-2.69 2.25-2.09.22-3.06 2.95-.84L9.69 4.27 12 2.25zm-1.15 12.92l5.3-5.3-1.06-1.06-4.24 4.24-2.12-2.12-1.06 1.06 3.18 3.18z"/></svg>
+                    </a>
+                    <div class="flex items-center gap-2">
+                      <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="px-4 py-1.5 rounded-lg bg-[#0095F6] hover:bg-[#1877F2] text-pure-white font-label text-label-sm sm:text-label-md transition-colors">Follow</a>
+                      <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-[#262626] hover:bg-[#363636] text-pure-white font-label text-label-sm sm:text-label-md transition-colors">Message</a>
+                    </div>
                   </div>
-                  <p class="font-body text-body-sm text-dark-on-surface-variant truncate">BIGtoy Autocare™ • Car &amp; Bike Care Formulations</p>
-                  <p class="font-mono text-[11px] text-dark-outline mt-0.5">4,152 followers &nbsp;•&nbsp; 12 posts</p>
+
+                  <!-- Inline Desktop Stats -->
+                  <div class="hidden sm:flex items-center gap-6 font-body text-body-md text-pure-white">
+                    <span><strong class="font-semibold">12</strong> <span class="text-dark-on-surface-variant">posts</span></span>
+                    <span><strong class="font-semibold">4,152</strong> <span class="text-dark-on-surface-variant">followers</span></span>
+                  </div>
+
+                  <!-- Desktop Bio -->
+                  <div class="hidden sm:flex flex-col gap-0.5 text-body-sm">
+                    <p class="font-headline text-pure-white font-semibold">BIGtoy Autocare™</p>
+                    <p class="text-dark-outline">Automotive, Aircraft &amp; Boat</p>
+                    <p class="text-pure-white/90">High-foaming pH-neutral car &amp; bike shampoos engineered in India.</p>
+                    <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="text-[#E0F1FF] hover:underline font-medium inline-flex items-center gap-1 mt-0.5">
+                      <span class="material-symbols-outlined text-sm">link</span> bigtoyautocare.in
+                    </a>
+                  </div>
                 </div>
               </div>
-              <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-red-gradient text-pure-white font-label text-label-md uppercase tracking-wider shrink-0">
-                View Profile <span class="material-symbols-outlined text-base">open_in_new</span>
-              </span>
-            </a>
 
-            <!-- Clickable 3x2 Desktop / 2x3 Mobile Exact @bigtoyautocare Instagram Posts Grid -->
-            <div id="instagram-posts-grid" class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
-              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+              <!-- Mobile Bio & Stats Bar (Instagram Mobile App Style) -->
+              <div class="sm:hidden flex flex-col gap-2">
+                <div class="text-body-sm">
+                  <p class="font-headline text-pure-white font-semibold">BIGtoy Autocare™</p>
+                  <p class="text-dark-outline text-[12px]">Automotive • Car &amp; Bike Care</p>
+                  <p class="text-pure-white/90 mt-0.5">High-foaming pH-neutral car &amp; bike shampoos engineered in India.</p>
+                  <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="text-[#E0F1FF] hover:underline font-medium inline-flex items-center gap-1 mt-0.5">
+                    <span class="material-symbols-outlined text-sm">link</span> bigtoyautocare.in
+                  </a>
+                </div>
+                <div class="grid grid-cols-2 border-t border-white/10 pt-2.5 text-center text-body-sm">
+                  <div><strong class="block text-pure-white">12</strong><span class="text-dark-outline text-[11px]">posts</span></div>
+                  <div><strong class="block text-pure-white">4,152</strong><span class="text-dark-outline text-[11px]">followers</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instagram Profile Tabs Bar -->
+            <div class="grid grid-cols-3 border-t border-white/15 text-center font-label text-[11px] sm:text-label-sm tracking-widest uppercase">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="py-2.5 sm:py-3 border-t-2 border-pure-white text-pure-white inline-flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-base">grid_on</span> Posts
+              </a>
+              <a href="https://www.instagram.com/bigtoyautocare/reels/" target="_blank" rel="noopener noreferrer" class="py-2.5 sm:py-3 border-t-2 border-transparent text-dark-outline hover:text-pure-white inline-flex items-center justify-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-base">movie</span> Reels
+              </a>
+              <a href="https://www.instagram.com/bigtoyautocare/tagged/" target="_blank" rel="noopener noreferrer" class="py-2.5 sm:py-3 border-t-2 border-transparent text-dark-outline hover:text-pure-white inline-flex items-center justify-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-base">assignment_ind</span> Tagged
+              </a>
+            </div>
+
+            <!-- Classic Instagram 3-Column Edge-to-Edge Square Feed Grid -->
+            <div id="instagram-posts-grid" class="grid grid-cols-3 gap-[2px] sm:gap-1 bg-deep-black">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square overflow-hidden bg-deep-black block">
                 <img src="/uploads/instagram/post-1.jpg" alt="ONE WASH. EXTREME FOAM. PREMIUM SHINE! — BIGtoy Ultra Foam Wash Shampoo" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-base">play_arrow</span></span>
-                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">ONE WASH. EXTREME FOAM.</p>
+                <span class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-pure-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"><span class="material-symbols-outlined text-lg sm:text-xl">play_circle</span></span>
+                <div class="hidden sm:flex absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
+                  <span class="inline-flex items-center gap-1.5 text-pure-white font-label text-label-md">View Reel <span class="material-symbols-outlined text-base">open_in_new</span></span>
                 </div>
               </a>
 
-              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square overflow-hidden bg-deep-black block">
                 <img src="/uploads/instagram/post-2.webp" alt="BIGtoy Autocare PINK colour foam shampoo" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
-                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">PINK Colour Foam Shampoo</p>
+                <span class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-pure-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"><span class="material-symbols-outlined text-base sm:text-lg">collections</span></span>
+                <div class="hidden sm:flex absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
+                  <span class="inline-flex items-center gap-1.5 text-pure-white font-label text-label-md">View Post <span class="material-symbols-outlined text-base">open_in_new</span></span>
                 </div>
               </a>
 
-              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square overflow-hidden bg-deep-black block">
                 <img src="/uploads/instagram/post-3.webp" alt="BLUE COLOR FOAM SHAMPOO — BIGtoy Autocare" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
-                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">BLUE Color Foam Shampoo</p>
+                <span class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-pure-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"><span class="material-symbols-outlined text-base sm:text-lg">collections</span></span>
+                <div class="hidden sm:flex absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
+                  <span class="inline-flex items-center gap-1.5 text-pure-white font-label text-label-md">View Post <span class="material-symbols-outlined text-base">open_in_new</span></span>
                 </div>
               </a>
 
-              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square overflow-hidden bg-deep-black block">
                 <img src="/uploads/instagram/post-4.webp" alt="FOAM THAT SHINES — BIGtoy Autocare" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
-                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">FOAM THAT SHINES.</p>
+                <span class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-pure-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"><span class="material-symbols-outlined text-base sm:text-lg">collections</span></span>
+                <div class="hidden sm:flex absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
+                  <span class="inline-flex items-center gap-1.5 text-pure-white font-label text-label-md">View Post <span class="material-symbols-outlined text-base">open_in_new</span></span>
                 </div>
               </a>
 
-              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square overflow-hidden bg-deep-black block">
                 <img src="/uploads/instagram/post-5.webp" alt="Drive with confidence with BIGtoy Auto Care Concentrate Windshield Washer Fluid" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
-                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Concentrate Windshield Washer</p>
+                <span class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-pure-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"><span class="material-symbols-outlined text-base sm:text-lg">collections</span></span>
+                <div class="hidden sm:flex absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
+                  <span class="inline-flex items-center gap-1.5 text-pure-white font-label text-label-md">View Post <span class="material-symbols-outlined text-base">open_in_new</span></span>
                 </div>
               </a>
 
-              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-xl overflow-hidden border border-dark-outline-variant bg-deep-black block">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square overflow-hidden bg-deep-black block">
                 <img src="/uploads/instagram/post-6.webp" alt="BIGtoy Autocare Ultra Foam Shampoo Lavender Brand New Look" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center text-pure-white"><span class="material-symbols-outlined text-sm">collections</span></span>
-                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                  <p class="font-label text-[11px] sm:text-label-sm text-pure-white truncate">Lavender Ultra Foam New Look</p>
+                <span class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-pure-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"><span class="material-symbols-outlined text-base sm:text-lg">collections</span></span>
+                <div class="hidden sm:flex absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
+                  <span class="inline-flex items-center gap-1.5 text-pure-white font-label text-label-md">View Post <span class="material-symbols-outlined text-base">open_in_new</span></span>
                 </div>
               </a>
             </div>
