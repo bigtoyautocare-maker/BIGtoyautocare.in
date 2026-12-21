@@ -373,9 +373,9 @@
                     <div class="text-xs font-bold text-bright-red uppercase">${esc(p.badge)}</div>
                     <div class="font-headline text-base font-bold text-white mt-0.5">${esc(p.name)}</div>
                   </div>
-                  <span class="text-2xl leading-none">${esc(p.floatingIcons.slice(0, 2).join(" "))}</span>
+                  <div class="w-14 h-12 rounded-lg bg-deep-black border border-dark-outline-variant flex items-center justify-center overflow-hidden shrink-0 [&>svg]:w-11 [&>svg]:h-10">${p.cardIconSvg || ""}</div>
                 </div>
-                <p class="text-[11px] text-dark-on-surface-variant">${esc(p.defaultGreeting)}</p>
+                <p class="text-[11px] text-dark-on-surface-variant">${esc(p.description || p.defaultGreeting)}</p>
                 <button type="button" data-select-preset="${esc(p.id)}" class="py-2 px-3 rounded-lg ${isLive ? "bg-emerald-600 text-white" : "btn-red text-white"} text-xs font-semibold uppercase cursor-pointer">
                   ${isLive ? "Active on Website ✓" : "Apply & Turn ON"}
                 </button>
