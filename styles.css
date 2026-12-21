@@ -17,7 +17,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--bg-obsidian);
   color: var(--text-primary);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -498,6 +497,8 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  transform: translateZ(0);
+  will-change: contents;
 }
 
 .vignette-overlay {
@@ -515,9 +516,10 @@ body {
   z-index: 10;
   max-width: min(400px, 86vw);
   opacity: 0;
-  transform: translateY(20px);
+  transform: translate3d(0, var(--story-shift, 14px), 0);
+  will-change: opacity, transform;
+  backface-visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s linear, transform 0.25s ease-out;
 }
 
 .story-card.is-visible {
@@ -573,7 +575,7 @@ body {
 .story-left {
   left: clamp(1.25rem, 5vw, 4.5rem);
   top: 50%;
-  transform: translateY(-50%);
+  transform: translate3d(0, calc(-50% + var(--story-shift, 14px)), 0);
   padding: 1.5rem 1.65rem;
   border-radius: 18px;
   background: var(--bg-surface);
@@ -585,7 +587,7 @@ body {
 .story-right {
   right: clamp(1.25rem, 5vw, 4.5rem);
   top: 50%;
-  transform: translateY(-50%);
+  transform: translate3d(0, calc(-50% + var(--story-shift, 14px)), 0);
   padding: 1.5rem 1.65rem;
   border-radius: 18px;
   background: var(--bg-surface);
@@ -724,8 +726,8 @@ body {
     left: 50%;
     right: auto;
     top: auto;
-    bottom: 4.5rem;
-    transform: translateX(-50%);
+    bottom: 2.25rem;
+    transform: translate3d(-50%, var(--story-shift, 14px), 0);
     width: min(440px, 90vw);
   }
 }
