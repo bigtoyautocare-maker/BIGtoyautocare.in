@@ -432,15 +432,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Policies: Shipping & Terms -->
-      <section id="policies" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-        <div id="shipping" class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant">
-          <h2 class="font-headline text-title-lg text-pure-white mb-2">Shipping Policy</h2>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">Orders are dispatched from Virar West, Palghar across India within 1–2 business days. Estimated delivery is 3–6 business days depending on your PIN code.</p>
+      <!-- Shipping Policy & Quick Policy Links -->
+      <section id="policies" class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+        <div id="shipping" class="flex-1">
+          <span class="inline-block px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider mb-2">Shipping Policy</span>
+          <h2 class="font-headline text-title-lg text-pure-white mb-1.5">Pan-India Dispatch from Virar West</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Orders are dispatched from Virar West, Palghar across India within 1–2 business days (usually within 24 hours). Estimated delivery is 3–8 working days depending on your PIN code.</p>
         </div>
-        <div id="terms" class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant">
-          <h2 class="font-headline text-title-lg text-pure-white mb-2">Terms &amp; Conditions</h2>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">All BIGtoy Autocare products are intended for automotive exterior and windshield glass care. Follow dilution and storage instructions on each bottle label.</p>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="#returns" class="px-3.5 py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-md text-pure-white hover:border-bright-red">Return Policy ↓</a>
+          <a href="#privacy" class="px-3.5 py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-md text-pure-white hover:border-bright-red">Privacy Policy ↓</a>
+          <a href="#terms" class="px-3.5 py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-md text-pure-white hover:border-bright-red">Terms &amp; Conditions ↓</a>
         </div>
       </section>
 
@@ -637,6 +639,144 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
             </summary>
             <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">BIGtoy Autocare reserves the right to update this Privacy Policy at any time. Changes will be posted on this page.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Terms & Conditions – BIGtoy Autocare -->
+      <section id="terms" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start pt-gutter-md border-t border-dark-outline-variant/70">
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <span class="self-start px-3 py-1 rounded-full bg-racing-red text-pure-white font-label text-label-sm uppercase tracking-wider">Terms &amp; Conditions – BIGtoy Autocare</span>
+          <h2 class="font-headline text-headline-lg lg:text-display-md text-pure-white">Terms of Use &amp; Legal</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant leading-relaxed">Welcome to BIGtoy Autocare. By accessing or using our website, you agree to comply with the following terms and conditions. Please read them carefully.</p>
+          <div class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant flex flex-col gap-1.5 mt-1">
+            <p class="font-headline text-title-md text-pure-white">Jurisdiction</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Governed by the laws of <strong class="text-pure-white">India</strong> • Jurisdiction of <strong class="text-pure-white">Maharashtra courts</strong>.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-3" id="terms-accordion">
+          <details open class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>1. General</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• These Terms &amp; Conditions apply to all users of the website</li>
+              <li>• By using our website, you agree to follow all policies mentioned</li>
+              <li>• BIGtoy Autocare reserves the right to update or modify these terms at any time</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>2. Products &amp; Pricing</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• All products are subject to availability</li>
+              <li>• We reserve the right to change prices or discontinue products without prior notice</li>
+              <li>• We try to ensure accurate product descriptions, but minor variations may occur</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>3. Orders</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Once an order is placed, you will receive a confirmation</li>
+              <li>• BIGtoy Autocare reserves the right to <strong class="text-pure-white">accept or cancel any order</strong> at our discretion</li>
+              <li>• Orders may be cancelled due to stock issues, payment failure, or incorrect information</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>4. Payments</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• We accept secure online payments through trusted payment gateways</li>
+              <li>• BIGtoy Autocare does not store your card or payment details</li>
+              <li>• In case of payment failure, the deducted amount will be refunded as per bank policies</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>5. Shipping &amp; Delivery</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Orders are processed and shipped as per our <a href="#shipping" class="text-bright-red hover:underline">Shipping Policy</a></li>
+              <li>• Delivery timelines are estimated and may vary due to external factors</li>
+              <li>• We are not responsible for delays caused by courier services</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>6. Returns &amp; Refunds</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Returns and refunds are governed by our <a href="#returns" class="text-bright-red hover:underline">Return &amp; Refund Policy</a></li>
+              <li>• Only eligible products (damaged, defective, or wrong items) will be accepted</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>7. Cancellation</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• Orders can only be cancelled before dispatch</li>
+              <li>• Once shipped, cancellation is not possible</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>8. User Responsibilities</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• You agree to provide accurate and complete information while placing orders</li>
+              <li>• Misuse of the website or fraudulent activity is strictly prohibited</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>9. Intellectual Property</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• All content on this website (text, images, logos) belongs to BIGtoy Autocare</li>
+              <li>• Unauthorized use or reproduction is strictly prohibited</li>
+            </ul>
+          </details>
+
+          <details class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>10. Limitation of Liability</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <p class="mt-3 pt-3 border-t border-dark-outline-variant font-body text-body-sm text-dark-on-surface-variant leading-relaxed">BIGtoy Autocare is not liable for any indirect, incidental, or consequential damages arising from the use of our products or website.</p>
+          </details>
+
+          <details open class="bg-dark-surface-container rounded-xl p-gutter-md border border-dark-outline-variant group">
+            <summary class="flex items-center justify-between gap-3 font-headline text-title-md text-pure-white cursor-pointer list-none">
+              <span>11. Governing Law</span>
+              <span class="material-symbols-outlined text-bright-red shrink-0 transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <ul class="mt-3 pt-3 border-t border-dark-outline-variant flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
+              <li>• These terms are governed by the laws of <strong class="text-pure-white">India</strong></li>
+              <li>• Any disputes will be subject to the jurisdiction of <strong class="text-pure-white">Maharashtra courts</strong></li>
+            </ul>
           </details>
         </div>
       </section>
