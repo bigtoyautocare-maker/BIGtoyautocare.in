@@ -190,7 +190,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Left: Gallery + Hover Zoom -->
         <div class="lg:col-span-6 flex flex-col gap-gutter-md">
           <div id="zoom-stage" class="bg-pure-white rounded-xl border border-dark-outline-variant aspect-square overflow-hidden flex items-center justify-center p-gutter-md cursor-zoom-in">
-            <img id="main-product-img" src="/uploads/17-7655e7.png" alt="BIGtoy Autocare Lavender Fragrance Car &amp; Bike Shampoo 200ml" class="w-full h-full object-contain">
+            <img id="main-product-img" data-img-id="lavender-200" src="/uploads/17-7655e7.png" alt="BIGtoy Autocare Lavender Fragrance Car &amp; Bike Shampoo 200ml" class="w-full h-full object-contain">
           </div>
           <div class="grid grid-cols-5 gap-gutter-sm">
             <button type="button" onclick="setGallery(&#39;/uploads/17-7655e7.png&#39;, this)" class="gal-thumb aspect-square rounded-md bg-pure-white p-1 border-2 border-racing-red overflow-hidden">
@@ -216,14 +216,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
               <span class="px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-surface font-label text-label-sm uppercase">pH Neutral Formula</span>
-              <span id="pdp-stock-badge" class="px-2.5 py-0.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-pure-white font-label text-label-sm">In Stock</span>
+              <span id="pdp-stock-badge" data-stock-id="lavender-200" class="px-2.5 py-0.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-pure-white font-label text-label-sm">In Stock</span>
               <span class="font-mono text-mono-md text-dark-on-surface-variant">200ml Net</span>
             </div>
-            <h1 class="font-headline text-display-md-mobile lg:text-headline-lg text-pure-white" data-design-text-token="headline-lg">
+            <h1 data-title-id="lavender-200" class="font-headline text-display-md-mobile lg:text-headline-lg text-pure-white" data-design-text-token="headline-lg">
               BIGtoy Autocare Lavender Fragrance Car &amp; Bike Shampoo 200ml
             </h1>
             <div class="flex items-center gap-2 mt-2">
-              <span id="pdp-rating-display" class="font-body text-body-sm text-dark-on-surface-variant">Customer reviews: Not yet rated (Editable)</span>
+              <span id="pdp-rating-display" class="font-body text-body-sm text-dark-on-surface-variant">Customer reviews: No ratings yet</span>
             </div>
           </div>
 
@@ -233,9 +233,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span id="pdp-mrp" class="font-body text-body-md text-dark-outline line-through">₹149</span>
               <span id="pdp-price" class="font-headline text-display-md-mobile text-pure-white">₹139</span>
               <span id="pdp-discount" class="px-2.5 py-0.5 rounded-full bg-racing-red text-pure-white font-label text-label-sm">7% OFF</span>
-              <button type="button" onclick="toggleAdminEdit()" class="ml-auto font-label text-label-sm text-bright-red hover:underline">Edit Price / MRP / Stock</button>
+              <button type="button" data-admin-only onclick="window.BIGtoyAdmin ? window.BIGtoyAdmin.openProductEditorModal(PRODUCT_ID) : toggleAdminEdit()" class="hidden ml-auto font-label text-label-sm text-bright-red hover:underline">Edit Price / MRP / Stock</button>
             </div>
-            <div id="admin-edit-box" class="hidden pt-2 border-t border-dark-outline-variant grid grid-cols-3 gap-2">
+            <div id="admin-edit-box" data-admin-only class="hidden pt-2 border-t border-dark-outline-variant grid grid-cols-3 gap-2">
               <input type="number" id="edit-price" placeholder="Price (₹)" class="px-2.5 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-body-sm">
               <input type="number" id="edit-mrp" placeholder="MRP (₹)" class="px-2.5 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-body-sm">
               <button type="button" onclick="applyAdminConfig()" class="px-3 py-1.5 rounded btn-red-gradient text-pure-white font-label text-label-sm uppercase">Save</button>
@@ -395,6 +395,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="/assets/pricing.js"></script>
   <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png">
     const PRODUCT_ID = 'lavender-200';
+    window.PRODUCT_ID = PRODUCT_ID;
     const PRODUCT_NAME = 'BIGtoy Autocare Lavender Fragrance Car & Bike Shampoo 200ml';
     const PRODUCT_IMG = '/uploads/17-7655e7.png';
     let currentPrice = 139, currentMrp = 149, qty = 1;
@@ -483,7 +484,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0);
     } catch (e) {}
     loadAdminPrice();
+    window.loadAdminPrice = loadAdminPrice;
   </script>
+  <script src="/assets/admin-editor.js"></script>
 
 
 </body></html>

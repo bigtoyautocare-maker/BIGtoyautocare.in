@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import registerHandler from "../api/auth/register.js";
 import loginHandler from "../api/auth/login.js";
+import adminLoginHandler from "../api/admin/login.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -71,7 +72,7 @@ function resolveFilePath(urlPath) {
 const server = http.createServer(async (req, res) => {
   const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
 
-  if (urlPath === "/api/auth/register" || urlPath === "/api/auth/login") {
+  if (urlPath === "/api/auth/register" || urlPath === "/api/auth/login" || urlPath === "/api/admin/login") {
     try {
       req.body = await readJsonBody(req);
     } catch {
@@ -82,6 +83,8 @@ const server = http.createServer(async (req, res) => {
     const adaptedRes = makeVercelResAdapter(res);
     if (urlPath === "/api/auth/register") {
       await registerHandler(req, adaptedRes);
+    } else if (urlPath === "/api/admin/login") {
+      await adminLoginHandler(req, adaptedRes);
     } else {
       await loginHandler(req, adaptedRes);
     }

@@ -174,7 +174,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
         <div class="lg:col-span-6 flex flex-col gap-gutter-md">
           <div id="zoom-stage" class="bg-pure-white rounded-xl border border-dark-outline-variant aspect-square overflow-hidden flex items-center justify-center p-gutter-md cursor-zoom-in">
-            <img id="main-product-img" src="/uploads/1-b969c1.png" alt="BIGtoy Autocare Pink Foam Car &amp; Bike Shampoo 200ml" class="w-full h-full object-contain">
+            <img id="main-product-img" data-img-id="pink-200" src="/uploads/1-b969c1.png" alt="BIGtoy Autocare Pink Foam Car &amp; Bike Shampoo 200ml" class="w-full h-full object-contain">
           </div>
           <div class="grid grid-cols-5 gap-gutter-sm">
             <button type="button" onclick="setGallery(&#39;/uploads/1-b969c1.png&#39;, this)" class="gal-thumb aspect-square rounded-md bg-pure-white p-1 border-2 border-racing-red overflow-hidden"><img src="/uploads/1-b969c1.png" alt="Studio Front Bottle" class="w-full h-full object-contain"></button>
@@ -189,11 +189,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
               <span class="px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-surface font-label text-label-sm uppercase">Rich Pink Foam</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-pure-white font-label text-label-sm">In Stock</span>
+              <span data-stock-id="pink-200" class="px-2.5 py-0.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-pure-white font-label text-label-sm">In Stock</span>
               <span class="font-mono text-mono-md text-dark-on-surface-variant">200ml Net</span>
             </div>
-            <h1 class="font-headline text-display-md-mobile lg:text-headline-lg text-pure-white">BIGtoy Autocare Pink Foam Car &amp; Bike Shampoo 200ml</h1>
-            <p class="font-body text-body-sm text-dark-on-surface-variant mt-2">Customer reviews: Not yet rated (Editable)</p>
+            <h1 data-title-id="pink-200" class="font-headline text-display-md-mobile lg:text-headline-lg text-pure-white">BIGtoy Autocare Pink Foam Car &amp; Bike Shampoo 200ml</h1>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-2">Customer reviews: No ratings yet</p>
           </div>
 
           <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-2">
@@ -201,9 +201,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span id="pdp-mrp" class="font-body text-body-md text-dark-outline line-through">₹199</span>
               <span id="pdp-price" class="font-headline text-display-md-mobile text-pure-white">₹169</span>
               <span id="pdp-discount" class="px-2.5 py-0.5 rounded-full bg-racing-red text-pure-white font-label text-label-sm">15% OFF</span>
-              <button type="button" onclick="document.getElementById(&#39;admin-edit-box&#39;).classList.toggle(&#39;hidden&#39;)" class="ml-auto font-label text-label-sm text-bright-red hover:underline">Edit Price / MRP / Stock</button>
+              <button type="button" data-admin-only onclick="window.BIGtoyAdmin ? window.BIGtoyAdmin.openProductEditorModal(PRODUCT_ID) : document.getElementById('admin-edit-box').classList.toggle('hidden')" class="hidden ml-auto font-label text-label-sm text-bright-red hover:underline">Edit Price / MRP / Stock</button>
             </div>
-            <div id="admin-edit-box" class="hidden pt-2 border-t border-dark-outline-variant grid grid-cols-3 gap-2">
+            <div id="admin-edit-box" data-admin-only class="hidden pt-2 border-t border-dark-outline-variant grid grid-cols-3 gap-2">
               <input type="number" id="edit-price" placeholder="Price (₹)" class="px-2.5 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-body-sm">
               <input type="number" id="edit-mrp" placeholder="MRP (₹)" class="px-2.5 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-body-sm">
               <button type="button" onclick="applyAdminConfig()" class="px-3 py-1.5 rounded btn-red-gradient text-pure-white font-label text-label-sm uppercase">Save</button>
@@ -299,6 +299,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="/assets/pricing.js"></script>
   <script data-stitch-original-script="50f87a43393f7667===/uploads/1-b969c1.png">
     const PRODUCT_ID = 'pink-200', PRODUCT_NAME = 'BIGtoy Autocare Pink Foam Car & Bike Shampoo 200ml', PRODUCT_IMG = '/uploads/1-b969c1.png';
+    window.PRODUCT_ID = PRODUCT_ID;
     let currentPrice = 169, currentMrp = 199, qty = 1;
     function loadAdminPrice() { const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(PRODUCT_ID) : { price: 169, mrp: 199, discount: 15 }; if (!pricing.price) return; currentPrice = pricing.price; currentMrp = pricing.mrp; document.getElementById('pdp-price').textContent = '₹' + pricing.price; const mrpEl = document.getElementById('pdp-mrp'), d = document.getElementById('pdp-discount'); if (pricing.mrp > pricing.price) { mrpEl.textContent = '₹' + pricing.mrp; mrpEl.classList.remove('hidden'); d.textContent = pricing.discount + '% OFF'; d.classList.remove('hidden'); } else { mrpEl.classList.add('hidden'); d.classList.add('hidden'); } }
     function applyAdminConfig() { const p = document.getElementById('edit-price').value, m = document.getElementById('edit-mrp').value; if (!p) return; try { localStorage.setItem('bigtoy_price_' + PRODUCT_ID, JSON.stringify({ price: p, mrp: m })); } catch (e) {} loadAdminPrice(); document.getElementById('admin-edit-box').classList.add('hidden'); }
@@ -308,7 +309,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function pdpAddCart(go) { try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); const idx = c.findIndex(i => i.name === PRODUCT_NAME); if (idx > -1) { c[idx].qty += qty; c[idx].price = currentPrice; c[idx].mrp = currentMrp; } else c.push({ name: PRODUCT_NAME, price: currentPrice, mrp: currentMrp, qty, img: PRODUCT_IMG }); localStorage.setItem('bigtoy_cart', JSON.stringify(c)); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {} if (go) { window.location.href = '../checkout/CartAndCheckout.html'; return; } const t = document.getElementById('toast'); t.textContent = 'Added ' + qty + ' × ' + PRODUCT_NAME; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
     try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}
     loadAdminPrice();
+    window.loadAdminPrice = loadAdminPrice;
   </script>
+  <script src="/assets/admin-editor.js"></script>
 
 
 </body></html>

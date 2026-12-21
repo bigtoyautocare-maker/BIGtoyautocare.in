@@ -246,29 +246,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const q = document.getElementById('catalog-search').value.toLowerCase();
       const list = products.filter(p => (currentCat === 'all' || p.cat === currentCat) && p.name.toLowerCase().includes(q));
       document.getElementById('catalog-grid').innerHTML = list.map(p => {
-        const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(p.id) : { price: 0, mrp: 0, discount: 0 };
+        const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(p.id) : { price: 0, mrp: 0, discount: 0, stock: 'In Stock', title: p.name, shortDesc: p.spec, img: p.img };
+        const pTitle = pricing.title || p.name;
+        const pSpec = pricing.shortDesc || p.spec;
+        const pImg = pricing.img || p.img;
+        const pStock = pricing.stock || 'In Stock';
         const priceHtml = pricing.price
           ? `<div class="flex flex-wrap items-baseline gap-1.5 tabular-nums">${pricing.mrp > pricing.price ? `<span class="font-body text-body-sm text-dark-outline line-through">₹${pricing.mrp}</span>` : ''}<span class="font-headline text-title-md text-pure-white">₹${pricing.price}</span>${pricing.discount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-racing-red text-pure-white font-label text-label-sm leading-none">${pricing.discount}% OFF</span>` : ''}</div>`
-          : `<span class="font-headline text-title-md text-pure-white">Price: Editable</span>`;
+          : `<span class="font-headline text-title-md text-pure-white">₹139</span>`;
         return `
           <article class="tilt-card bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-md hover:border-bright-red">
-            <a href="${p.link}" class="relative bg-pure-white rounded-md overflow-hidden aspect-square flex items-center justify-center p-4">
-              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-contain" />
-            </a>
+            <div class="relative bg-pure-white rounded-md overflow-hidden aspect-square flex items-center justify-center p-4">
+              <a href="${p.link}" class="w-full h-full flex items-center justify-center">
+                <img src="${pImg}" alt="${pTitle}" class="w-full h-full object-contain" />
+              </a>
+              <button type="button" data-admin-only onclick="window.BIGtoyAdmin && window.BIGtoyAdmin.openProductEditorModal('${p.id}')" class="hidden absolute top-2 left-2 px-2 py-0.5 rounded bg-racing-red text-pure-white font-label text-label-sm">Edit</button>
+            </div>
             <div class="flex flex-col gap-1">
-              <a href="${p.link}" class="font-headline text-title-md text-pure-white hover:text-bright-red">${p.name}</a>
-              <p class="font-body text-body-sm text-dark-on-surface-variant">${p.spec}</p>
+              <a href="${p.link}" class="font-headline text-title-md text-pure-white hover:text-bright-red">${pTitle}</a>
+              <p class="font-body text-body-sm text-dark-on-surface-variant">${pSpec}</p>
             </div>
             <div class="flex items-center justify-between gap-2 pt-1">
               ${priceHtml}
-              <span class="font-label text-label-sm text-bright-red whitespace-nowrap">In Stock</span>
+              <span class="font-label text-label-sm ${pStock === 'Out of Stock' ? 'text-dark-outline' : 'text-bright-red'} whitespace-nowrap">${pStock}</span>
             </div>
             <div class="mt-auto grid grid-cols-2 gap-2">
               <a href="${p.link}" class="py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md text-center hover:border-bright-red">View Details</a>
-              <button type="button" onclick="addCart('${p.name.replace(/'/g, "\\'")}', '${p.img}')" class="py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase">Add to Cart</button>
+              <button type="button" onclick="addCart('${pTitle.replace(/'/g, "\\'")}', '${pImg}')" class="py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-md uppercase">Add to Cart</button>
             </div>
           </article>`;
       }).join('');
+      if (window.BIGtoyAdmin) window.BIGtoyAdmin.applyAdminVisibility();
     }
     function addCart(name, img) {
       const pricing = window.BIGtoyPricing ? window.BIGtoyPricing.getProductPricing(name) : { price: null, mrp: null };
@@ -277,7 +285,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}
     filterCatalog();
+    window.filterCatalog = filterCatalog;
   </script>
+  <script src="/assets/admin-editor.js"></script>
 
 
 </body></html>

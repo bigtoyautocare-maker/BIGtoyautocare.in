@@ -7,26 +7,38 @@
     "lavender-200": {
       id: "lavender-200",
       name: "BIGtoy Autocare Lavender Fragrance Car & Bike Shampoo 200ml",
+      shortDesc: "Lavender Fragrance • pH Neutral • 200ml Net",
+      img: "/uploads/17-7655e7.png",
       mrp: 149,
       price: 139,
+      stock: "In Stock",
     },
     "blue-200": {
       id: "blue-200",
       name: "BIGtoy Autocare Blue Foam Car & Bike Shampoo 200ml",
+      shortDesc: "Rich Blue Foam • pH Balanced • 200ml Net",
+      img: "/uploads/6-26fe2a.png",
       mrp: 199,
       price: 169,
+      stock: "In Stock",
     },
     "pink-200": {
       id: "pink-200",
       name: "BIGtoy Autocare Pink Foam Car & Bike Shampoo 200ml",
+      shortDesc: "Rich Pink Foam • pH Balanced • 200ml Net",
+      img: "/uploads/1-b969c1.png",
       mrp: 199,
       price: 169,
+      stock: "In Stock",
     },
     "washer-200": {
       id: "washer-200",
       name: "BIGtoy Autocare Windshield Washer Fluid Concentrate Liquid Vehicle Glass Cleaner",
+      shortDesc: "Streak-Free Concentrate • 200ml Net",
+      img: "/uploads/15-418345.png",
       mrp: 199,
       price: 149,
+      stock: "In Stock",
     },
   };
 
@@ -49,21 +61,25 @@
   function getProductPricing(idOrName) {
     const base = findEntry(idOrName);
     if (!base) {
-      return { price: 0, mrp: 0, discount: 0 };
+      return { price: 0, mrp: 0, discount: 0, stock: "In Stock", title: "", shortDesc: "", img: "" };
     }
 
     let price = base.price;
     let mrp = base.mrp;
+    let stock = base.stock;
+    let title = base.name;
+    let shortDesc = base.shortDesc;
+    let img = base.img;
 
     if (typeof localStorage !== "undefined") {
       try {
         const stored = JSON.parse(localStorage.getItem("bigtoy_price_" + base.id) || "{}");
-        if (stored.price && Number(stored.price) > 0) {
-          price = Number(stored.price);
-        }
-        if (stored.mrp && Number(stored.mrp) > 0) {
-          mrp = Number(stored.mrp);
-        }
+        if (stored.price && Number(stored.price) > 0) price = Number(stored.price);
+        if (stored.mrp && Number(stored.mrp) > 0) mrp = Number(stored.mrp);
+        if (stored.stock) stock = String(stored.stock);
+        if (stored.title) title = String(stored.title);
+        if (stored.shortDesc) shortDesc = String(stored.shortDesc);
+        if (stored.img) img = String(stored.img);
       } catch (e) {}
     }
 
@@ -72,6 +88,10 @@
       price,
       mrp,
       discount: calcDiscountPercent(mrp, price),
+      stock,
+      title,
+      shortDesc,
+      img,
     };
   }
 
@@ -102,15 +122,43 @@
     el.innerHTML = html;
   }
 
-  function hydratePriceSlots() {
+  function hydrateCatalogOverrides() {
     if (typeof document === "undefined") return;
     document.querySelectorAll("[data-price-id]").forEach(renderPriceSlot);
+
+    document.querySelectorAll("[data-stock-id]").forEach((el) => {
+      const { stock } = getProductPricing(el.dataset.stockId);
+      el.textContent = stock;
+      if (stock === "Out of Stock") {
+        el.classList.remove("text-bright-red");
+        el.classList.add("text-dark-outline");
+      } else {
+        el.classList.remove("text-dark-outline");
+        el.classList.add("text-bright-red");
+      }
+    });
+
+    document.querySelectorAll("[data-title-id]").forEach((el) => {
+      const { title } = getProductPricing(el.dataset.titleId);
+      if (title) el.textContent = title;
+    });
+
+    document.querySelectorAll("[data-desc-id]").forEach((el) => {
+      const { shortDesc } = getProductPricing(el.dataset.descId);
+      if (shortDesc) el.textContent = shortDesc;
+    });
+
+    document.querySelectorAll("[data-img-id]").forEach((el) => {
+      const { img } = getProductPricing(el.dataset.imgId);
+      if (img && el.tagName === "IMG") el.src = img;
+    });
   }
 
   window.BIGtoyPricing = {
     CATALOG,
     calcDiscountPercent,
     getProductPricing,
-    hydratePriceSlots,
+    hydratePriceSlots: hydrateCatalogOverrides,
+    hydrateCatalogOverrides,
   };
 })();

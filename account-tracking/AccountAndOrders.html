@@ -192,7 +192,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h1 class="font-headline text-headline-lg text-pure-white">Login to My Account</h1>
           <p class="font-body text-body-sm text-dark-on-surface-variant">Sign in with your mobile number or email to manage orders and saved items.</p>
           <form id="login-form" onsubmit="handleLogin(event)" class="flex flex-col gap-3">
-            <input id="login-identifier" type="text" required placeholder="Email or 10-digit Mobile Number" autocomplete="username" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
+            <input id="login-identifier" type="text" required placeholder="Email, 10-digit Mobile, or Owner ID" autocomplete="username" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
             <input id="login-password" type="password" required placeholder="Password" autocomplete="current-password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
             <p id="login-error" class="hidden font-body text-body-sm text-bright-red"></p>
             <button type="submit" class="py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Login</button>
@@ -248,6 +248,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
+  <script src="/assets/pricing.js"></script>
+  <script src="/assets/admin-editor.js"></script>
   <script>
     const INDIAN_MOBILE_RE = /^[6-9]\d{9}$/;
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -303,6 +305,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     function logoutAccount() {
       setSession(null);
+      if (window.BIGtoyAdmin) window.BIGtoyAdmin.logoutAdmin();
       toast('Signed out');
     }
 
@@ -398,6 +401,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       const identifierRaw = document.getElementById('login-identifier').value.trim();
       const password = document.getElementById('login-password').value;
+
+      // Owner / Admin authentication check (nitpatil555)
+      if (identifierRaw.toLowerCase() === 'nitpatil555') {
+        const admRes = window.BIGtoyAdmin
+          ? await window.BIGtoyAdmin.loginAdmin(identifierRaw, password)
+          : { ok: false, error: 'Admin login module unavailable.' };
+        if (!admRes.ok) {
+          errEl.textContent = admRes.error || 'Invalid owner ID or password.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        setSession({
+          id: admRes.admin.id,
+          fullName: admRes.admin.fullName,
+          mobile: '',
+          email: 'Owner Edit Mode Active',
+          role: 'owner',
+        });
+        e.target.reset();
+        toast('Owner Edit Mode Unlocked!');
+        return;
+      }
+
       const normMobile = normalizeMobile(identifierRaw);
       const isMobile = INDIAN_MOBILE_RE.test(normMobile);
       const emailLower = identifierRaw.toLowerCase();
