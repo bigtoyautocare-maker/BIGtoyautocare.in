@@ -639,41 +639,78 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Shared Footer Shell -->
-    <footer id="footer" class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-12">
-      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
-        <div class="flex flex-col gap-gutter-md">
-          <a href="/" class="inline-flex items-center self-start"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Auto Care" class="h-9 w-auto object-contain"></a>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">Engineered car &amp; bike care formulations made in India.</p>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">Virar West, Palghar, Maharashtra - 401303</p>
+    <footer id="footer" class="bg-dark-surface-container-lowest border-t border-dark-outline-variant pt-14 pb-8">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6">
+          <!-- Brand Identity -->
+          <div class="sm:col-span-2 lg:col-span-4 flex flex-col gap-3.5 pr-0 lg:pr-6">
+            <a href="/" class="inline-flex items-center self-start"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Auto Care" class="h-10 w-auto object-contain"></a>
+            <p class="font-body text-body-sm text-dark-on-surface-variant leading-relaxed max-w-sm">Studio-grade car &amp; bike care formulations engineered in India for everyday drivers and detailers.</p>
+            <p class="font-body text-body-sm text-dark-outline flex items-start gap-1.5">
+              <span class="material-symbols-outlined text-bright-red text-base shrink-0 mt-0.5">location_on</span>
+              <span>Naringi Gaon, Virar West, Vasai-Virar, Maharashtra – 401305</span>
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="https://www.instagram.com/bigtoyautocare/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-surface-container border border-dark-outline-variant text-pure-white font-label text-label-sm hover:border-bright-red transition-colors">
+                <span class="material-symbols-outlined text-bright-red text-sm">photo_camera</span> Instagram
+              </a>
+              <a href="https://wa.me/917066711908" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-surface-container border border-dark-outline-variant text-pure-white font-label text-label-sm hover:border-success transition-colors">
+                <span class="material-symbols-outlined text-success text-sm">chat</span> WhatsApp
+              </a>
+              <a href="mailto:bigtoyautocare@gmail.com" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-surface-container border border-dark-outline-variant text-pure-white font-label text-label-sm hover:border-bright-red transition-colors">
+                <span class="material-symbols-outlined text-bright-red text-sm">mail</span> Email
+              </a>
+            </div>
+          </div>
+
+          <!-- Products -->
+          <div class="lg:col-span-2">
+            <h3 class="font-label text-label-md uppercase tracking-widest text-bright-red mb-3.5">Products</h3>
+            <ul class="flex flex-col gap-2 font-body text-body-sm text-dark-on-surface-variant">
+              <li><a href="/shop-all/ShopAllProducts.html" class="hover:text-pure-white transition-colors">Shop All Products</a></li>
+              <li><a href="/product-detail/ProductDetail.html" class="hover:text-pure-white transition-colors">Lavender Shampoo</a></li>
+              <li><a href="/product-detail-blue/BlueFoamShampooDetail.html" class="hover:text-pure-white transition-colors">Blue Foam Shampoo</a></li>
+              <li><a href="/product-detail-pink/PinkFoamShampooDetail.html" class="hover:text-pure-white transition-colors">Pink Foam Shampoo</a></li>
+              <li><a href="/product-detail-washer/WindshieldWasherDetail.html" class="hover:text-pure-white transition-colors">Windshield Washer Fluid</a></li>
+            </ul>
+          </div>
+
+          <!-- Company -->
+          <div class="lg:col-span-2">
+            <h3 class="font-label text-label-md uppercase tracking-widest text-bright-red mb-3.5">Company</h3>
+            <ul class="flex flex-col gap-2 font-body text-body-sm text-dark-on-surface-variant">
+              <li><a href="/about-us.html" class="hover:text-pure-white transition-colors">About Us</a></li>
+              <li><a href="/contact-us.html" class="hover:text-pure-white transition-colors">Contact Us</a></li>
+              <li><a href="/faqs.html" class="hover:text-pure-white transition-colors">FAQs</a></li>
+              <li><a href="/account-tracking/AccountAndOrders.html" class="hover:text-pure-white transition-colors">My Account</a></li>
+              <li><a href="/account-tracking/AccountAndOrders.html#tracking" class="hover:text-pure-white transition-colors">Track Order</a></li>
+            </ul>
+          </div>
+
+          <!-- Policies -->
+          <div class="lg:col-span-2">
+            <h3 class="font-label text-label-md uppercase tracking-widest text-bright-red mb-3.5">Policies</h3>
+            <ul class="flex flex-col gap-2 font-body text-body-sm text-dark-on-surface-variant">
+              <li><a href="/shipping-policy.html" class="hover:text-pure-white transition-colors">Shipping Policy</a></li>
+              <li><a href="/return-refund-policy.html" class="hover:text-pure-white transition-colors">Return &amp; Refund Policy</a></li>
+              <li><a href="/privacy-policy.html" class="hover:text-pure-white transition-colors">Privacy Policy</a></li>
+              <li><a href="/terms-conditions.html" class="hover:text-pure-white transition-colors">Terms &amp; Conditions</a></li>
+            </ul>
+          </div>
+
+          <!-- Customer Care -->
+          <div class="lg:col-span-2 flex flex-col gap-2">
+            <h3 class="font-label text-label-md uppercase tracking-widest text-bright-red mb-1.5">Support</h3>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Order Help:<br><a href="tel:9272000324" class="font-mono text-pure-white hover:text-bright-red">9272000324</a></p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">WhatsApp Bulk:<br><a href="https://wa.me/917066711908" target="_blank" rel="noopener noreferrer" class="font-mono text-pure-white hover:text-success">+91 7066711908</a></p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Email:<br><a href="mailto:bigtoyautocare@gmail.com" class="text-pure-white hover:text-bright-red break-all">bigtoyautocare@gmail.com</a></p>
+            <button type="button" onclick="window.BIGtoyAdmin && window.BIGtoyAdmin.openAdminLoginModal()" class="self-start mt-1 text-dark-outline hover:text-pure-white font-label text-label-sm underline underline-offset-4">Owner Login</button>
+          </div>
         </div>
-        <div>
-          <h3 class="font-headline text-title-md text-pure-white mb-gutter-md">Our 4 Products</h3>
-          <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant">
-            <li><a href="/product-detail/ProductDetail.html" class="hover:text-pure-white">Lavender Fragrance Shampoo 200ml</a></li>
-            <li><a href="/product-detail-blue/BlueFoamShampooDetail.html" class="hover:text-pure-white">Blue Foam Shampoo 200ml</a></li>
-            <li><a href="/product-detail-pink/PinkFoamShampooDetail.html" class="hover:text-pure-white">Pink Foam Shampoo 200ml</a></li>
-            <li><a href="/product-detail-washer/WindshieldWasherDetail.html" class="hover:text-pure-white">Windshield Washer Fluid Concentrate</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="font-headline text-title-md text-pure-white mb-gutter-md">Support &amp; Policies</h3>
-          <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant">
-            <li><a href="/account-tracking/AccountAndOrders.html#tracking" class="hover:text-pure-white">My Account &amp; Order Tracking</a></li>
-            <li><a href="/about-us.html" class="hover:text-pure-white">About Us</a></li>
-            <li><a href="/contact-us.html" class="hover:text-pure-white">Contact Us</a></li>
-            <li><a href="/faqs.html" class="hover:text-pure-white">FAQs</a></li>
-            <li><a href="/shipping-policy.html" class="hover:text-pure-white">Shipping Policy</a></li>
-            <li><a href="/return-refund-policy.html" class="hover:text-pure-white">Return &amp; Refund Policy</a></li>
-            <li><a href="/privacy-policy.html" class="hover:text-pure-white">Privacy Policy</a></li>
-            <li><a href="/terms-conditions.html" class="hover:text-pure-white">Terms &amp; Conditions</a></li>
-            <li><button type="button" onclick="window.BIGtoyAdmin && window.BIGtoyAdmin.openAdminLoginModal()" class="text-dark-outline hover:text-pure-white text-left">Owner Login</button></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="font-headline text-title-md text-pure-white mb-gutter-md">Customer Care</h3>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">Phone: <span class="font-mono text-pure-white">9272000324</span></p>
-          <p class="font-body text-body-sm text-dark-on-surface-variant mt-1">Email: <span class="text-pure-white">bigtoyautocare@gmail.com</span></p>
-          <p class="font-body text-body-sm text-dark-on-surface-variant mt-gutter-lg">© 2026 BIGtoy Autocare. All rights reserved.</p>
+
+        <div class="mt-10 pt-6 border-t border-dark-outline-variant/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <p class="font-body text-body-sm text-dark-on-surface-variant">© 2026 BIGtoy Autocare. All rights reserved.</p>
+          <p class="font-mono text-label-sm text-dark-outline">GSTIN: 27GGTPP6339C1ZT • Made in India</p>
         </div>
       </div>
     </footer>
