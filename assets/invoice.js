@@ -9,7 +9,7 @@
 
   const DEFAULT_GST_SETTINGS = {
     sellerName: "BIGtoy Autocare India",
-    sellerAddress: "Virar West, Palghar, Maharashtra - 401303, India",
+    sellerAddress: "Naringi Gaon, Virar West, Vasai-Virar, Maharashtra - 401305, India",
     sellerState: "Maharashtra",
     sellerStateCode: "27",
     gstin: DEFAULT_GSTIN,

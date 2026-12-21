@@ -488,6 +488,20 @@
     });
   }
 
+  if (typeof ResizeObserver !== "undefined") {
+    let layoutObsRaf = 0;
+    const scheduleLayoutRefresh = () => {
+      if (layoutObsRaf) return;
+      layoutObsRaf = window.requestAnimationFrame(() => {
+        layoutObsRaf = 0;
+        updateLayoutCache();
+      });
+    };
+    const ro = new ResizeObserver(scheduleLayoutRefresh);
+    ro.observe(document.body);
+    ro.observe(scrollTrack);
+  }
+
   resizeCanvas();
   preloadFrames();
   rafId = window.requestAnimationFrame(renderLoop);

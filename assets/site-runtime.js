@@ -159,20 +159,97 @@
     logRuntimeError(ev.message, ev.filename);
   });
 
+  function initSubpageMobileMenu() {
+    if (window.location.pathname === "/" || window.location.pathname.startsWith("/admin")) return;
+    if (document.getElementById("info-mobile-btn") || document.getElementById("mobile-menu-panel") || document.getElementById("sub-mobile-btn")) return;
+
+    const header = document.querySelector("header");
+    if (!header) return;
+    const bar = header.firstElementChild;
+    const rightGroup = bar ? bar.lastElementChild : null;
+    if (!rightGroup) return;
+
+    const path = window.location.pathname.toLowerCase();
+    const isActive = (href) => {
+      if (href === "/") return path === "/";
+      const cleanHref = href.split("#")[0].toLowerCase();
+      return path === cleanHref || (cleanHref.length > 1 && path.endsWith(cleanHref));
+    };
+
+    const btn = document.createElement("button");
+    btn.id = "sub-mobile-btn";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Toggle navigation menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.className = "lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container-low text-dark-on-surface border border-dark-outline-variant hover:border-bright-red shrink-0";
+    btn.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>';
+    rightGroup.appendChild(btn);
+
+    const links = [
+      { label: "Home", href: "/" },
+      { label: "Shop All", href: "/shop-all/ShopAllProducts.html" },
+      { label: "My Account", href: "/account-tracking/AccountAndOrders.html" },
+      { label: "Track Order", href: "/account-tracking/AccountAndOrders.html#tracking" },
+      { label: "Wishlist", href: "/account-tracking/AccountAndOrders.html#wishlist" },
+      { label: "Shopping Cart", href: "/checkout/CartAndCheckout.html" },
+      { label: "About Us", href: "/about-us.html" },
+      { label: "Contact Us", href: "/contact-us.html" },
+      { label: "FAQs", href: "/faqs.html" },
+      { label: "Shipping Policy", href: "/shipping-policy.html" },
+    ];
+
+    const drawer = document.createElement("nav");
+    drawer.id = "sub-mobile-nav";
+    drawer.setAttribute("aria-label", "Mobile navigation");
+    drawer.className = "hidden lg:hidden border-t border-dark-outline-variant bg-dark-surface-container-lowest/95 backdrop-blur-md px-gutter-md py-4";
+    drawer.innerHTML = `<div class="grid grid-cols-2 gap-2">${links
+      .map((l) => {
+        const active = isActive(l.href) && !l.href.includes("#");
+        const cls = active
+          ? "px-3 py-2 rounded-lg bg-racing-red/15 border border-racing-red/40 font-label text-label-md text-bright-red"
+          : "px-3 py-2 rounded-lg bg-dark-surface-container border border-dark-outline-variant font-label text-label-md text-pure-white hover:border-bright-red";
+        return `<a href="${l.href}" class="${cls}">${l.label}</a>`;
+      })
+      .join("")}</div>`;
+    header.appendChild(drawer);
+
+    const closeDrawer = () => {
+      drawer.classList.add("hidden");
+      btn.setAttribute("aria-expanded", "false");
+    };
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+    });
+    drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeDrawer));
+    document.addEventListener("click", (e) => {
+      if (!drawer.classList.contains("hidden") && !header.contains(e.target)) closeDrawer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+  }
+
   window.BIGtoyRuntime = {
     getSiteSettings,
     trackPageVisit,
     applySettingsToPage,
     logRuntimeError,
+    initSubpageMobileMenu,
   };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
       trackPageVisit();
       applySettingsToPage();
+      initSubpageMobileMenu();
     });
   } else {
     trackPageVisit();
     applySettingsToPage();
+    initSubpageMobileMenu();
   }
 })();

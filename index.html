@@ -274,6 +274,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
     <div class="mobile-menu-group-title">Customer &amp; Policies</div>
     <div class="mobile-menu-links">
+      <a href="/account-tracking/AccountAndOrders.html">My Account</a>
+      <a href="/account-tracking/AccountAndOrders.html#wishlist">Wishlist</a>
       <a href="/account-tracking/AccountAndOrders.html#tracking">Track Order</a>
       <a href="/about-us.html">About Us</a>
       <a href="/contact-us.html">Contact Us</a>
@@ -862,23 +864,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <!-- Search Modal -->
-  <div id="search-modal" class="fixed inset-0 z-50 hidden flex items-start justify-center pt-24 px-gutter-md bg-dark-surface-container-lowest/85">
-    <div class="w-full max-w-xl bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+  <div id="search-modal" onclick="if (event.target === this) toggleSearchModal()" class="fixed inset-0 z-50 hidden flex items-start justify-center pt-24 px-gutter-md bg-dark-surface-container-lowest/85 backdrop-blur-sm">
+    <div class="w-full max-w-xl bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
       <div class="flex items-center gap-gutter-sm">
         <span class="material-symbols-outlined text-bright-red">search</span>
-        <input type="search" placeholder="Search our 4 products..." class="flex-1 bg-transparent border-none text-pure-white placeholder-dark-outline font-body text-body-lg focus:ring-0">
-        <button type="button" onclick="toggleSearchModal()" class="text-dark-on-surface-variant hover:text-pure-white"><span class="material-symbols-outlined">close</span></button>
+        <input id="search-modal-input" type="search" oninput="filterSearchModal(this.value)" placeholder="Search Lavender, Blue Foam, Pink Foam, Windshield..." class="flex-1 bg-transparent border-none text-pure-white placeholder-dark-outline font-body text-body-lg focus:ring-0">
+        <button type="button" onclick="toggleSearchModal()" aria-label="Close search" class="text-dark-on-surface-variant hover:text-pure-white"><span class="material-symbols-outlined">close</span></button>
       </div>
-      <div class="flex flex-wrap gap-2 pt-2 border-t border-dark-outline-variant">
-        <a href="/product-detail/ProductDetail.html" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Lavender Fragrance Shampoo</a>
-        <a href="/product-detail-blue/BlueFoamShampooDetail.html" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Blue Foam Shampoo</a>
-        <a href="/product-detail-pink/PinkFoamShampooDetail.html" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Pink Foam Shampoo</a>
-        <a href="/product-detail-washer/WindshieldWasherDetail.html" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Windshield Washer Fluid</a>
+      <div id="search-modal-links" class="flex flex-wrap gap-2 pt-2 border-t border-dark-outline-variant">
+        <a href="/product-detail/ProductDetail.html" data-search-terms="lavender fragrance shampoo 200ml ph neutral car bike wash" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Lavender Fragrance Shampoo</a>
+        <a href="/product-detail-blue/BlueFoamShampooDetail.html" data-search-terms="blue foam shampoo 200ml foam cannon sprayer snow wash" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Blue Foam Shampoo</a>
+        <a href="/product-detail-pink/PinkFoamShampooDetail.html" data-search-terms="pink foam shampoo 200ml foam cannon sprayer snow wash" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Pink Foam Shampoo</a>
+        <a href="/product-detail-washer/WindshieldWasherDetail.html" data-search-terms="windshield washer fluid concentrate glass wiper cleaner" class="px-3 py-1.5 rounded-full bg-dark-surface-container-high text-body-sm text-pure-white hover:bg-racing-red">Windshield Washer Fluid</a>
       </div>
+      <p id="search-modal-empty" class="hidden font-body text-body-sm text-dark-on-surface-variant pt-1">No matching products found. <a href="/shop-all/ShopAllProducts.html" class="text-bright-red underline">Browse Shop All</a></p>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
+  <div id="toast" class="fixed bottom-20 sm:bottom-8 right-4 sm:right-6 z-[90] pointer-events-none hidden max-w-[calc(100vw-2rem)] px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
 
   <script src="./assets/pricing.js"></script>
   <script src="./assets/reviews.js"></script>
@@ -986,7 +989,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     function removeItem(i) { const c = getCart(); c.splice(i, 1); saveCart(c); }
     function toggleCartDrawer() { if (typeof document !== 'undefined') document.getElementById('cart-drawer').classList.toggle('hidden'); }
-    function toggleSearchModal() { if (typeof document !== 'undefined') document.getElementById('search-modal').classList.toggle('hidden'); }
+    function filterSearchModal(raw) {
+      if (typeof document === 'undefined') return;
+      const q = String(raw || '').trim().toLowerCase();
+      const wrap = document.getElementById('search-modal-links');
+      const empty = document.getElementById('search-modal-empty');
+      if (!wrap) return;
+      let visible = 0;
+      wrap.querySelectorAll('a').forEach(a => {
+        const hay = (a.textContent + ' ' + (a.dataset.searchTerms || '')).toLowerCase();
+        const match = !q || hay.includes(q);
+        a.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      if (empty) empty.classList.toggle('hidden', visible > 0);
+    }
+    function toggleSearchModal() {
+      if (typeof document === 'undefined') return;
+      const modal = document.getElementById('search-modal');
+      if (!modal) return;
+      const willOpen = modal.classList.contains('hidden');
+      modal.classList.toggle('hidden');
+      if (willOpen) {
+        const input = document.getElementById('search-modal-input');
+        if (input) {
+          input.value = '';
+          filterSearchModal('');
+          setTimeout(() => input.focus(), 20);
+        }
+      }
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const sm = document.getElementById('search-modal');
+        const cd = document.getElementById('cart-drawer');
+        if (sm && !sm.classList.contains('hidden')) sm.classList.add('hidden');
+        if (cd && !cd.classList.contains('hidden')) cd.classList.add('hidden');
+      });
+    }
     function toggleWishlist(btn, name, img, link) {
       if (typeof document === 'undefined') return;
       const icon = btn.querySelector('span'); const active = icon.textContent === 'favorite';

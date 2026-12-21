@@ -183,8 +183,8 @@
       document.head.appendChild(varsEl);
     }
 
-    const desktopBg = getBackdropCss(preset, 0.34, false);
-    const mobileBg = getBackdropCss(preset, 0.20, true);
+    const desktopBg = getBackdropCss(preset, 0.42, false);
+    const mobileBg = getBackdropCss(preset, 0.30, true);
     const mobSurface = preset.mobileGlassSurface || "rgba(10, 14, 28, 0.32)";
     const mobCard = preset.mobileGlassCard || "rgba(14, 20, 38, 0.58)";
 
@@ -227,6 +227,11 @@
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
         border-color: ${preset.glassBorder} !important;
+      }
+      section:not(#hero) h1,
+      section:not(#hero) h2,
+      section:not(#hero) h3 {
+        text-shadow: 0 2px 12px rgba(5, 9, 20, 0.72);
       }
       .bg-dark-surface-container,
       .showcase-card,

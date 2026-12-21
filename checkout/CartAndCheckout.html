@@ -146,9 +146,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="sticky top-0 z-40 bg-dark-surface-container-lowest border-b border-dark-outline-variant">
       <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
         <a href="/" class="flex items-center shrink-0"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-9 w-auto object-contain"></a>
-        <div class="flex items-center gap-gutter-md">
-          <a href="../shop-all/ShopAllProducts.html" class="font-label text-label-md text-dark-on-surface-variant hover:text-pure-white">Continue Shopping</a>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-pure-white"><span class="material-symbols-outlined text-title-md text-bright-red">lock</span> Secure Checkout</span>
+        <div class="flex items-center gap-2 sm:gap-gutter-md">
+          <a href="../shop-all/ShopAllProducts.html" class="hidden sm:inline-block font-label text-label-md text-dark-on-surface-variant hover:text-pure-white">Continue Shopping</a>
+          <span class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-[11px] sm:text-label-sm text-pure-white whitespace-nowrap"><span class="material-symbols-outlined text-title-md text-bright-red">lock</span> Secure Checkout</span>
         </div>
       </div>
     </header>
@@ -184,13 +184,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="bg-dark-surface-container rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h2 class="font-headline text-headline-md text-pure-white">Shipping Address (India)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <input id="ship-name" type="text" placeholder="Full Name" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input id="ship-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit Mobile Number" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
-            <input id="ship-address" type="text" placeholder="House / Flat / Street Address" class="sm:col-span-2 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input id="ship-city" type="text" placeholder="City / District" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
-            <input id="ship-pin" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit PIN Code" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
-            <input id="ship-company" type="text" placeholder="Business / Company Name (Optional for Bulk GST)" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm">
-            <input id="ship-gstin" type="text" maxlength="15" placeholder="Buyer GSTIN (Optional - 15 chars)" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-body-sm uppercase">
+            <div>
+              <label for="ship-name" class="block font-label text-xs text-dark-on-surface-variant mb-1">Full Name *</label>
+              <input id="ship-name" type="text" autocomplete="name" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            </div>
+            <div>
+              <label for="ship-mobile" class="block font-label text-xs text-dark-on-surface-variant mb-1">10-Digit Mobile Number *</label>
+              <input id="ship-mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="Enter 10-digit Mobile Number" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ship-address" class="block font-label text-xs text-dark-on-surface-variant mb-1">House / Flat / Street Address *</label>
+              <input id="ship-address" type="text" autocomplete="street-address" placeholder="House / Flat / Street Address" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            </div>
+            <div>
+              <label for="ship-city" class="block font-label text-xs text-dark-on-surface-variant mb-1">City / District *</label>
+              <input id="ship-city" type="text" autocomplete="address-level2" placeholder="City / District" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
+            </div>
+            <div>
+              <label for="ship-pin" class="block font-label text-xs text-dark-on-surface-variant mb-1">PIN Code *</label>
+              <input id="ship-pin" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN Code" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+            </div>
+            <div>
+              <label for="ship-company" class="block font-label text-xs text-dark-on-surface-variant mb-1">Business / Company Name (Optional)</label>
+              <input id="ship-company" type="text" autocomplete="organization" placeholder="For Bulk / B2B GST Invoice" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm">
+            </div>
+            <div>
+              <label for="ship-gstin" class="block font-label text-xs text-dark-on-surface-variant mb-1">Buyer GSTIN (Optional)</label>
+              <input id="ship-gstin" type="text" maxlength="15" placeholder="15-character GSTIN (Optional)" class="w-full px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-body-sm uppercase">
+            </div>
           </div>
           <p id="ship-error" class="hidden text-xs text-bright-red bg-racing-red/10 border border-racing-red/30 rounded-md px-3 py-2"></p>
         </section>
@@ -235,12 +256,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <p id="coupon-msg" class="hidden text-xs"></p>
           <div class="flex flex-col gap-2 text-body-md">
-            <div class="flex justify-between"><span class="text-dark-on-surface-variant">Subtotal</span><span id="sum-sub" class="text-pure-white tabular-nums">Editable</span></div>
+            <div class="flex justify-between"><span class="text-dark-on-surface-variant">Subtotal</span><span id="sum-sub" class="text-pure-white tabular-nums">₹0</span></div>
             <div id="sum-discount-row" class="hidden justify-between text-emerald-400"><span>Coupon Discount</span><span id="sum-discount" class="tabular-nums">-₹0</span></div>
             <div class="flex justify-between"><span class="text-dark-on-surface-variant">Shipping</span><span class="text-pure-white">Calculated at dispatch</span></div>
             <div class="border-t border-dark-outline-variant pt-3 mt-1 flex justify-between items-baseline">
               <span class="font-headline text-title-lg text-pure-white">Total</span>
-              <span id="sum-total" class="font-headline text-headline-md text-pure-white tabular-nums">Editable</span>
+              <span id="sum-total" class="font-headline text-headline-md text-pure-white tabular-nums">₹0</span>
             </div>
           </div>
           <button id="checkout-pay-btn" type="button" onclick="placeOrder()" class="w-full py-3.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed">Proceed to Pay</button>
@@ -262,9 +283,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-xl p-4 flex flex-col items-center text-center gap-3">
-          <div class="bg-pure-white p-2.5 rounded-lg">
-            <img id="upi-qr-img" src="" alt="BIGtoy Autocare UPI Payment QR Code" onerror="this.parentElement.style.display='none'" class="w-44 h-44 object-contain" />
+          <div id="upi-qr-wrap" class="bg-pure-white p-2.5 rounded-lg">
+            <img id="upi-qr-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="BIGtoy Autocare UPI Payment QR Code" class="w-44 h-44 object-contain" />
           </div>
+          <p id="upi-qr-fallback" class="hidden text-xs text-dark-on-surface-variant">QR unavailable — pay directly using the UPI ID or button below.</p>
           <div class="w-full space-y-1">
             <p class="text-xs text-dark-on-surface-variant">Scan with GPay, PhonePe, Paytm or BHIM UPI</p>
             <div class="flex items-center justify-center gap-2 bg-dark-surface-container rounded-lg px-3 py-2 border border-dark-outline-variant">
@@ -303,6 +325,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
   <script src="/assets/pricing.js"></script>
+  <script src="/assets/qr.js"></script>
   <script src="/assets/site-runtime.js"></script>
   <script src="/assets/invoice.js"></script>
   <script src="/assets/festive-themes.js"></script>
@@ -492,10 +515,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
-    function applyCoupon() {
+    function applyCoupon(silent) {
       const code = (document.getElementById('coupon-code')?.value || '').trim().toUpperCase();
       const msgEl = document.getElementById('coupon-msg');
-      msgEl.classList.remove('hidden');
+      if (!code) {
+        currentCoupon = null;
+        try { sessionStorage.removeItem('bigtoy_checkout_coupon'); } catch (e) {}
+        if (msgEl) { msgEl.classList.add('hidden'); }
+        updateOrderTotals(getCheckoutSub());
+        return;
+      }
+      if (msgEl) msgEl.classList.remove('hidden');
       let coupons = [{ code: 'BIGTOY10', type: 'percent', value: 10, active: true }];
       try {
         const saved = JSON.parse(localStorage.getItem('bigtoy_coupons') || 'null');
@@ -504,15 +534,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const found = coupons.find(c => c.code === code && c.active !== false);
       if (!found) {
         currentCoupon = null;
-        msgEl.textContent = 'Invalid or inactive coupon code.';
-        msgEl.className = 'text-xs text-bright-red';
+        try { sessionStorage.removeItem('bigtoy_checkout_coupon'); } catch (e) {}
+        if (msgEl && !silent) {
+          msgEl.textContent = 'Invalid or inactive coupon code.';
+          msgEl.className = 'text-xs text-bright-red';
+        } else if (msgEl) {
+          msgEl.classList.add('hidden');
+        }
         updateOrderTotals(getCheckoutSub());
         return;
       }
       currentCoupon = found;
-      msgEl.textContent = `Coupon ${found.code} applied (${found.type === 'percent' ? found.value + '% OFF' : '₹' + found.value + ' OFF'})!`;
-      msgEl.className = 'text-xs text-emerald-400';
+      try { sessionStorage.setItem('bigtoy_checkout_coupon', found.code); } catch (e) {}
+      if (msgEl) {
+        msgEl.textContent = `Coupon ${found.code} applied (${found.type === 'percent' ? found.value + '% OFF' : '₹' + found.value + ' OFF'})!`;
+        msgEl.className = 'text-xs text-emerald-400';
+      }
       updateOrderTotals(getCheckoutSub());
+    }
+
+    function restoreSavedCoupon() {
+      try {
+        const savedCode = sessionStorage.getItem('bigtoy_checkout_coupon');
+        if (!savedCode) return;
+        const input = document.getElementById('coupon-code');
+        if (input) input.value = savedCode;
+        applyCoupon(true);
+      } catch (e) {}
     }
 
     function hydratePaymentSettings() {
@@ -627,8 +675,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         orders.unshift(order);
         localStorage.setItem('bigtoy_orders', JSON.stringify(orders));
         localStorage.setItem('bigtoy_cart', JSON.stringify([]));
+        sessionStorage.removeItem('bigtoy_checkout_coupon');
       } catch (e) {}
 
+      currentCoupon = null;
+      const couponIn = document.getElementById('coupon-code');
+      const couponMsg = document.getElementById('coupon-msg');
+      if (couponIn) couponIn.value = '';
+      if (couponMsg) couponMsg.classList.add('hidden');
       pendingOrderDraft = null;
       document.getElementById('upi-payment-modal').classList.add('hidden');
       loadCart();
@@ -643,6 +697,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.openInvoiceByOrderId('${order.id}')" class="px-3.5 py-2 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-xs uppercase hover:border-bright-red cursor-pointer">View / Print Invoice</button>
         </div>`;
       box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     async function completeServerOrder(payload) {
@@ -677,8 +732,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('upi-modal-amount').textContent = '₹' + amount;
       document.getElementById('upi-merchant-id').textContent = upiId;
       document.getElementById('upi-intent-link').href = upiUri;
+
+      const qrWrap = document.getElementById('upi-qr-wrap');
+      const qrFallback = document.getElementById('upi-qr-fallback');
       const qrEl = document.getElementById('upi-qr-img');
-      qrEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(upiUri);
+      if (qrWrap) qrWrap.style.display = '';
+      if (qrFallback) qrFallback.classList.add('hidden');
+      if (qrEl) {
+        qrEl.onerror = () => {
+          if (qrWrap) qrWrap.style.display = 'none';
+          if (qrFallback) qrFallback.classList.remove('hidden');
+        };
+        let localQr = '';
+        try {
+          if (window.BIGtoyQR && window.BIGtoyQR.toDataUri) localQr = window.BIGtoyQR.toDataUri(upiUri);
+        } catch (err) {}
+        qrEl.src = localQr || ('https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(upiUri));
+      }
+
       document.getElementById('upi-utr-input').value = '';
       document.getElementById('upi-modal-err').classList.add('hidden');
       document.getElementById('upi-payment-modal').classList.remove('hidden');
@@ -875,6 +946,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     hydratePaymentSettings();
     prefillCustomerShipping();
     loadCart();
+    restoreSavedCoupon();
   </script>
 
 

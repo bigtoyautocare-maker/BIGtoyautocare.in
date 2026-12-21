@@ -162,7 +162,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-12 flex flex-col gap-12">
       <!-- Signed-in Account Profile -->
-      <section id="account-profile" class="hidden bg-dark-surface-container rounded-xl p-gutter-xl border border-racing-red/60 flex-col gap-gutter-md">
+      <section id="account-profile" class="hidden scroll-mt-24 bg-dark-surface-container rounded-xl p-gutter-xl border border-racing-red/60 flex-col gap-gutter-md">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p class="font-label text-label-sm text-bright-red uppercase tracking-wider">Signed In Account</p>
@@ -190,7 +190,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Login & Register -->
-      <section id="login" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+      <section id="login" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
         <div class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h1 class="font-headline text-headline-lg text-pure-white">Login to My Account</h1>
           <p class="font-body text-body-sm text-dark-on-surface-variant">Sign in with your mobile number or email to manage orders and saved items.</p>
@@ -202,7 +202,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </form>
         </div>
 
-        <div id="register" class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div id="register" class="scroll-mt-24 bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
           <h2 class="font-headline text-headline-lg text-pure-white">Create an Account</h2>
           <p class="font-body text-body-sm text-dark-on-surface-variant">Register for faster checkout and real-time order tracking across India.</p>
           <form id="register-form" onsubmit="handleRegister(event)" class="flex flex-col gap-3">
@@ -217,26 +217,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Order Tracking -->
-      <section id="tracking" class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+      <section id="tracking" class="scroll-mt-24 bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
         <h2 class="font-headline text-headline-lg text-pure-white">Track Your Order</h2>
         <p class="font-body text-body-md text-dark-on-surface-variant">Enter your BIGtoy Autocare Order ID and registered email or mobile number.</p>
-        <div class="flex flex-col sm:flex-row gap-3 max-w-2xl">
-          <input type="text" id="track-id" placeholder="Order ID (e.g. BT-2026-001)" class="flex-1 px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+        <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 max-w-3xl">
+          <input type="text" id="track-id" placeholder="Order ID (e.g. BT-2026-001)" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md">
+          <input type="text" id="track-contact" placeholder="Registered Email or 10-digit Mobile" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md">
           <button type="button" onclick="trackOrder()" class="px-6 py-2.5 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase">Track Order</button>
         </div>
+        <p id="track-error" class="hidden font-body text-body-sm text-bright-red"></p>
         <div id="track-status" class="hidden p-4 rounded-md bg-dark-surface-container-low border border-racing-red flex-col gap-2">
           <p class="font-headline text-title-md text-pure-white" id="track-title"></p>
-          <p class="font-body text-body-sm text-dark-on-surface-variant" id="track-details">Order Confirmed → Packed at Palghar Studio → Ready for Dispatch</p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" id="track-details"></p>
           <div id="track-cancel-box" class="hidden pt-2 border-t border-dark-outline-variant"></div>
         </div>
         <div id="recent-orders-wrap" class="hidden flex-col gap-3 pt-2 border-t border-dark-outline-variant">
-          <h3 class="font-headline text-title-md text-pure-white">Recent Orders</h3>
+          <h3 class="font-headline text-title-md text-pure-white">Your Recent Orders</h3>
           <div id="recent-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
       <!-- Wishlist -->
-      <section id="wishlist" class="bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
+      <section id="wishlist" class="scroll-mt-24 bg-dark-surface-container rounded-xl p-gutter-xl border border-dark-outline-variant flex flex-col gap-gutter-md">
         <h2 class="font-headline text-headline-lg text-pure-white">My Wishlist</h2>
         <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
           <p class="font-body text-body-md text-dark-on-surface-variant sm:col-span-2">Your wishlist is ready. Tap the heart icon on any of our 4 products to save it here.</p>
@@ -247,7 +249,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <footer class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-10">
       <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col sm:flex-row items-center justify-between gap-4">
         <a href="/"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-7 w-auto object-contain"></a>
-        <p class="font-body text-body-sm text-dark-on-surface-variant">© 2026 BIGtoy Autocare • Virar West, Palghar, Maharashtra - 401303</p>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">© 2026 BIGtoy Autocare • Naringi Gaon, Virar West, Vasai-Virar, Maharashtra – 401305</p>
       </div>
     </footer>
   </div>
@@ -283,6 +285,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         else localStorage.removeItem('bigtoy_session');
       } catch (e) {}
       renderAccountProfile();
+      renderRecentOrders();
     }
 
     async function hashClientPassword(password) {
@@ -296,6 +299,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function renderAccountProfile() {
       const user = getSession();
       const panel = document.getElementById('account-profile');
+      const authWrap = document.getElementById('login');
+      if (authWrap) authWrap.classList.toggle('hidden', Boolean(user));
       if (!panel) return;
       if (user) {
         document.getElementById('profile-name').textContent = user.fullName || 'BIGtoy Customer';
@@ -647,13 +652,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>`;
     }
 
+    function isOrderOwnedByUser(order, user) {
+      if (!order || !user) return false;
+      if (user.id && order.customerId && String(order.customerId) === String(user.id)) return true;
+      const uMob = normalizeMobile(user.mobile || '');
+      const oMob = normalizeMobile(order.mobile || '');
+      if (uMob && oMob && uMob === oMob) return true;
+      const uMail = String(user.email || '').trim().toLowerCase();
+      const oMail = String(order.email || order.customerEmail || '').trim().toLowerCase();
+      if (uMail && oMail && uMail === oMail) return true;
+      return false;
+    }
+
     function renderRecentOrders() {
-      const orders = getOrders();
+      const user = getSession();
       const wrap = document.getElementById('recent-orders-wrap');
       const list = document.getElementById('recent-orders-list');
       if (!wrap || !list) return;
+      if (!user) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+        list.innerHTML = '';
+        return;
+      }
+      const orders = getOrders().filter(o => isOrderOwnedByUser(o, user));
       if (!orders.length) {
         wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+        list.innerHTML = '';
         return;
       }
       wrap.classList.remove('hidden');
@@ -675,33 +701,66 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function trackOrder() {
-      const id = document.getElementById('track-id').value.trim() || 'BT-2026-001';
-      const orders = getOrders();
-      const match = orders.find(o => o.id.toLowerCase() === id.toLowerCase());
-      const user = getSession();
-      document.getElementById('track-title').textContent = 'Tracking Status for ' + id;
+      const id = (document.getElementById('track-id')?.value || '').trim();
+      const contactRaw = (document.getElementById('track-contact')?.value || '').trim();
+      const errEl = document.getElementById('track-error');
+      const box = document.getElementById('track-status');
       const detailsEl = document.getElementById('track-details');
       const cancelBox = document.getElementById('track-cancel-box');
-      if (match) {
-        detailsEl.textContent = `${match.customerName || match.name || 'Customer'} (${match.mobile || 'No mobile'}) • ${match.paymentMethod || ''} • Status: ${match.status || 'Confirmed'}`;
-        if (cancelBox) {
-          const invActions = `
-            <div class="flex flex-wrap gap-2 mb-2">
-              <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.downloadInvoiceByOrderId('${escHtml(match.id)}')" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-pure-white hover:border-bright-red font-label text-xs uppercase cursor-pointer">Download Tax Invoice</button>
-              <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.openInvoiceByOrderId('${escHtml(match.id)}')" class="px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-xs uppercase cursor-pointer">View / Print Invoice</button>
-            </div>`;
-          cancelBox.innerHTML = invActions + renderOrderCancelControls(match, 'trk');
-          cancelBox.classList.toggle('hidden', !cancelBox.innerHTML.trim());
+      if (errEl) errEl.classList.add('hidden');
+
+      if (!id) {
+        if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+        if (errEl) {
+          errEl.textContent = 'Please enter your BIGtoy Autocare Order ID.';
+          errEl.classList.remove('hidden');
         }
-      } else {
-        if (cancelBox) cancelBox.classList.add('hidden');
-        if (user && user.mobile) {
-          detailsEl.textContent = `Registered Mobile: +91 ${user.mobile} • Order Confirmed → Packed at Palghar Studio → Ready for Dispatch`;
-        } else {
-          detailsEl.textContent = 'Order Confirmed → Packed at Palghar Studio → Ready for Dispatch';
+        return;
+      }
+
+      const orders = getOrders();
+      const match = orders.find(o => o.id && o.id.toLowerCase() === id.toLowerCase());
+      const user = getSession();
+
+      let authorized = false;
+      if (match) {
+        if (user && (isOrderOwnedByUser(match, user) || (window.BIGtoyAdmin && window.BIGtoyAdmin.isAnyPanelUser && window.BIGtoyAdmin.isAnyPanelUser()))) {
+          authorized = true;
+        } else if (contactRaw) {
+          const contactMob = normalizeMobile(contactRaw);
+          const matchMob = normalizeMobile(match.mobile || '');
+          const contactMail = contactRaw.toLowerCase();
+          const matchMail = String(match.email || match.customerEmail || '').trim().toLowerCase();
+          if ((contactMob && matchMob && contactMob === matchMob) || (contactMail && matchMail && contactMail === matchMail)) {
+            authorized = true;
+          }
         }
       }
-      const box = document.getElementById('track-status');
+
+      if (!match || !authorized) {
+        if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+        if (cancelBox) { cancelBox.innerHTML = ''; cancelBox.classList.add('hidden'); }
+        if (errEl) {
+          errEl.textContent = match
+            ? 'Please enter the matching registered email or 10-digit mobile number for this Order ID.'
+            : 'No order found with Order ID "' + id + '". Check your Order ID and registered email or mobile number.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      document.getElementById('track-title').textContent = 'Tracking Status for ' + match.id;
+      const trackExtra = match.trackingId ? ` • AWB: ${match.trackingId}` : '';
+      detailsEl.textContent = `${match.customerName || match.name || 'Customer'} • ${match.paymentMethod || ''} • Status: ${match.status || 'Confirmed'}${trackExtra}`;
+      if (cancelBox) {
+        const invActions = `
+          <div class="flex flex-wrap gap-2 mb-2">
+            <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.downloadInvoiceByOrderId('${escHtml(match.id)}')" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-pure-white hover:border-bright-red font-label text-xs uppercase cursor-pointer">Download Tax Invoice</button>
+            <button type="button" onclick="window.BIGtoyInvoice && window.BIGtoyInvoice.openInvoiceByOrderId('${escHtml(match.id)}')" class="px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-pure-white font-label text-xs uppercase cursor-pointer">View / Print Invoice</button>
+          </div>`;
+        cancelBox.innerHTML = invActions + renderOrderCancelControls(match, 'trk');
+        cancelBox.classList.toggle('hidden', !cancelBox.innerHTML.trim());
+      }
       box.classList.remove('hidden');
       box.classList.add('flex');
     }

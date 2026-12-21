@@ -193,6 +193,10 @@
     });
   }
 
+  function isRevenueOrder(o) {
+    return o && !["Cancelled", "Refunded"].includes(o.status) && o.paymentStatus !== "Refunded";
+  }
+
   function renderOverview(container) {
     const session = getSession();
     const products = window.BIGtoyPricing ? window.BIGtoyPricing.getAllProducts() : [];
@@ -201,7 +205,7 @@
     const analytics = readJSON(STORAGE.ANALYTICS, {});
     const settings = getSiteSettings();
     const lowStock = products.filter((p) => p.stock === "Out of Stock" || Number(p.stockQty) <= Number(settings.lowStockThreshold || 5));
-    const totalSales = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const totalSales = orders.filter(isRevenueOrder).reduce((s, o) => s + Number(o.total || 0), 0);
 
     const quickModules = [
       { id: "orders", title: "Orders", desc: "Accept, ship, invoice & track", stat: `${orders.length} orders`, icon: "receipt_long" },
@@ -596,14 +600,38 @@
           ? `<form id="add-product-form" class="panel-card p-5 space-y-3">
               <div class="text-sm font-bold text-white">Add New Product</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <input name="title" required placeholder="Product Name" class="panel-input" />
-                <select name="cat" class="panel-input">${cats.map((c) => `<option value="${esc(c)}">${esc(c.toUpperCase())}</option>`).join("")}</select>
-                <input name="mrp" type="number" required min="1" placeholder="MRP (₹)" class="panel-input" />
-                <input name="price" type="number" required min="1" placeholder="Selling Price (₹)" class="panel-input" />
-                <input name="stockQty" type="number" min="0" value="25" placeholder="Stock Qty" class="panel-input" />
-                <input name="shortDesc" placeholder="Short Spec (e.g. 500ml • Snow Foam)" class="panel-input" />
-                <input name="img" placeholder="Image URL or /uploads/..." class="panel-input" />
-                <input name="videoUrl" placeholder="Product Video URL (optional)" class="panel-input" />
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Product Name *</label>
+                  <input name="title" required placeholder="Product Name" class="panel-input" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Category</label>
+                  <select name="cat" class="panel-input">${cats.map((c) => `<option value="${esc(c)}">${esc(c.toUpperCase())}</option>`).join("")}</select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">MRP (₹) *</label>
+                  <input name="mrp" type="number" required min="1" placeholder="MRP (₹)" class="panel-input" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Selling Price (₹) *</label>
+                  <input name="price" type="number" required min="1" placeholder="Selling Price (₹)" class="panel-input" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Initial Stock Qty</label>
+                  <input name="stockQty" type="number" min="0" value="25" placeholder="Stock Qty" class="panel-input" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Short Spec</label>
+                  <input name="shortDesc" placeholder="e.g. 200ml • Snow Foam" class="panel-input" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Image URL</label>
+                  <input name="img" placeholder="Image URL or /uploads/..." class="panel-input" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Video URL (Optional)</label>
+                  <input name="videoUrl" placeholder="Product Video URL" class="panel-input" />
+                </div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <label class="text-xs text-dark-on-surface-variant flex items-center gap-2">
@@ -644,7 +672,7 @@
                 </td>
                 <td class="py-3 px-2"><input data-p-mrp="${esc(p.id)}" type="number" min="1" value="${p.mrp}" ${isStaffOnly ? "disabled" : ""} class="panel-input !w-20 !py-1" /></td>
                 <td class="py-3 px-2"><input data-p-price="${esc(p.id)}" type="number" min="1" value="${p.price}" ${isStaffOnly ? "disabled" : ""} class="panel-input !w-20 !py-1" /></td>
-                <td class="py-3 px-2"><span class="px-2 py-0.5 rounded bg-racing-red text-white font-bold">${p.discount}% OFF</span></td>
+                <td class="py-3 px-2"><span class="px-2 py-0.5 rounded bg-racing-red text-white font-bold whitespace-nowrap inline-block">${p.discount}% OFF</span></td>
                 <td class="py-3 px-2"><input data-p-qty="${esc(p.id)}" type="number" min="0" value="${p.stockQty}" class="panel-input !w-20 !py-1" /></td>
                 <td class="py-3 px-2">
                   <select data-p-stock="${esc(p.id)}" class="panel-input !w-28 !py-1">
@@ -895,7 +923,7 @@
                                 .join("")}
                             </select>
                           </td>
-                          <td class="py-3 px-2"><input data-ref-utr="${idx}" value="${esc(o.refundRef || "")}" placeholder="Refund UTR / Txn ID" class="panel-input !w-36 !py-1" /></td>
+                          <td class="py-3 px-2"><input data-ref-utr="${idx}" value="${esc(o.refundRef || "")}" placeholder="Refund UTR / Txn ID" class="panel-input !w-44 !py-1" /></td>
                           <td class="py-3 pl-2 text-right space-x-1.5 whitespace-nowrap">
                             ${o.status === "Refund Requested" ? `<button type="button" data-approve-cancel="${idx}" class="px-2.5 py-1.5 rounded bg-amber-600 text-white font-semibold cursor-pointer">Approve Cancel</button>` : ""}
                             <button type="button" data-mark-refunded="${idx}" class="px-2.5 py-1.5 rounded bg-emerald-600 text-white font-semibold cursor-pointer">Mark Refunded</button>
@@ -1123,8 +1151,9 @@
                   ${accounts
                     .map((a, idx) => {
                       const ordCount = orders.filter((o) => o.email === a.email || o.mobile === a.mobile).length;
+                      const custName = a.fullName || a.name || "Customer";
                       return `<tr>
-                        <td class="py-3 pr-3 font-semibold text-white">${esc(a.name)}</td>
+                        <td class="py-3 pr-3 font-semibold text-white">${esc(custName)}</td>
                         <td class="py-3 px-2">${esc(a.mobile || "-")}</td>
                         <td class="py-3 px-2">${esc(a.email)}</td>
                         <td class="py-3 px-2">${ordCount}</td>
@@ -1148,7 +1177,7 @@
         exportCSV(
           "bigtoy-customers.csv",
           ["Name", "Mobile", "Email", "Blocked", "Created At"],
-          accounts.map((a) => [a.name, a.mobile, a.email, a.blocked ? "Yes" : "No", a.createdAt || ""])
+          accounts.map((a) => [a.fullName || a.name || "", a.mobile, a.email, a.blocked ? "Yes" : "No", a.createdAt || ""])
         );
       };
     }
@@ -1172,7 +1201,7 @@
       ? window.BIGtoyInvoice.getGstSettings()
       : {
           sellerName: "BIGtoy Autocare India",
-          sellerAddress: "Virar West, Palghar, Maharashtra - 401303, India",
+          sellerAddress: "Naringi Gaon, Virar West, Vasai-Virar, Maharashtra - 401305, India",
           sellerState: "Maharashtra",
           sellerStateCode: "27",
           gstin: "27GGTPP6339C1ZT",
@@ -1202,7 +1231,7 @@
       buyerCompany: "Apex Detailing Pvt Ltd",
       buyerGstin: "27ABCDE1234F1Z5",
       mobile: "9876543210",
-      address: "Plot 14, Virar West, Palghar - 401303",
+      address: "Naringi Gaon, Virar West, Vasai-Virar - 401305",
       items: [{ name: "BIGtoy Autocare Blue Foam Car & Bike Shampoo 200ml", qty: 5, price: 169 }],
       total: 845,
       paymentMethod: "UPI (GPay / PhonePe / Paytm)",
@@ -1494,7 +1523,7 @@
     const p = getPaymentSettings();
     const orders = readJSON(STORAGE.ORDERS, []);
     const gstPct = Number(getSiteSettings().gstPercent || 18);
-    const paidOrders = orders.filter((o) => o.status !== "Cancelled");
+    const paidOrders = orders.filter(isRevenueOrder);
     const gross = paidOrders.reduce((s, o) => s + Number(o.total || 0), 0);
     const taxable = Math.round(gross / (1 + gstPct / 100));
     const gstCollected = gross - taxable;
@@ -2074,6 +2103,10 @@
     if (logoutBtn) {
       logoutBtn.onclick = () => {
         window.BIGtoyAdmin.logoutAdmin();
+        activeTab = "overview";
+        if (form) form.reset();
+        const err = document.getElementById("panel-login-error");
+        if (err) err.classList.add("hidden");
         syncShellState();
       };
     }

@@ -260,7 +260,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-2">
             <label for="pin-input" class="font-label text-label-md text-pure-white">Check Delivery Availability</label>
             <div class="flex gap-2">
-              <input type="text" id="pin-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit PIN (e.g. 401303)" class="flex-1 px-3 py-2 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md placeholder-dark-outline">
+              <input type="text" id="pin-input" maxlength="6" inputmode="numeric" onkeydown="if(event.key==='Enter'){event.preventDefault();checkPin();}" placeholder="Enter 6-digit PIN (e.g. 401305)" class="flex-1 px-3 py-2 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md placeholder-dark-outline">
               <button type="button" onclick="checkPin()" class="px-4 py-2 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md uppercase hover:border-bright-red">Check</button>
             </div>
             <p id="pin-result" class="font-body text-body-sm text-dark-on-surface-variant">Enter your Indian PIN code to check delivery serviceability.</p>
@@ -310,6 +310,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="rev-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left"></div>
       </section>
 
+      <!-- FAQs -->
+      <section id="faq" class="mt-16 max-w-3xl">
+        <h2 class="font-headline text-headline-lg text-pure-white mb-gutter-lg">Frequently Asked Questions</h2>
+        <div class="flex flex-col gap-gutter-sm">
+          <details class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant" open>
+            <summary class="font-headline text-title-md text-pure-white cursor-pointer">How should Blue Foam Shampoo be applied?</summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-2">Dilute the concentrate according to bottle directions and apply using a pump foam sprayer, pressure washer foam cannon, or studio air foam gun for dense blue snow foam pre-wash coverage.</p>
+          </details>
+          <details class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant">
+            <summary class="font-headline text-title-md text-pure-white cursor-pointer">Will the blue foam rinse cleanly off light paint or white cars?</summary>
+            <p class="font-body text-body-sm text-dark-on-surface-variant mt-2">Yes. Always apply on a cool shaded surface and rinse thoroughly with clean water before the foam dries on panels.</p>
+          </details>
+        </div>
+      </section>
+
       <section class="mt-16 pt-12 border-t border-dark-outline-variant">
         <h2 class="font-headline text-headline-lg text-pure-white mb-6">Related Products</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
@@ -335,7 +350,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <footer class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-10 mt-12">
       <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col sm:flex-row items-center justify-between gap-4">
         <a href="/"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-7 w-auto object-contain"></a>
-        <p class="font-body text-body-sm text-dark-on-surface-variant">© 2026 BIGtoy Autocare • Virar West, Palghar, Maharashtra - 401303</p>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">© 2026 BIGtoy Autocare • Naringi Gaon, Virar West, Vasai-Virar, Maharashtra – 401305</p>
         <p class="font-body text-body-sm text-dark-on-surface-variant">Customer Care: <span class="font-mono text-pure-white">9272000324</span></p>
       </div>
     </footer>
@@ -350,7 +365,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function applyAdminConfig() { const p = document.getElementById('edit-price').value, m = document.getElementById('edit-mrp').value; if (!p) return; try { localStorage.setItem('bigtoy_price_' + PRODUCT_ID, JSON.stringify({ price: p, mrp: m })); } catch (e) {} loadAdminPrice(); document.getElementById('admin-edit-box').classList.add('hidden'); }
     function setGallery(src, btn) { document.getElementById('main-product-img').src = src; document.querySelectorAll('.gal-thumb').forEach(b => { b.classList.remove('border-2', 'border-racing-red'); b.classList.add('border', 'border-dark-outline-variant'); }); if (btn) { btn.classList.add('border-2', 'border-racing-red'); btn.classList.remove('border-dark-outline-variant'); } }
     function chgQty(d) { qty = Math.max(1, qty + d); document.getElementById('pdp-qty').textContent = qty; }
-    function checkPin() { const pin = document.getElementById('pin-input').value.trim(), res = document.getElementById('pin-result'); res.textContent = /^\d{6}$/.test(pin) ? 'Delivery available for PIN ' + pin + ' (Estimated 3–5 business days)' : 'Please enter a valid 6-digit Indian PIN code.'; res.className = /^\d{6}$/.test(pin) ? 'font-body text-body-sm text-bright-red' : 'font-body text-body-sm text-dark-error'; }
+    function checkPin() { const pin = document.getElementById('pin-input').value.trim(), res = document.getElementById('pin-result'); res.textContent = /^\d{6}$/.test(pin) ? 'Delivery available for PIN ' + pin + ' (Estimated 3–8 working days)' : 'Please enter a valid 6-digit Indian PIN code.'; res.className = /^\d{6}$/.test(pin) ? 'font-body text-body-sm text-emerald-400' : 'font-body text-body-sm text-dark-error'; }
     function pdpAddCart(go) { try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); const idx = c.findIndex(i => i.name === PRODUCT_NAME); if (idx > -1) { c[idx].qty += qty; c[idx].price = currentPrice; c[idx].mrp = currentMrp; } else c.push({ name: PRODUCT_NAME, price: currentPrice, mrp: currentMrp, qty, img: PRODUCT_IMG }); localStorage.setItem('bigtoy_cart', JSON.stringify(c)); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {} if (go) { window.location.href = '../checkout/CartAndCheckout.html'; return; } const t = document.getElementById('toast'); t.textContent = 'Added ' + qty + ' × ' + PRODUCT_NAME; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
     function saveWishlist() { try { const w = JSON.parse(localStorage.getItem('bigtoy_wishlist') || '[]'); if (!w.some(i => i.name === PRODUCT_NAME)) w.push({ name: PRODUCT_NAME, img: PRODUCT_IMG, link: '../product-detail-blue/BlueFoamShampooDetail.html' }); localStorage.setItem('bigtoy_wishlist', JSON.stringify(w)); } catch (e) {} const t = document.getElementById('toast'); t.textContent = 'Saved to Wishlist'; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200); }
     try { const c = JSON.parse(localStorage.getItem('bigtoy_cart') || '[]'); document.getElementById('cart-badge').textContent = c.reduce((a, b) => a + b.qty, 0); } catch (e) {}
