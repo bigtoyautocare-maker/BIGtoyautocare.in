@@ -5,190 +5,125 @@
 
   const THEME_STORAGE_KEY = "bigtoy_festive_theme";
 
-  // Crisp luxury inline SVG vector art (zero cartoon emojis)
-  const SVG_SNOWFLAKE = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17M10 4l2 2 2-2M10 20l2-2 2 2M5.5 9.5l2.5-.5-.5-2.5M18.5 14.5l-2.5.5.5 2.5M18.5 9.5l-2.5-.5.5-2.5M5.5 14.5l2.5.5-.5 2.5"/></svg>`;
-  const SVG_STARBURST = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z"/></svg>`;
-  const SVG_SPARK = `<svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor"><circle cx="8" cy="8" r="3.5"/></svg>`;
+  const SVG_SNOW_CRYSTAL = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17M10 4.2l2 2 2-2M10 19.8l2-2 2 2M5.6 9.4l2.4-.5-.5-2.4M18.4 14.6l-2.4.5.5 2.4M18.4 9.4l-2.4-.5.5-2.4M5.6 14.6l2.4.5-.5 2.4"/></svg>`;
+  const SVG_STAR_4 = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M12 1.5L14.2 9.8L22.5 12L14.2 14.2L12 22.5L9.8 14.2L1.5 12L9.8 9.8Z"/></svg>`;
 
-  const SVG_PINE_GIFT = `
-    <svg viewBox="0 0 110 92" width="106" height="88" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="btTreeGrad" x1="36" y1="8" x2="36" y2="74" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#E5E7EB" stop-opacity="0.9"/>
-          <stop offset="100%" stop-color="#9CA3AF" stop-opacity="0.35"/>
-        </linearGradient>
-        <radialGradient id="btTreeGlow" cx="50%" cy="40%" r="50%">
-          <stop offset="0%" stop-color="#E10600" stop-opacity="0.35"/>
-          <stop offset="100%" stop-color="#E10600" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <circle cx="38" cy="44" r="36" fill="url(#btTreeGlow)"/>
-      <!-- Minimalist Pine Tree Wireframe -->
-      <path d="M38 11L40.2 15.6L45 16.2L41.4 19.6L42.3 24.4L38 22L33.7 24.4L34.6 19.6L31 16.2L35.8 15.6L38 11Z" fill="#FCD34D" opacity="0.95"/>
-      <path d="M38 22L53 41H43L59 58H46L63 75H13L30 58H17L33 41H23L38 22Z" stroke="url(#btTreeGrad)" stroke-width="1.6" stroke-linejoin="round" fill="rgba(255,255,255,0.03)"/>
-      <line x1="38" y1="75" x2="38" y2="84" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/>
-      <!-- Glowing Ornament Dots -->
-      <circle cx="34" cy="47" r="2" fill="#E10600"/>
-      <circle cx="44" cy="54" r="2" fill="#FCD34D"/>
-      <circle cx="29" cy="66" r="2.2" fill="#E10600"/>
-      <circle cx="48" cy="68" r="1.8" fill="#F8FAFC"/>
-      <!-- Luxury Wrapped Gift Box -->
-      <g transform="translate(62 50)">
-        <rect x="2" y="10" width="32" height="24" rx="3" fill="rgba(21,21,24,0.88)" stroke="rgba(255,255,255,0.45)" stroke-width="1.4"/>
-        <rect x="0" y="6" width="36" height="6" rx="2" fill="rgba(21,21,24,0.95)" stroke="rgba(255,255,255,0.6)" stroke-width="1.3"/>
-        <line x1="18" y1="6" x2="18" y2="34" stroke="#E10600" stroke-width="2.6"/>
-        <line x1="2" y1="20" x2="34" y2="20" stroke="#E10600" stroke-width="2"/>
-        <path d="M18 6C14 1 9 2 10 5.5C11 7 16 6.5 18 6ZM18 6C22 1 27 2 26 5.5C25 7 20 6.5 18 6Z" stroke="#E10600" stroke-width="1.5" fill="none"/>
-      </g>
-    </svg>`;
-
-  const SVG_ORNAMENT_PAIR = `
-    <svg viewBox="0 0 88 92" width="84" height="88" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="btOrbGlow" cx="50%" cy="55%" r="50%">
-          <stop offset="0%" stop-color="#E10600" stop-opacity="0.28"/>
-          <stop offset="100%" stop-color="#E10600" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <circle cx="52" cy="56" r="32" fill="url(#btOrbGlow)"/>
-      <!-- Tall Gift Silhouette -->
-      <rect x="46" y="42" width="28" height="36" rx="3" fill="rgba(16,16,20,0.88)" stroke="rgba(255,255,255,0.45)" stroke-width="1.4"/>
-      <rect x="44" y="38" width="32" height="6" rx="2" fill="rgba(20,20,26,0.95)" stroke="rgba(255,255,255,0.6)" stroke-width="1.3"/>
-      <line x1="60" y1="38" x2="60" y2="78" stroke="#E10600" stroke-width="2.4"/>
-      <path d="M60 38C56 32 51 33 52 36.5C53 38 58 37.5 60 38ZM60 38C64 32 69 33 68 36.5C67 38 62 37.5 60 38Z" stroke="#FCD34D" stroke-width="1.4"/>
-      <!-- Small Front Box -->
-      <rect x="14" y="56" width="24" height="22" rx="2.5" fill="rgba(16,16,20,0.9)" stroke="rgba(255,255,255,0.4)" stroke-width="1.3"/>
-      <line x1="26" y1="56" x2="26" y2="78" stroke="#FCD34D" stroke-width="2"/>
-      <line x1="14" y1="67" x2="38" y2="67" stroke="#FCD34D" stroke-width="1.6"/>
-    </svg>`;
-
-  const SVG_DIYA = `
-    <svg viewBox="0 0 84 74" width="76" height="66" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="btFlameGlow" cx="50%" cy="35%" r="50%">
-          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/>
-          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <circle cx="42" cy="26" r="26" fill="url(#btFlameGlow)"/>
-      <path d="M42 12C46 20 49 25 46.5 31C45 34.5 39 34.5 37.5 31C35 25 38 20 42 12Z" fill="#FBBF24" stroke="#FEF08A" stroke-width="1"/>
-      <path d="M16 40C20 53 30 60 42 60C54 60 64 53 68 40C59 44 50 45 42 45C34 45 25 44 16 40Z" fill="rgba(24,20,16,0.92)" stroke="#F59E0B" stroke-width="1.6"/>
-      <ellipse cx="42" cy="40" rx="26" ry="4.5" stroke="#FCD34D" stroke-width="1.2" fill="rgba(245,158,11,0.12)"/>
-    </svg>`;
-
-  const SVG_NEWYEAR = `
-    <svg viewBox="0 0 88 80" width="80" height="72" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="44" cy="40" r="28" stroke="rgba(250,204,21,0.28)" stroke-width="1" stroke-dasharray="3 4"/>
-      <path d="M44 10L47 37L74 40L47 43L44 70L41 43L14 40L41 37L44 10Z" fill="rgba(253,224,71,0.85)"/>
-      <circle cx="22" cy="22" r="2" fill="#FFFFFF"/>
-      <circle cx="68" cy="20" r="2.2" fill="#FACC15"/>
-      <circle cx="66" cy="62" r="1.8" fill="#FFFFFF"/>
-    </svg>`;
-
-  const SVG_HOLI = `
-    <svg viewBox="0 0 88 80" width="80" height="72" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="34" cy="44" r="18" fill="rgba(236,72,153,0.22)" stroke="#EC4899" stroke-width="1.2"/>
-      <circle cx="52" cy="36" r="15" fill="rgba(59,130,246,0.22)" stroke="#3B82F6" stroke-width="1.2"/>
-      <circle cx="48" cy="54" r="10" fill="rgba(250,204,21,0.22)" stroke="#FACC15" stroke-width="1.2"/>
-    </svg>`;
-
-  const SVG_REPUBLIC = `
-    <svg viewBox="0 0 92 72" width="84" height="66" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="12" y="16" width="68" height="40" rx="6" fill="rgba(15,15,20,0.85)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
-      <rect x="18" y="22" width="56" height="6" rx="3" fill="#FF9933" opacity="0.9"/>
-      <rect x="18" y="33" width="56" height="6" rx="3" fill="#FFFFFF" opacity="0.92"/>
-      <rect x="18" y="44" width="56" height="6" rx="3" fill="#138808" opacity="0.9"/>
-      <circle cx="46" cy="36" r="3" stroke="#1D4ED8" stroke-width="1.2"/>
-    </svg>`;
-
-  function buildChristmasFairyGarland(count) {
-    const bulbs = [];
-    const colors = ["#FDE68A", "#FFFFFF", "#E10600", "#FDE68A"];
-    for (let i = 0; i < count; i++) {
-      const x = ((i + 0.5) / count) * 100;
-      const y = i % 2 === 0 ? 7 : 12;
-      const c = colors[i % colors.length];
-      const delay = (i * 0.25).toFixed(2);
-      bulbs.push(`
-        <div style="position:absolute;left:${x.toFixed(1)}%;top:${y}px;width:5px;height:5px;border-radius:50%;background:${c};box-shadow:0 0 10px 2px ${c};opacity:0.75;animation:btFestiveTwinkle 2.4s ease-in-out ${delay}s infinite;"></div>
-      `);
-    }
-    return `
-      <div style="position:absolute;top:0;left:0;right:0;height:24px;border-top:1px solid rgba(255,255,255,0.14);background:linear-gradient(180deg,rgba(225,6,0,0.09) 0%,transparent 100%);">
-        ${bulbs.join("")}
-      </div>`;
-  }
+  // Branded SVG Studio Badges (minimal, crisp, luxury automotive aesthetic)
+  const BADGE_WINTER = `<svg viewBox="0 0 48 48" width="40" height="40" fill="none"><circle cx="24" cy="24" r="22" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M24 9L33 21H27.5L36 31H29L37 39H11L19 31H12L20.5 21H15L24 9Z" stroke="#E2E8F0" stroke-width="1.5" stroke-linejoin="round" fill="rgba(255,255,255,0.04)"/><circle cx="24" cy="24" r="2" fill="#E10600"/><circle cx="20" cy="34" r="1.6" fill="#FDE68A"/><circle cx="28" cy="34" r="1.6" fill="#E10600"/></svg>`;
+  const BADGE_GOLD = `<svg viewBox="0 0 48 48" width="40" height="40" fill="none"><circle cx="24" cy="24" r="22" stroke="rgba(212,175,55,0.35)" stroke-width="1"/><path d="M24 9L26.6 21.4L39 24L26.6 26.6L24 39L21.4 26.6L9 24L21.4 21.4Z" fill="url(#gStar)"/><defs><linearGradient id="gStar" x1="9" y1="9" x2="39" y2="39"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs></svg>`;
+  const BADGE_AMBER = `<svg viewBox="0 0 48 48" width="40" height="40" fill="none"><circle cx="24" cy="24" r="22" stroke="rgba(245,158,11,0.35)" stroke-width="1"/><path d="M24 11C26.5 16 28.5 19.5 26.8 23.2C25.8 25.4 22.2 25.4 21.2 23.2C19.5 19.5 21.5 16 24 11Z" fill="#FBBF24"/><path d="M11 28C13.8 35.5 18.8 39 24 39C29.2 39 34.2 35.5 37 28C32 30.2 28 31 24 31C20 31 16 30.2 11 28Z" stroke="#F59E0B" stroke-width="1.5" fill="rgba(245,158,11,0.12)"/></svg>`;
+  const BADGE_PRISM = `<svg viewBox="0 0 48 48" width="40" height="40" fill="none"><circle cx="24" cy="24" r="22" stroke="rgba(236,72,153,0.35)" stroke-width="1"/><circle cx="20" cy="26" r="8.5" stroke="#EC4899" stroke-width="1.5" fill="rgba(236,72,153,0.12)"/><circle cx="28" cy="22" r="8.5" stroke="#3B82F6" stroke-width="1.5" fill="rgba(59,130,246,0.12)"/></svg>`;
+  const BADGE_INDIA = `<svg viewBox="0 0 48 48" width="40" height="40" fill="none"><circle cx="24" cy="24" r="22" stroke="rgba(255,255,255,0.25)" stroke-width="1"/><rect x="11" y="16" width="26" height="3.5" rx="1.75" fill="#FF9933"/><rect x="11" y="22.25" width="26" height="3.5" rx="1.75" fill="#FFFFFF"/><rect x="11" y="28.5" width="26" height="3.5" rx="1.75" fill="#138808"/><circle cx="24" cy="24" r="2.2" stroke="#1D4ED8" stroke-width="1.2"/></svg>`;
+  const BADGE_TRACK = `<svg viewBox="0 0 48 48" width="40" height="40" fill="none"><circle cx="24" cy="24" r="22" stroke="rgba(225,6,0,0.45)" stroke-width="1"/><path d="M13 31L21 17H27L19 31H13ZM24 31L32 17H36L28 31H24Z" fill="#E10600"/></svg>`;
 
   const THEME_PRESETS = {
     christmas: {
       id: "christmas",
-      name: "Winter Frost & Gifts",
+      name: "Winter Atelier (Frost & Crimson)",
       badge: "Holiday Edition",
-      description: "Layered crystalline snowfall, subtle warm fairy lights & frosted vector pine/gift art.",
-      defaultGreeting: "SEASON'S GREETINGS  •  WINTER STUDIO & GIFT EDITION",
+      description: "Brushed platinum & racing-red studio rim glow with delicate crystalline snowfall and edition watermark.",
+      defaultGreeting: "BIGtoy WINTER ATELIER  •  HOLIDAY EDITION DETAILING & GIFTING",
+      swatch: "linear-gradient(135deg, #08080A 0%, #1E293B 55%, #E10600 100%)",
+      accentColor: "#E10600",
+      secondaryColor: "#E2E8F0",
+      topBorderGradient: "linear-gradient(90deg, rgba(226,232,240,0.15), #E10600, #FDE68A, #E10600, rgba(226,232,240,0.15))",
+      topAmbient: "radial-gradient(ellipse 75% 180px at 50% 0%, rgba(225,6,0,0.16), rgba(226,232,240,0.05) 55%, transparent 100%)",
+      cardBorderHover: "rgba(226, 232, 240, 0.45)",
+      cardGlow: "0 14px 36px -8px rgba(225, 6, 0, 0.25), 0 0 22px rgba(226, 232, 240, 0.08)",
       particleType: "snow",
       particleColors: ["#FFFFFF", "#E2E8F0", "#CBD5E1"],
-      cornerLeftHtml: SVG_PINE_GIFT,
-      cornerRightHtml: SVG_ORNAMENT_PAIR,
-      cardIconSvg: SVG_PINE_GIFT,
-      topAura: "linear-gradient(180deg, rgba(225,6,0,0.08) 0%, rgba(148,163,184,0.03) 70px, transparent 150px)",
-      topGarland: true,
+      editionTag: "WINTER EDITION",
+      badgeSvg: BADGE_WINTER,
     },
     newyear: {
       id: "newyear",
-      name: "Midnight Gold Sparkle",
+      name: "Carbon & Champagne Gold",
       badge: "New Year Edition",
-      description: "Soft champagne bokeh orbs, metallic 4-point starlight & minimalist celebration aura.",
-      defaultGreeting: "HAPPY NEW YEAR  •  ENGINEERED FOR SHOWROOM GLOSS",
-      particleType: "starburst",
-      particleColors: ["#FDE68A", "#F59E0B", "#FFFFFF"],
-      cornerLeftHtml: SVG_NEWYEAR,
-      cornerRightHtml: SVG_NEWYEAR,
-      cardIconSvg: SVG_NEWYEAR,
-      topAura: "linear-gradient(180deg, rgba(250,204,21,0.09) 0%, transparent 140px)",
-      topGarland: false,
+      description: "24K champagne-gold hairline trim, warm metallic bokeh motes & luxury gold card rim illumination.",
+      defaultGreeting: "BIGtoy CARBON & GOLD EDITION  •  ENGINEERED FOR SHOWROOM GLOSS",
+      swatch: "linear-gradient(135deg, #080808 0%, #272010 55%, #D4AF37 100%)",
+      accentColor: "#D4AF37",
+      secondaryColor: "#FEF08A",
+      topBorderGradient: "linear-gradient(90deg, transparent, #D4AF37, #FEF08A, #D4AF37, transparent)",
+      topAmbient: "radial-gradient(ellipse 75% 170px at 50% 0%, rgba(212,175,55,0.14), transparent 100%)",
+      cardBorderHover: "rgba(212, 175, 55, 0.55)",
+      cardGlow: "0 14px 36px -8px rgba(212, 175, 55, 0.22)",
+      particleType: "star",
+      particleColors: ["#FEF08A", "#D4AF37", "#FFFFFF"],
+      editionTag: "GOLD EDITION",
+      badgeSvg: BADGE_GOLD,
     },
     diwali: {
       id: "diwali",
-      name: "Royal Brass & Warm Glow",
+      name: "Royal Amber Radiance",
       badge: "Diwali Edition",
-      description: "Warm golden ember motes & bespoke vector brass diya art along lower margins.",
-      defaultGreeting: "FESTIVAL OF LIGHTS  •  BIGtoy AUTOCARE CELEBRATION",
+      description: "Warm architectural copper-gold glow, slow rising ember bokeh & bespoke vector lamp crest.",
+      defaultGreeting: "BIGtoy ROYAL AMBER EDITION  •  FESTIVE RADIANCE FOR EVERY DRIVE",
+      swatch: "linear-gradient(135deg, #090705 0%, #3B1F08 55%, #F59E0B 100%)",
+      accentColor: "#F59E0B",
+      secondaryColor: "#FDE68A",
+      topBorderGradient: "linear-gradient(90deg, transparent, #F59E0B, #FDE68A, #E10600, transparent)",
+      topAmbient: "radial-gradient(ellipse 75% 180px at 50% 0%, rgba(245,158,11,0.16), transparent 100%)",
+      cardBorderHover: "rgba(245, 158, 11, 0.55)",
+      cardGlow: "0 14px 36px -8px rgba(245, 158, 11, 0.24)",
       particleType: "bokeh",
       particleColors: ["#FBBF24", "#F59E0B", "#FEF08A"],
-      cornerLeftHtml: SVG_DIYA,
-      cornerRightHtml: SVG_DIYA,
-      cardIconSvg: SVG_DIYA,
-      topAura: "linear-gradient(180deg, rgba(245,158,11,0.10) 0%, transparent 150px)",
-      topGarland: false,
+      editionTag: "FESTIVAL EDITION",
+      badgeSvg: BADGE_AMBER,
     },
     holi: {
       id: "holi",
-      name: "Studio Pigment Mist",
+      name: "Prismatic Snow Foam",
       badge: "Holi Edition",
-      description: "Out-of-focus magenta, cobalt & gold studio mist bokeh matching BIGtoy Foam hues.",
-      defaultGreeting: "CELEBRATE IN COLOR  •  PINK & BLUE SNOW FOAM EDITION",
+      description: "Signature Pink & Blue Snow Foam studio aura with iridescent pearl trim & soft color mist bokeh.",
+      defaultGreeting: "BIGtoy PRISMATIC FOAM EDITION  •  PINK & BLUE SNOW FOAM STUDIO",
+      swatch: "linear-gradient(135deg, #08080A 0%, #831843 50%, #2563EB 100%)",
+      accentColor: "#EC4899",
+      secondaryColor: "#3B82F6",
+      topBorderGradient: "linear-gradient(90deg, #EC4899, #8B5CF6, #3B82F6, #FACC15, #EC4899)",
+      topAmbient: "radial-gradient(ellipse 75% 170px at 50% 0%, rgba(236,72,153,0.13), rgba(59,130,246,0.08) 55%, transparent 100%)",
+      cardBorderHover: "rgba(236, 72, 153, 0.5)",
+      cardGlow: "0 14px 34px -8px rgba(236, 72, 153, 0.22), 0 0 24px rgba(59, 130, 246, 0.14)",
       particleType: "bokeh",
-      particleColors: ["#EC4899", "#3B82F6", "#FACC15", "#A855F7"],
-      cornerLeftHtml: SVG_HOLI,
-      cornerRightHtml: SVG_HOLI,
-      cardIconSvg: SVG_HOLI,
-      topAura: "linear-gradient(180deg, rgba(236,72,153,0.08) 0%, rgba(59,130,246,0.04) 70px, transparent 150px)",
-      topGarland: false,
+      particleColors: ["#EC4899", "#3B82F6", "#A855F7", "#FACC15"],
+      editionTag: "PRISM EDITION",
+      badgeSvg: BADGE_PRISM,
     },
     republic: {
       id: "republic",
-      name: "Sovereign Tricolor",
-      badge: "Made in India",
-      description: "Refined tricolor hairline top trim, gentle light motes & studio India crest.",
-      defaultGreeting: "PROUDLY FORMULATED IN INDIA  •  BIGtoy AUTOCARE",
+      name: "Sovereign India Heritage",
+      badge: "National Pride",
+      description: "Precision motorsport tricolor hairline pinstripe with silver light motes & Virar Studio seal.",
+      defaultGreeting: "BIGtoy INDIA HERITAGE EDITION  •  FORMULATED IN MAHARASHTRA",
+      swatch: "linear-gradient(135deg, #FF9933 0%, #1F2937 50%, #138808 100%)",
+      accentColor: "#FF9933",
+      secondaryColor: "#138808",
+      topBorderGradient: "linear-gradient(90deg, #FF9933 0%, #FF9933 33%, #FFFFFF 34%, #FFFFFF 66%, #138808 67%, #138808 100%)",
+      topAmbient: "radial-gradient(ellipse 75% 150px at 50% 0%, rgba(255,153,51,0.10), rgba(19,136,8,0.07) 60%, transparent 100%)",
+      cardBorderHover: "rgba(255, 255, 255, 0.4)",
+      cardGlow: "0 14px 34px -8px rgba(255, 153, 51, 0.16)",
       particleType: "bokeh",
       particleColors: ["#FF9933", "#FFFFFF", "#138808"],
-      cornerLeftHtml: SVG_REPUBLIC,
-      cornerRightHtml: "",
-      cardIconSvg: SVG_REPUBLIC,
-      topAura: "linear-gradient(90deg, rgba(255,153,51,0.45) 0%, rgba(255,255,255,0.45) 50%, rgba(19,136,8,0.45) 100%)",
-      topHairline: true,
+      editionTag: "INDIA HERITAGE",
+      badgeSvg: BADGE_INDIA,
+    },
+    motorsport: {
+      id: "motorsport",
+      name: "Stealth Track Redline",
+      badge: "Motorsport Drop",
+      description: "Pure BIGtoy Racing Red studio underglow, carbon edge sheen & performance aura.",
+      defaultGreeting: "BIGtoy TRACK REDLINE EDITION  •  HIGH-LUBRICITY AUTOMOTIVE LAB",
+      swatch: "linear-gradient(135deg, #050507 0%, #3F0705 55%, #E10600 100%)",
+      accentColor: "#E10600",
+      secondaryColor: "#FF2525",
+      topBorderGradient: "linear-gradient(90deg, transparent, #E10600, #FF2525, #E10600, transparent)",
+      topAmbient: "radial-gradient(ellipse 75% 170px at 50% 0%, rgba(225,6,0,0.18), transparent 100%)",
+      cardBorderHover: "rgba(255, 37, 37, 0.65)",
+      cardGlow: "0 14px 36px -8px rgba(225, 6, 0, 0.3)",
+      particleType: "bokeh",
+      particleColors: ["#E10600", "#FF2525", "#FFFFFF"],
+      editionTag: "REDLINE LAB",
+      badgeSvg: BADGE_TRACK,
     },
   };
 
@@ -222,34 +157,26 @@
     } catch (e) {}
   }
 
-  function ensureStyles() {
+  function ensureBaseKeyframes() {
     if (document.getElementById("bt-festive-style")) return;
     const style = document.createElement("style");
     style.id = "bt-festive-style";
     style.textContent = `
-      @keyframes btFestiveFall {
-        0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
-        12% { opacity: var(--bt-op, 0.72); }
-        88% { opacity: var(--bt-op, 0.72); }
-        100% { transform: translate3d(var(--bt-drift, 28px), 108vh, 0) rotate(180deg); opacity: 0; }
+      @keyframes btLuxuryDrift {
+        0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+        12% { opacity: var(--bt-op, 0.55); }
+        88% { opacity: var(--bt-op, 0.55); }
+        100% { transform: translate3d(var(--bt-drift, 24px), 106vh, 0) rotate(140deg); opacity: 0; }
       }
-      @keyframes btFestiveFloatSlow {
-        0%, 100% { transform: translate3d(0, 0, 0); }
-        50% { transform: translate3d(0, -5px, 0); }
-      }
-      @keyframes btFestiveTwinkle {
-        0%, 100% { opacity: 0.35; transform: scale(0.88); }
-        50% { opacity: 0.95; transform: scale(1.12); }
+      @keyframes btSealBreath {
+        0%, 100% { opacity: 0.88; transform: translate3d(0, 0, 0); }
+        50% { opacity: 1; transform: translate3d(0, -2px, 0); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .bt-festive-particle, .bt-festive-corner { animation: none !important; }
+        .bt-festive-particle, #bt-festive-edition-seal { animation: none !important; }
       }
       @media (max-width: 767px) {
-        #bt-festive-corner-left, #bt-festive-corner-right {
-          opacity: 0.65 !important;
-          transform: scale(0.68);
-          transform-origin: bottom;
-        }
+        #bt-festive-edition-seal { display: none !important; }
       }
     `;
     document.head.appendChild(style);
@@ -258,8 +185,36 @@
   function clearThemeLayer() {
     const existing = document.getElementById("bigtoy-festive-layer");
     if (existing) existing.remove();
+    const vars = document.getElementById("bt-festive-brand-vars");
+    if (vars) vars.remove();
     const banner = document.getElementById("bigtoy-festive-greeting");
     if (banner) banner.remove();
+  }
+
+  function injectBrandSurfaceCSS(preset) {
+    let varsEl = document.getElementById("bt-festive-brand-vars");
+    if (!varsEl) {
+      varsEl = document.createElement("style");
+      varsEl.id = "bt-festive-brand-vars";
+      document.head.appendChild(varsEl);
+    }
+    // Elevate existing product cards, headers, and panels into the active theme palette
+    varsEl.textContent = `
+      .showcase-card, .tilt-card {
+        transition: border-color 220ms ease, box-shadow 260ms ease, transform 220ms ease !important;
+      }
+      .showcase-card:hover, .tilt-card:hover {
+        border-color: ${preset.cardBorderHover} !important;
+        box-shadow: ${preset.cardGlow} !important;
+      }
+      .top-announcement {
+        border-bottom: 1px solid ${preset.cardBorderHover} !important;
+        background: linear-gradient(90deg, rgba(8,8,10,0.88), rgba(18,16,22,0.88), rgba(8,8,10,0.88)) !important;
+      }
+      .top-nav {
+        box-shadow: 0 14px 36px rgba(0,0,0,0.55), inset 0 1px 0 ${preset.cardBorderHover} !important;
+      }
+    `;
   }
 
   function renderThemeInto(targetContainer, cfgOverride, isMiniPreview) {
@@ -268,10 +223,14 @@
       return;
     }
 
-    ensureStyles();
+    ensureBaseKeyframes();
     const preset = THEME_PRESETS[cfg.preset];
-    const counts = { subtle: 16, medium: 28, festive: 44 };
-    const particleCount = isMiniPreview ? 16 : (counts[cfg.intensity] || 28);
+    if (!isMiniPreview) {
+      injectBrandSurfaceCSS(preset);
+    }
+
+    const counts = { subtle: 14, medium: 24, festive: 38 };
+    const particleCount = isMiniPreview ? 14 : (counts[cfg.intensity] || 24);
 
     const layer = document.createElement("div");
     layer.id = isMiniPreview ? "bt-festive-preview-layer" : "bigtoy-festive-layer";
@@ -280,87 +239,68 @@
       ? "position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:20;"
       : "position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:38;";
 
-    // Subtle luxury top ambient aura
-    if (preset.topAura) {
+    // 1. Precision Studio Rim Hairline + Atmospheric Top Illumination
+    const topLine = document.createElement("div");
+    topLine.style.cssText = `position:absolute;top:0;left:0;right:0;height:2px;background:${preset.topBorderGradient};opacity:0.95;`;
+    layer.appendChild(topLine);
+
+    if (preset.topAmbient) {
       const aura = document.createElement("div");
-      aura.style.cssText = preset.topHairline
-        ? `position:absolute;top:0;left:0;right:0;height:2px;background:${preset.topAura};`
-        : `position:absolute;top:0;left:0;right:0;height:150px;background:${preset.topAura};`;
+      aura.style.cssText = `position:absolute;top:0;left:0;right:0;height:190px;background:${preset.topAmbient};`;
       layer.appendChild(aura);
     }
 
-    // Layered depth snowfall / luminous bokeh / vector starlight particles
+    // 2. Refined Depth-Layered Particles (subtle bokeh & micro-crystalline snowflakes)
     if (cfg.showParticles !== false) {
       for (let i = 0; i < particleCount; i++) {
         const p = document.createElement("span");
         p.className = "bt-festive-particle";
         const color = preset.particleColors[i % preset.particleColors.length];
-        const left = ((i * 37) % 97) + 1.5;
-        const isForeground = i % 4 === 0;
+        const left = ((i * 41) % 97) + 1.5;
+        const isHero = i % 5 === 0;
         const dur = isMiniPreview
-          ? 5.5 + (i % 4)
-          : isForeground
-          ? 8.5 + (i % 5)
-          : 12 + (i % 7);
-        const delay = -((i * 1.45) % dur);
-        const drift = ((i % 2 === 0 ? 1 : -1) * (14 + (i % 24))) + "px";
-        const op = (isForeground ? 0.55 + (i % 3) * 0.1 : 0.25 + (i % 4) * 0.08).toFixed(2);
+          ? 6 + (i % 4)
+          : isHero
+          ? 9 + (i % 4)
+          : 13 + (i % 7);
+        const delay = -((i * 1.55) % dur);
+        const drift = ((i % 2 === 0 ? 1 : -1) * (12 + (i % 22))) + "px";
+        const op = (isHero ? 0.52 : 0.22 + (i % 3) * 0.08).toFixed(2);
 
-        if (preset.particleType === "snow") {
-          if (i % 3 === 0) {
-            const size = isForeground ? 14 : 10;
-            p.innerHTML = SVG_SNOWFLAKE;
-            p.style.cssText = `position:absolute;top:-8%;left:${left}%;font-size:${size}px;color:${color};--bt-drift:${drift};--bt-op:${op};opacity:0;filter:drop-shadow(0 0 6px rgba(255,255,255,0.4));animation:btFestiveFall ${dur}s linear ${delay}s infinite;will-change:transform,opacity;`;
-          } else {
-            const dotSize = isForeground ? 5 : 3;
-            p.style.cssText = `position:absolute;top:-8%;left:${left}%;width:${dotSize}px;height:${dotSize}px;border-radius:50%;background:${color};box-shadow:0 0 ${dotSize * 2}px ${color};filter:blur(${isForeground ? "0px" : "0.6px"});--bt-drift:${drift};--bt-op:${op};opacity:0;animation:btFestiveFall ${dur}s linear ${delay}s infinite;will-change:transform,opacity;`;
-          }
-        } else if (preset.particleType === "starburst") {
-          const size = i % 2 === 0 ? 11 : 7;
-          p.innerHTML = i % 2 === 0 ? SVG_STARBURST : SVG_SPARK;
-          p.style.cssText = `position:absolute;top:-8%;left:${left}%;font-size:${size}px;color:${color};--bt-drift:${drift};--bt-op:${op};opacity:0;filter:drop-shadow(0 0 6px ${color});animation:btFestiveFall ${dur}s linear ${delay}s infinite;will-change:transform,opacity;`;
+        if (preset.particleType === "snow" && i % 4 === 0) {
+          const sz = isHero ? 13 : 9;
+          p.innerHTML = SVG_SNOW_CRYSTAL;
+          p.style.cssText = `position:absolute;top:-8%;left:${left}%;font-size:${sz}px;color:${color};--bt-drift:${drift};--bt-op:${op};opacity:0;filter:drop-shadow(0 0 6px rgba(255,255,255,0.35));animation:btLuxuryDrift ${dur}s linear ${delay}s infinite;will-change:transform,opacity;`;
+        } else if (preset.particleType === "star" && i % 3 === 0) {
+          const sz = isHero ? 10 : 7;
+          p.innerHTML = SVG_STAR_4;
+          p.style.cssText = `position:absolute;top:-8%;left:${left}%;font-size:${sz}px;color:${color};--bt-drift:${drift};--bt-op:${op};opacity:0;filter:drop-shadow(0 0 7px ${color});animation:btLuxuryDrift ${dur}s linear ${delay}s infinite;will-change:transform,opacity;`;
         } else {
-          const orb = isForeground ? 8 : 5;
-          p.style.cssText = `position:absolute;top:-8%;left:${left}%;width:${orb}px;height:${orb}px;border-radius:50%;background:${color};box-shadow:0 0 ${orb * 2}px ${color};filter:blur(${isForeground ? "0.4px" : "1px"});--bt-drift:${drift};--bt-op:${op};opacity:0;animation:btFestiveFall ${dur}s linear ${delay}s infinite;will-change:transform,opacity;`;
+          const dot = isHero ? 5 : 3;
+          p.style.cssText = `position:absolute;top:-8%;left:${left}%;width:${dot}px;height:${dot}px;border-radius:50%;background:${color};box-shadow:0 0 ${dot * 3}px ${color};filter:blur(${isHero ? "0.2px" : "0.8px"});--bt-drift:${drift};--bt-op:${op};opacity:0;animation:btLuxuryDrift ${dur}s linear ${delay}s infinite;will-change:transform,opacity;`;
         }
         layer.appendChild(p);
       }
     }
 
-    // Minimalist Luxury Vector Decorations (micro fairy wire & corner line-art)
+    // 3. Branded Frosted Glass "Studio Edition" Monogram Seal (single clean corner watermark on desktop)
     if (cfg.showDecorations !== false) {
-      if (preset.topGarland) {
-        const garland = document.createElement("div");
-        garland.innerHTML = buildChristmasFairyGarland(isMiniPreview ? 10 : 20);
-        layer.appendChild(garland);
-      }
-
-      if (preset.cornerLeftHtml) {
-        const leftCorner = document.createElement("div");
-        leftCorner.id = isMiniPreview ? "" : "bt-festive-corner-left";
-        leftCorner.className = "bt-festive-corner";
-        leftCorner.style.cssText = isMiniPreview
-          ? "position:absolute;bottom:6px;left:8px;opacity:0.9;transform:scale(0.66);transform-origin:bottom left;"
-          : "position:fixed;bottom:14px;left:16px;opacity:0.88;pointer-events:none;animation:btFestiveFloatSlow 5s ease-in-out infinite;";
-        leftCorner.innerHTML = preset.cornerLeftHtml;
-        layer.appendChild(leftCorner);
-      }
-
-      if (preset.cornerRightHtml) {
-        const rightCorner = document.createElement("div");
-        rightCorner.id = isMiniPreview ? "" : "bt-festive-corner-right";
-        rightCorner.className = "bt-festive-corner";
-        rightCorner.style.cssText = isMiniPreview
-          ? "position:absolute;bottom:6px;right:8px;opacity:0.9;transform:scale(0.66);transform-origin:bottom right;"
-          : "position:fixed;bottom:14px;right:16px;opacity:0.88;pointer-events:none;animation:btFestiveFloatSlow 5.4s ease-in-out infinite 0.8s;";
-        rightCorner.innerHTML = preset.cornerRightHtml;
-        layer.appendChild(rightCorner);
-      }
+      const seal = document.createElement("div");
+      seal.id = isMiniPreview ? "" : "bt-festive-edition-seal";
+      seal.style.cssText = isMiniPreview
+        ? `position:absolute;bottom:10px;right:12px;display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;background:rgba(10,10,14,0.82);border:1px solid ${preset.cardBorderHover};backdrop-filter:blur(12px);box-shadow:${preset.cardGlow};`
+        : `position:fixed;bottom:16px;right:18px;display:inline-flex;align-items:center;gap:9px;padding:6px 13px 6px 8px;border-radius:999px;background:rgba(10,10,14,0.82);border:1px solid ${preset.cardBorderHover};backdrop-filter:blur(14px);box-shadow:${preset.cardGlow};pointer-events:none;animation:btSealBreath 4.5s ease-in-out infinite;`;
+      seal.innerHTML = `
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.04);[&>svg]:w-6 [&>svg]:h-6;">${preset.badgeSvg}</span>
+        <span style="display:flex;flex-direction:column;line-height:1.15;">
+          <span style="font-family:Syne,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.14em;color:#FFFFFF;">${preset.editionTag}</span>
+          <span style="font-family:Inter,sans-serif;font-size:9px;font-weight:500;letter-spacing:0.08em;color:${preset.secondaryColor};">BIGtoy AUTOCARE</span>
+        </span>`;
+      layer.appendChild(seal);
     }
 
     targetContainer.appendChild(layer);
 
-    // Subtle luxury typographic announcement override on homepage
     if (!isMiniPreview && cfg.showGreeting !== false) {
       const greeting = cfg.greetingText && cfg.greetingText.trim()
         ? cfg.greetingText.trim()

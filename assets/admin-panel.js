@@ -367,18 +367,21 @@
             const isSelected = cfg.preset === p.id;
             const isLive = cfg.enabled && isSelected;
             return `
-              <div class="panel-card p-4 flex flex-col justify-between gap-3 ${isLive ? "border-racing-red" : ""}">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-bold text-bright-red uppercase">${esc(p.badge)}</div>
-                    <div class="font-headline text-base font-bold text-white mt-0.5">${esc(p.name)}</div>
+              <div class="panel-card overflow-hidden flex flex-col justify-between ${isLive ? "border-racing-red shadow-lg shadow-racing-red/10" : ""}">
+                <div class="h-1.5 w-full" style="background:${p.topBorderGradient || p.swatch};"></div>
+                <div class="p-4 flex flex-col justify-between gap-3 flex-1">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <div class="text-[11px] font-bold tracking-wider uppercase" style="color:${p.secondaryColor || "#FF2525"};">${esc(p.badge)}</div>
+                      <div class="font-headline text-base font-bold text-white mt-0.5">${esc(p.name)}</div>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl border border-dark-outline-variant flex items-center justify-center shrink-0" style="background:${p.swatch};">${p.badgeSvg || ""}</div>
                   </div>
-                  <div class="w-14 h-12 rounded-lg bg-deep-black border border-dark-outline-variant flex items-center justify-center overflow-hidden shrink-0 [&>svg]:w-11 [&>svg]:h-10">${p.cardIconSvg || ""}</div>
+                  <p class="text-[11px] leading-relaxed text-dark-on-surface-variant">${esc(p.description || p.defaultGreeting)}</p>
+                  <button type="button" data-select-preset="${esc(p.id)}" class="py-2 px-3 rounded-lg ${isLive ? "bg-emerald-600 text-white" : "btn-red text-white"} text-xs font-semibold uppercase tracking-wide cursor-pointer">
+                    ${isLive ? "Active on Website ✓" : "Apply & Turn ON"}
+                  </button>
                 </div>
-                <p class="text-[11px] text-dark-on-surface-variant">${esc(p.description || p.defaultGreeting)}</p>
-                <button type="button" data-select-preset="${esc(p.id)}" class="py-2 px-3 rounded-lg ${isLive ? "bg-emerald-600 text-white" : "btn-red text-white"} text-xs font-semibold uppercase cursor-pointer">
-                  ${isLive ? "Active on Website ✓" : "Apply & Turn ON"}
-                </button>
               </div>`;
           })
           .join("")}
@@ -390,26 +393,26 @@
           <div>
             <label class="block text-xs text-dark-on-surface-variant mb-1">Animation Intensity</label>
             <select name="intensity" class="panel-input">
-              <option value="subtle" ${cfg.intensity === "subtle" ? "selected" : ""}>Subtle (Light Snow / Sparkles)</option>
-              <option value="medium" ${cfg.intensity === "medium" ? "selected" : ""}>Medium (Balanced Festive Look)</option>
-              <option value="festive" ${cfg.intensity === "festive" ? "selected" : ""}>Full Festive Celebration</option>
+              <option value="subtle" ${cfg.intensity === "subtle" ? "selected" : ""}>Subtle (Light Studio Particles)</option>
+              <option value="medium" ${cfg.intensity === "medium" ? "selected" : ""}>Medium (Balanced Luxury Look)</option>
+              <option value="festive" ${cfg.intensity === "festive" ? "selected" : ""}>Full Studio Celebration</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-dark-on-surface-variant mb-1">Custom Festive Greeting Bar Text (Optional)</label>
-            <input name="greetingText" value="${esc(cfg.greetingText)}" placeholder="Leave blank to use selected theme greeting" class="panel-input" />
+            <label class="block text-xs text-dark-on-surface-variant mb-1">Custom Branded Top Strip Text (Optional)</label>
+            <input name="greetingText" value="${esc(cfg.greetingText)}" placeholder="Leave blank to use selected theme edition header" class="panel-input" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-3 cursor-pointer">
-            <input type="checkbox" name="showParticles" ${cfg.showParticles !== false ? "checked" : ""} /> <span>Show Falling Snow / Particles</span>
+            <input type="checkbox" name="showParticles" ${cfg.showParticles !== false ? "checked" : ""} /> <span>Show Depth Snow / Bokeh Particles</span>
           </label>
           <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-3 cursor-pointer">
-            <input type="checkbox" name="showDecorations" ${cfg.showDecorations !== false ? "checked" : ""} /> <span>Show Trees, Gifts &amp; Decorations</span>
+            <input type="checkbox" name="showDecorations" ${cfg.showDecorations !== false ? "checked" : ""} /> <span>Show Edition Monogram Seal</span>
           </label>
           <label class="flex items-center gap-2 text-xs bg-deep-black border border-dark-outline-variant rounded-lg p-3 cursor-pointer">
-            <input type="checkbox" name="showGreeting" ${cfg.showGreeting !== false ? "checked" : ""} /> <span>Show Festive Top Greeting</span>
+            <input type="checkbox" name="showGreeting" ${cfg.showGreeting !== false ? "checked" : ""} /> <span>Show Branded Campaign Strip</span>
           </label>
         </div>
 
@@ -420,16 +423,26 @@
 
       <div class="panel-card p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="font-headline text-sm font-bold text-white">Live Festive Preview</h3>
+          <h3 class="font-headline text-sm font-bold text-white">Live Branded Storefront Preview</h3>
           <a href="/" target="_blank" rel="noopener noreferrer" class="text-xs text-bright-red hover:underline">View on Live Website →</a>
         </div>
-        <div id="theme-preview-stage" class="relative h-56 rounded-xl bg-[#050507] border border-dark-outline-variant overflow-hidden flex flex-col items-center justify-center p-4 text-center">
-          <img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-10 w-auto object-contain mb-2 relative z-10" />
-          <div class="font-headline text-lg font-bold text-white relative z-10">BIGtoy Autocare Storefront</div>
-          <p class="text-xs text-dark-on-surface-variant max-w-md mt-1 relative z-10">${
+        <div id="theme-preview-stage" class="relative h-64 rounded-xl bg-[#050507] border border-dark-outline-variant overflow-hidden flex flex-col justify-between p-4">
+          <div class="relative z-10 flex items-center justify-between border-b border-white/10 pb-2.5">
+            <img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-7 w-auto object-contain" />
+            <span class="text-[10px] tracking-widest uppercase text-dark-on-surface-variant">${esc((themeApi && themeApi.THEME_PRESETS[cfg.preset]?.defaultGreeting) || "BIGtoy AUTOCARE")}</span>
+          </div>
+          <div class="relative z-10 mx-auto w-full max-w-sm bg-[#121216]/90 rounded-xl p-3 flex items-center gap-3" style="border:1px solid ${cfg.enabled && themeApi ? themeApi.THEME_PRESETS[cfg.preset]?.cardBorderHover : "#292929"};box-shadow:${cfg.enabled && themeApi ? themeApi.THEME_PRESETS[cfg.preset]?.cardGlow : "none"};">
+            <img src="/uploads/17-7655e7.png" alt="Lavender Shampoo" class="w-12 h-12 rounded-lg bg-white object-contain p-1 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">Ultra Foam Wash 200ml</div>
+              <div class="text-[11px] text-dark-on-surface-variant">₹139 <span class="line-through text-dark-outline">₹149</span> <span class="px-1 py-0.5 rounded bg-racing-red text-white text-[9px] font-bold">7% OFF</span></div>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-md btn-red text-white text-[10px] font-bold uppercase shrink-0">Shop</span>
+          </div>
+          <p class="relative z-10 text-center text-[11px] text-dark-outline">${
             cfg.enabled
-              ? "Festive effects previewed cleanly around your brand & product cards without blocking clicks."
-              : "Theme is currently OFF. Turn ON any festive theme above to preview Christmas snow, trees & gifts here."
+              ? "Branded edition rim glow, atmospheric depth particles & card highlights active."
+              : "Theme is OFF — standard BIGtoy Obsidian storefront active."
           }</p>
         </div>
       </div>
