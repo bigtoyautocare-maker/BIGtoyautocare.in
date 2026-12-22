@@ -8,6 +8,11 @@ import adminLoginHandler from "../api/admin/login.js";
 import createOrderHandler from "../api/orders/create.js";
 import createPaymentOrderHandler from "../api/payments/create-order.js";
 import verifyPaymentHandler from "../api/payments/verify.js";
+import shiprocketHandler from "../api/shipping/shiprocket.js";
+import aiAssistantHandler from "../api/ai/assistant.js";
+import marketingDispatchHandler from "../api/marketing/dispatch.js";
+import sitemapHandler from "../api/seo/sitemap.js";
+import robotsHandler from "../api/seo/robots.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -44,7 +49,12 @@ function readJsonBody(req) {
 
 function makeVercelResAdapter(res) {
   let statusCode = 200;
+  const headers = {};
   return {
+    setHeader(name, val) {
+      headers[name] = val;
+      return this;
+    },
     status(code) {
       statusCode = code;
       return this;
@@ -54,6 +64,15 @@ function makeVercelResAdapter(res) {
       res.writeHead(statusCode, {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",
+        ...headers,
+      });
+      res.end(body);
+    },
+    send(body) {
+      res.writeHead(statusCode, {
+        "Content-Type": headers["Content-Type"] || "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        ...headers,
       });
       res.end(body);
     },
@@ -79,13 +98,25 @@ function resolveFilePath(urlPath) {
 const server = http.createServer(async (req, res) => {
   const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
 
+  if (urlPath === "/sitemap.xml" || urlPath === "/api/seo/sitemap") {
+    await sitemapHandler(req, makeVercelResAdapter(res));
+    return;
+  }
+  if (urlPath === "/robots.txt" || urlPath === "/api/seo/robots") {
+    await robotsHandler(req, makeVercelResAdapter(res));
+    return;
+  }
+
   if (
     urlPath === "/api/auth/register" ||
     urlPath === "/api/auth/login" ||
     urlPath === "/api/admin/login" ||
     urlPath === "/api/orders/create" ||
     urlPath === "/api/payments/create-order" ||
-    urlPath === "/api/payments/verify"
+    urlPath === "/api/payments/verify" ||
+    urlPath === "/api/shipping/shiprocket" ||
+    urlPath === "/api/ai/assistant" ||
+    urlPath === "/api/marketing/dispatch"
   ) {
     try {
       req.body = await readJsonBody(req);
@@ -105,6 +136,12 @@ const server = http.createServer(async (req, res) => {
       await createPaymentOrderHandler(req, adaptedRes);
     } else if (urlPath === "/api/payments/verify") {
       await verifyPaymentHandler(req, adaptedRes);
+    } else if (urlPath === "/api/shipping/shiprocket") {
+      await shiprocketHandler(req, adaptedRes);
+    } else if (urlPath === "/api/ai/assistant") {
+      await aiAssistantHandler(req, adaptedRes);
+    } else if (urlPath === "/api/marketing/dispatch") {
+      await marketingDispatchHandler(req, adaptedRes);
     } else {
       await loginHandler(req, adaptedRes);
     }

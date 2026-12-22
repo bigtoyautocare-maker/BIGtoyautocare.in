@@ -173,7 +173,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" onclick="logoutAccount()" class="px-5 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-pure-white font-label text-label-md uppercase hover:border-bright-red">Logout</button>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md pt-2">
           <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant">
             <p class="font-label text-label-sm text-dark-on-surface-variant uppercase">Mobile Number</p>
             <p id="profile-mobile" class="font-mono text-mono-md text-pure-white mt-1"></p>
@@ -185,6 +185,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant">
             <p class="font-label text-label-sm text-dark-on-surface-variant uppercase">Customer ID</p>
             <p id="profile-id" class="font-mono text-mono-md text-pure-white mt-1"></p>
+          </div>
+          <div class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant">
+            <p class="font-label text-label-sm text-dark-on-surface-variant uppercase">Loyalty Wallet &amp; Tier</p>
+            <p id="profile-loyalty" class="font-mono text-mono-md text-emerald-400 mt-1">0 pts • Bronze</p>
           </div>
         </div>
       </section>
@@ -210,6 +214,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <input id="reg-mobile" name="mobile" type="tel" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number starting with 6-9" placeholder="Enter 10-digit Mobile Number" autocomplete="tel-national" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-mono text-mono-md focus:border-bright-red focus:ring-0">
             <input id="reg-email" name="email" type="email" required placeholder="Email Address" autocomplete="email" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
             <input id="reg-password" name="password" type="password" required minlength="6" placeholder="Create Password" autocomplete="new-password" class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-md focus:border-bright-red focus:ring-0">
+            <label class="flex items-start gap-2 text-xs text-dark-on-surface-variant cursor-pointer">
+              <input id="reg-consent" type="checkbox" class="mt-0.5 rounded border-dark-outline bg-dark-charcoal text-racing-red focus:ring-0">
+              <span>I agree to receive order updates &amp; special detailing offers via WhatsApp, Email or SMS (optional).</span>
+            </label>
             <p id="reg-error" class="hidden font-body text-body-sm text-bright-red"></p>
             <button type="submit" class="py-3 rounded-md btn-red-gradient text-pure-white font-label text-label-lg uppercase tracking-wider">Register</button>
           </form>
@@ -259,6 +267,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="/assets/invoice.js"></script>
   <script src="/assets/festive-themes.js"></script>
   <script src="/assets/admin-editor.js"></script>
+  <script src="/assets/admin-enterprise-store.js"></script>
   <script>
     const INDIAN_MOBILE_RE = /^[6-9]\d{9}$/;
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -307,6 +316,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('profile-mobile').textContent = user.mobile ? '+91 ' + user.mobile : 'Not added';
         document.getElementById('profile-email').textContent = user.email || '';
         document.getElementById('profile-id').textContent = user.id || 'BT-MEMBER';
+        const loyEl = document.getElementById('profile-loyalty');
+        if (loyEl) {
+          let crm = {};
+          try { crm = JSON.parse(localStorage.getItem('bigtoy_crm_profiles') || '{}'); } catch (e) {}
+          const p = crm[user.id] || { points: 0, tier: 'Bronze', referralCode: '' };
+          loyEl.textContent = `${p.points || 0} pts • ${p.tier || 'Bronze'}${p.referralCode ? ' • Ref: ' + p.referralCode : ''}`;
+        }
         panel.classList.remove('hidden');
         panel.classList.add('flex');
         const admLink = document.getElementById('profile-admin-link');
@@ -399,6 +415,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         fullName,
         mobile,
         email,
+        marketingConsent: Boolean(document.getElementById('reg-consent')?.checked),
         passwordHash,
         createdAt: (apiUser && apiUser.createdAt) || new Date().toISOString()
       };

@@ -41,25 +41,75 @@
       "security",
       "analytics",
       "staff",
+      "inventory",
+      "suppliers",
+      "returns",
+      "shipping",
+      "fitment",
+      "ai",
+      "crm",
+      "automation",
+      "reports",
+      "notifications",
+      "settings",
     ],
-    manager: ["overview", "cms", "themes", "products", "orders", "cancelled", "customers", "marketing", "analytics"],
-    staff: ["overview", "orders", "cancelled", "products"],
+    manager: [
+      "overview",
+      "cms",
+      "themes",
+      "products",
+      "orders",
+      "cancelled",
+      "customers",
+      "marketing",
+      "analytics",
+      "inventory",
+      "suppliers",
+      "returns",
+      "shipping",
+      "fitment",
+      "ai",
+      "crm",
+      "reports",
+      "notifications",
+    ],
+    staff: [
+      "overview",
+      "orders",
+      "cancelled",
+      "products",
+      "inventory",
+      "returns",
+      "shipping",
+      "notifications",
+    ],
   };
 
   const NAV_ITEMS = [
-    { id: "overview", label: "Dashboard", icon: "dashboard" },
-    { id: "orders", label: "Orders", icon: "receipt_long" },
-    { id: "cancelled", label: "Cancelled Orders", icon: "cancel_presentation" },
-    { id: "products", label: "Products", icon: "inventory_2" },
-    { id: "customers", label: "Customers", icon: "group" },
-    { id: "payments", label: "Payments", icon: "payments" },
-    { id: "gst", label: "GST & Invoices", icon: "description" },
-    { id: "marketing", label: "Marketing", icon: "campaign" },
-    { id: "themes", label: "Themes", icon: "celebration" },
-    { id: "cms", label: "Website & CMS", icon: "web" },
-    { id: "analytics", label: "Analytics", icon: "analytics" },
-    { id: "security", label: "Security & Tech", icon: "shield_lock" },
-    { id: "staff", label: "Staff & Roles", icon: "admin_panel_settings" },
+    { id: "overview", label: "Dashboard", icon: "dashboard", group: "Core Owner Panel" },
+    { id: "orders", label: "Orders", icon: "receipt_long", group: "Core Owner Panel" },
+    { id: "cancelled", label: "Cancelled Orders", icon: "cancel_presentation", group: "Core Owner Panel" },
+    { id: "products", label: "Products", icon: "inventory_2", group: "Core Owner Panel" },
+    { id: "customers", label: "Customers", icon: "group", group: "Core Owner Panel" },
+    { id: "payments", label: "Payments", icon: "payments", group: "Core Owner Panel" },
+    { id: "gst", label: "GST & Invoices", icon: "description", group: "Core Owner Panel" },
+    { id: "marketing", label: "Marketing", icon: "campaign", group: "Core Owner Panel" },
+    { id: "themes", label: "Themes", icon: "celebration", group: "Core Owner Panel" },
+    { id: "cms", label: "Website & CMS", icon: "web", group: "Core Owner Panel" },
+    { id: "analytics", label: "Analytics", icon: "analytics", group: "Core Owner Panel" },
+    { id: "security", label: "Security & Tech", icon: "shield_lock", group: "Core Owner Panel" },
+    { id: "staff", label: "Staff & Roles", icon: "admin_panel_settings", group: "Core Owner Panel" },
+    { id: "inventory", label: "Inventory & Warehouses", icon: "warehouse", group: "Supply & Logistics" },
+    { id: "suppliers", label: "Suppliers & Purchases", icon: "local_shipping", group: "Supply & Logistics" },
+    { id: "returns", label: "Returns & Refunds", icon: "assignment_return", group: "Supply & Logistics" },
+    { id: "shipping", label: "Shipping & Logistics", icon: "package_2", group: "Supply & Logistics" },
+    { id: "fitment", label: "Vehicle Fitment", icon: "directions_car", group: "Growth, Fitment & AI" },
+    { id: "ai", label: "BIGtoy AI Intelligence", icon: "neurology", group: "Growth, Fitment & AI" },
+    { id: "crm", label: "CRM & Loyalty", icon: "loyalty", group: "Growth, Fitment & AI" },
+    { id: "automation", label: "Automation Center", icon: "bolt", group: "Automation & Settings" },
+    { id: "reports", label: "Advanced Reports", icon: "bar_chart", group: "Automation & Settings" },
+    { id: "notifications", label: "Global Notifications", icon: "notifications", group: "Automation & Settings" },
+    { id: "settings", label: "Settings", icon: "tune", group: "Automation & Settings" },
   ];
 
   const DEFAULT_CHECKLIST = [
@@ -165,30 +215,69 @@
     ).length;
   }
 
+  const collapsedGroups = {};
+
+  function navigateToTab(tabId) {
+    if (!tabId) return;
+    activeTab = tabId;
+    renderNav();
+    renderActiveTab();
+  }
+
   function renderNav() {
     const nav = document.getElementById("panel-nav");
     if (!nav) return;
     const cancelCount = getCancelledOrderCount();
-    nav.innerHTML = NAV_ITEMS.filter((item) => canAccess(item.id))
+    const visible = NAV_ITEMS.filter((item) => canAccess(item.id));
+    const groups = [];
+    visible.forEach((item) => {
+      const g = item.group || "Core Owner Panel";
+      let entry = groups.find((x) => x.name === g);
+      if (!entry) {
+        entry = { name: g, items: [] };
+        groups.push(entry);
+      }
+      entry.items.push(item);
+    });
+
+    nav.innerHTML = groups
       .map(
-        (item) => `
-      <button type="button" data-tab="${item.id}" class="nav-tab ${
-          activeTab === item.id ? "active" : "border-transparent text-dark-on-surface-variant hover:text-white hover:bg-dark-surface-container"
-        } border rounded-xl px-3 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shrink-0 lg:w-full text-left cursor-pointer transition-colors">
-        <span class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-[18px]">${item.icon}</span>
-          <span>${item.label}</span>
-        </span>
-        ${item.id === "cancelled" && cancelCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-racing-red text-white text-[10px] font-bold">${cancelCount}</span>` : ""}
-      </button>`
+        (grp) => `
+      <div class="contents lg:block lg:mb-2">
+        <button type="button" data-grp-toggle="${esc(grp.name)}" class="hidden lg:flex w-full items-center justify-between px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-dark-outline hover:text-white cursor-pointer">
+          <span>${esc(grp.name)}</span>
+          <span>${collapsedGroups[grp.name] ? "+" : "−"}</span>
+        </button>
+        <div class="contents ${collapsedGroups[grp.name] ? "lg:hidden" : "lg:flex lg:flex-col lg:gap-1"}">
+          ${grp.items
+            .map(
+              (item) => `
+            <button type="button" data-tab="${item.id}" class="nav-tab ${
+                activeTab === item.id ? "active" : "border-transparent text-dark-on-surface-variant hover:text-white hover:bg-dark-surface-container"
+              } border rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 shrink-0 lg:w-full text-left cursor-pointer transition-colors">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">${item.icon}</span>
+                <span>${item.label}</span>
+              </span>
+              ${item.id === "cancelled" && cancelCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-racing-red text-white text-[10px] font-bold">${cancelCount}</span>` : ""}
+            </button>`
+            )
+            .join("")}
+        </div>
+      </div>`
       )
       .join("");
 
+    nav.querySelectorAll("[data-grp-toggle]").forEach((b) => {
+      b.onclick = () => {
+        collapsedGroups[b.dataset.grpToggle] = !collapsedGroups[b.dataset.grpToggle];
+        renderNav();
+      };
+    });
+
     nav.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.onclick = () => {
-        activeTab = btn.dataset.tab;
-        renderNav();
-        renderActiveTab();
+        navigateToTab(btn.dataset.tab);
       };
     });
   }
@@ -2033,10 +2122,28 @@
     });
   }
 
+  function applyEnterpriseEnhancements(tabId, content) {
+    const ops = window.BIGtoyEnterpriseOps;
+    const adv = window.BIGtoyEnterpriseAdv;
+    if (tabId === "overview" && ops && ops.enhanceDashboard) ops.enhanceDashboard(content, navigateToTab);
+    else if (tabId === "products" && ops && ops.enhanceProducts) ops.enhanceProducts(content, navigateToTab);
+    else if (tabId === "orders" && ops && ops.enhanceOrders) ops.enhanceOrders(content);
+    else if (tabId === "payments" && ops && ops.enhancePayments) ops.enhancePayments(content);
+    else if (tabId === "gst" && ops && ops.enhanceGstInvoices) ops.enhanceGstInvoices(content);
+    else if (tabId === "customers" && adv && adv.enhanceCustomers) adv.enhanceCustomers(content);
+    else if (tabId === "marketing" && adv && adv.enhanceMarketing) adv.enhanceMarketing(content);
+    else if (tabId === "cms" && adv && adv.enhanceCMS) adv.enhanceCMS(content);
+    else if (tabId === "analytics" && adv && adv.enhanceAnalytics) adv.enhanceAnalytics(content, navigateToTab);
+    else if (tabId === "security" && adv && adv.enhanceSecurity) adv.enhanceSecurity(content);
+  }
+
   function renderActiveTab() {
     const content = document.getElementById("panel-content");
     if (!content) return;
     if (!canAccess(activeTab)) activeTab = "overview";
+
+    const ops = window.BIGtoyEnterpriseOps || {};
+    const adv = window.BIGtoyEnterpriseAdv || {};
 
     const renderers = {
       overview: renderOverview,
@@ -2052,9 +2159,22 @@
       security: renderSecurity,
       analytics: renderAnalytics,
       staff: renderStaff,
+      inventory: ops.renderInventoryWarehouses || renderProducts,
+      suppliers: ops.renderSuppliersPurchases || renderProducts,
+      returns: ops.renderReturnsRefunds || renderCancelledOrders,
+      shipping: adv.renderShippingLogistics || renderOrders,
+      fitment: adv.renderVehicleFitment || renderProducts,
+      ai: adv.renderAiIntelligence || renderAnalytics,
+      crm: adv.renderCrmLoyalty || renderCustomers,
+      automation: adv.renderAutomationCenter || renderOverview,
+      reports: adv.renderAdvancedReports || renderAnalytics,
+      notifications: adv.renderNotificationsCenter || renderOverview,
+      settings: adv.renderSettingsCenter || renderSecurity,
     };
     const fn = renderers[activeTab] || renderOverview;
     fn(content);
+    applyEnterpriseEnhancements(activeTab, content);
+    if (adv.initHeaderSearchAndNotifications) adv.initHeaderSearchAndNotifications(navigateToTab);
   }
 
   function syncShellState() {

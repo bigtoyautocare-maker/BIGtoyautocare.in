@@ -83,19 +83,96 @@
 
   function applySettingsToPage() {
     const s = getSiteSettings();
+    let pol = {};
+    try { pol = JSON.parse(localStorage.getItem("bigtoy_security_policies") || "{}"); } catch (e) {}
 
-    // Maintenance gate for customers (never blocks /admin or signed-in owner/staff)
-    if (s.maintenanceMode && !window.location.pathname.startsWith("/admin") && !isOwnerOrStaff()) {
+    // URL Redirect Manager
+    if (!window.location.pathname.startsWith("/admin")) {
+      try {
+        const redirects = JSON.parse(localStorage.getItem("bigtoy_redirects") || "[]");
+        const cur = window.location.pathname.toLowerCase();
+        const hit = redirects.find((r) => r && r.from && r.from.trim().toLowerCase() === cur);
+        if (hit && hit.to && hit.to !== window.location.pathname) {
+          window.location.replace(hit.to);
+          return;
+        }
+      } catch (e) {}
+    }
+
+    // Maintenance OR Emergency Lockdown gate for public visitors (never blocks /admin or signed-in owner/staff)
+    if ((s.maintenanceMode || pol.emergencyLockdown) && !window.location.pathname.startsWith("/admin") && !isOwnerOrStaff()) {
       document.body.innerHTML = `
         <div style="min-height:100vh;background:#080808;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Inter,sans-serif;">
           <div style="max-width:480px;background:#151515;border:1px solid #292929;border-radius:16px;padding:32px;">
             <img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" style="height:44px;margin:0 auto 18px;display:block;object-fit:contain;" />
-            <h1 style="font-size:24px;margin:0 0 10px;font-weight:700;">Scheduled Maintenance</h1>
+            <h1 style="font-size:24px;margin:0 0 10px;font-weight:700;">${pol.emergencyLockdown ? "Store Temporarily Locked" : "Scheduled Maintenance"}</h1>
             <p style="color:#B8B8B8;font-size:15px;line-height:1.6;margin:0 0 20px;">${s.maintenanceMessage}</p>
             <a href="/admin/index.html" style="font-size:12px;color:#8A8A8A;text-decoration:underline;">Owner Access</a>
           </div>
         </div>`;
       return;
+    }
+
+    // Google Search Console meta verification + GA4 / Meta Pixel snippets when configured
+    if (s.gscVerification && !document.querySelector('meta[name="google-site-verification"]')) {
+      const m = document.createElement("meta");
+      m.name = "google-site-verification";
+      m.content = s.gscVerification;
+      document.head.appendChild(m);
+    }
+
+    // Active Scheduled Flash Sale Ribbon above #showcase
+    if (window.location.pathname === "/") {
+      try {
+        const flashList = JSON.parse(localStorage.getItem("bigtoy_flash_sales") || "[]");
+        const nowTs = Date.now();
+        const activeFlash = flashList.find((f) => f && f.active && (!f.endsAt || new Date(f.endsAt).getTime() > nowTs));
+        const showcase = document.getElementById("showcase");
+        if (activeFlash && showcase && !document.getElementById("bigtoy-flash-banner")) {
+          const fl = document.createElement("div");
+          fl.id = "bigtoy-flash-banner";
+          fl.style.cssText = "margin:0 auto 16px;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,#E10600,#8B0000);color:#fff;text-align:center;font-size:13px;font-weight:700;letter-spacing:0.04em;";
+          fl.textContent = `FLASH OFFER: ${activeFlash.title} — ${activeFlash.discountText}`;
+          showcase.insertBefore(fl, showcase.firstChild);
+        }
+      } catch (e) {}
+
+      // Published CMS Homepage Builder section visibility & order
+      try {
+        const layout = JSON.parse(localStorage.getItem("bigtoy_cms_layout") || "null");
+        if (layout && layout.published) {
+          (layout.hiddenSections || []).forEach((sel) => {
+            const el = document.querySelector(sel);
+            if (el) el.style.display = "none";
+          });
+          const mainEl = document.querySelector("main");
+          if (mainEl && Array.isArray(layout.sectionsOrder)) {
+            layout.sectionsOrder.forEach((sel) => {
+              const sec = mainEl.querySelector(sel);
+              if (sec && sec.parentElement === mainEl) mainEl.appendChild(sec);
+            });
+          }
+        }
+      } catch (e) {}
+
+      // Custom Published Promotional Popup (once per session)
+      try {
+        const popups = JSON.parse(localStorage.getItem("bigtoy_cms_popups") || "[]");
+        const customPop = popups.find((p) => p && p.active);
+        if (customPop && !sessionStorage.getItem("bigtoy_custom_popup_seen") && !isOwnerOrStaff()) {
+          sessionStorage.setItem("bigtoy_custom_popup_seen", "1");
+          const cPop = document.createElement("div");
+          cPop.style.cssText = "position:fixed;inset:0;z-index:116;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:16px;";
+          cPop.innerHTML = `<div style="width:min(420px,94vw);background:#151515;border:1px solid #E10600;border-radius:16px;padding:24px;color:#fff;text-align:center;position:relative;"><button type="button" id="cp-close" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:999px;background:#262626;color:#fff;border:none;cursor:pointer;">✕</button><img src="/uploads/bigtoy-logo.png" alt="BIGtoy" style="height:34px;margin:0 auto 12px;object-fit:contain;"/><h3 style="margin:0 0 14px;font-size:20px;font-weight:700;"></h3><a id="cp-cta" style="display:inline-block;padding:10px 22px;border-radius:8px;background:linear-gradient(135deg,#E10600,#B30500);color:#fff;text-decoration:none;font-weight:600;font-size:13px;"></a></div>`;
+          cPop.querySelector("h3").textContent = customPop.title;
+          const cta = cPop.querySelector("#cp-cta");
+          cta.textContent = customPop.ctaLabel || "Shop Now";
+          cta.href = customPop.ctaUrl || "#showcase";
+          document.body.appendChild(cPop);
+          cPop.querySelector("#cp-close").onclick = () => cPop.remove();
+          cta.onclick = () => cPop.remove();
+        }
+      } catch (e) {}
     }
 
     // Announcement bar override

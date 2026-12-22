@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIGtoy Autocare — Custom Landing Page</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'racing-red': '#E10600',
+            'bright-red': '#FF2525',
+            'pure-white': '#FFFFFF',
+            'deep-black': '#080808',
+            'dark-surface': '#080808',
+            'dark-surface-container-lowest': '#080808',
+            'dark-surface-container-low': '#151515',
+            'dark-surface-container': '#151515',
+            'dark-surface-container-high': '#1E1E1E',
+            'dark-on-surface': '#FFFFFF',
+            'dark-on-surface-variant': '#B8B8B8',
+            'dark-outline': '#8A8A8A',
+            'dark-outline-variant': '#292929'
+          },
+          fontFamily: { headline: ['Space Grotesk', 'sans-serif'], body: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <style>
+    body { background-color: #080808; color: #FFFFFF; font-family: Inter, sans-serif; }
+    .btn-red-gradient { background: linear-gradient(135deg, #E10600 0%, #B30500 100%); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface antialiased min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-dark-surface-container-lowest/95 backdrop-blur-md border-b border-dark-outline-variant">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center shrink-0"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-9 w-auto object-contain"></a>
+      <nav class="hidden lg:flex items-center gap-6" aria-label="Main navigation">
+        <a href="/" class="text-sm font-medium text-white hover:text-bright-red">Home</a>
+        <a href="/shop-all/ShopAllProducts.html" class="text-sm font-medium text-white hover:text-bright-red">Shop All</a>
+        <a href="/about-us.html" class="text-sm font-medium text-white hover:text-bright-red">About Us</a>
+        <a href="/contact-us.html" class="text-sm font-medium text-white hover:text-bright-red">Contact Us</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="/checkout/CartAndCheckout.html" aria-label="Shopping cart" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full btn-red-gradient text-pure-white"><span class="material-symbols-outlined">shopping_bag</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="cms-page-container" class="flex-1 max-w-5xl w-full mx-auto px-4 lg:px-8 py-12 space-y-6"></main>
+
+  <footer class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-8">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-dark-on-surface-variant">
+      <span>© 2026 BIGtoy Autocare • Naringi Gaon, Virar West, Vasai-Virar, Maharashtra – 401305</span>
+      <a href="/" class="text-bright-red hover:underline">Back to Homepage →</a>
+    </div>
+  </footer>
+
+  <script src="/assets/pricing.js"></script>
+  <script src="/assets/site-runtime.js"></script>
+  <script src="/assets/festive-themes.js"></script>
+  <script>
+    (function () {
+      const slug = new URLSearchParams(window.location.search).get('slug') || '';
+      const box = document.getElementById('cms-page-container');
+      let pages = [];
+      try { pages = JSON.parse(localStorage.getItem('bigtoy_cms_pages') || '[]'); } catch (e) {}
+      const match = pages.find(p => p.slug === slug && p.published);
+      if (!match) {
+        box.innerHTML = `<div class="bg-dark-surface-container rounded-xl p-8 border border-dark-outline-variant text-center space-y-3"><h1 class="font-headline text-2xl font-bold text-white">Page Not Found or Unpublished</h1><p class="text-sm text-dark-on-surface-variant">Publish this landing page slug inside Owner Panel → Website &amp; CMS to make it live.</p><a href="/" class="inline-block px-5 py-2.5 rounded-md btn-red-gradient text-white text-xs font-semibold uppercase">Return Home</a></div>`;
+        return;
+      }
+      document.title = match.title + ' — BIGtoy Autocare';
+      box.innerHTML = `<h1 class="font-headline text-3xl sm:text-4xl font-bold text-white">${String(match.title).replace(/</g, '&lt;')}</h1><div class="bg-dark-surface-container rounded-xl p-6 border border-dark-outline-variant text-sm text-dark-on-surface-variant leading-relaxed whitespace-pre-wrap">${String(match.body || '').replace(/</g, '&lt;')}</div>`;
+    })();
+  </script>
+</body></html>

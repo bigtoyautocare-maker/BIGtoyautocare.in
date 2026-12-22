@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal &amp; Car Care Guides — BIGtoy Autocare</title>
+  <meta name="description" content="Automotive detailing guides, foam wash tips, and product announcements from BIGtoy Autocare India.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'racing-red': '#E10600',
+            'bright-red': '#FF2525',
+            'pure-white': '#FFFFFF',
+            'deep-black': '#080808',
+            'dark-surface': '#080808',
+            'dark-surface-container-lowest': '#080808',
+            'dark-surface-container-low': '#151515',
+            'dark-surface-container': '#151515',
+            'dark-surface-container-high': '#1E1E1E',
+            'dark-on-surface': '#FFFFFF',
+            'dark-on-surface-variant': '#B8B8B8',
+            'dark-outline': '#8A8A8A',
+            'dark-outline-variant': '#292929'
+          },
+          fontFamily: {
+            headline: ['Space Grotesk', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            label: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <style>
+    body { background-color: #080808; color: #FFFFFF; font-family: Inter, sans-serif; }
+    .btn-red-gradient { background: linear-gradient(135deg, #E10600 0%, #B30500 100%); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface antialiased min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-dark-surface-container-lowest/95 backdrop-blur-md border-b border-dark-outline-variant">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center shrink-0"><img src="/uploads/bigtoy-logo.png" alt="BIGtoy Autocare" class="h-9 w-auto object-contain"></a>
+      <nav class="hidden lg:flex items-center gap-6" aria-label="Main navigation">
+        <a href="/" class="text-sm font-medium text-white hover:text-bright-red">Home</a>
+        <a href="/shop-all/ShopAllProducts.html" class="text-sm font-medium text-white hover:text-bright-red">Shop All</a>
+        <a href="/blog.html" class="text-sm font-medium text-bright-red">Blog &amp; Guides</a>
+        <a href="/about-us.html" class="text-sm font-medium text-white hover:text-bright-red">About Us</a>
+        <a href="/contact-us.html" class="text-sm font-medium text-white hover:text-bright-red">Contact Us</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="/checkout/CartAndCheckout.html" aria-label="Shopping cart" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full btn-red-gradient text-pure-white"><span class="material-symbols-outlined">shopping_bag</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 lg:px-8 py-12 space-y-8">
+    <div>
+      <span class="px-3 py-1 rounded-full bg-racing-red text-pure-white text-xs font-semibold uppercase tracking-wider">BIGtoy Autocare Journal</span>
+      <h1 class="font-headline text-3xl sm:text-4xl font-bold text-white mt-3">Car &amp; Bike Detailing Guides</h1>
+      <p class="text-sm text-dark-on-surface-variant mt-1">Published articles and washing best practices curated by our Owner CMS.</p>
+    </div>
+
+    <div id="blog-posts-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+  </main>
+
+  <footer class="bg-dark-surface-container-lowest border-t border-dark-outline-variant py-8">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-dark-on-surface-variant">
+      <span>© 2026 BIGtoy Autocare • Naringi Gaon, Virar West, Vasai-Virar, Maharashtra – 401305</span>
+      <a href="/shop-all/ShopAllProducts.html" class="text-bright-red hover:underline">Explore All 4 Products →</a>
+    </div>
+  </footer>
+
+  <script src="/assets/pricing.js"></script>
+  <script src="/assets/site-runtime.js"></script>
+  <script src="/assets/festive-themes.js"></script>
+  <script>
+    (function () {
+      const box = document.getElementById('blog-posts-list');
+      let posts = [];
+      try { posts = JSON.parse(localStorage.getItem('bigtoy_blog_posts') || '[]'); } catch (e) {}
+      if (!posts.length) {
+        box.innerHTML = `
+          <article class="bg-dark-surface-container rounded-xl p-6 border border-dark-outline-variant space-y-2 md:col-span-2">
+            <span class="text-xs text-bright-red font-semibold uppercase">Featured Wash Guide</span>
+            <h2 class="font-headline text-xl font-bold text-white">Foam Cannon vs Pump Foam Sprayer: Getting Thick Clinging Foam</h2>
+            <p class="text-sm text-dark-on-surface-variant leading-relaxed">For BIGtoy Blue Foam and Pink Foam Shampoos, always dilute strictly per bottle directions and rinse thoroughly with clean water in a shaded bay before foam dries.</p>
+            <a href="/shop-all/ShopAllProducts.html" class="inline-block text-xs font-semibold text-bright-red hover:underline pt-1">Shop Foam Shampoos →</a>
+          </article>`;
+        return;
+      }
+      box.innerHTML = posts.map(p => `
+        <article class="bg-dark-surface-container rounded-xl p-6 border border-dark-outline-variant space-y-2">
+          <span class="text-xs text-dark-outline">${String(p.publishedAt || '')}</span>
+          <h2 class="font-headline text-xl font-bold text-white">${String(p.title || '').replace(/</g, '&lt;')}</h2>
+          <p class="text-sm text-dark-on-surface-variant leading-relaxed">${String(p.content || '').replace(/</g, '&lt;')}</p>
+        </article>`).join('');
+    })();
+  </script>
+</body></html>

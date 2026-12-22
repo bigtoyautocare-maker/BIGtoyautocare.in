@@ -330,6 +330,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="/assets/invoice.js"></script>
   <script src="/assets/festive-themes.js"></script>
   <script src="/assets/admin-editor.js"></script>
+  <script src="/assets/admin-enterprise-store.js"></script>
   <script data-stitch-original-script="82d205959ad239d2===/uploads/17-7655e7.png">
     let currentCoupon = null;
     let pendingOrderDraft = null;
@@ -685,6 +686,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (couponMsg) couponMsg.classList.add('hidden');
       pendingOrderDraft = null;
       document.getElementById('upi-payment-modal').classList.add('hidden');
+      if (window.BIGtoyEnterpriseStore && window.BIGtoyEnterpriseStore.onOrderConfirmedHooks) {
+        try { window.BIGtoyEnterpriseStore.onOrderConfirmedHooks(order); } catch (e) {}
+      }
       loadCart();
 
       const box = document.getElementById('order-confirm');

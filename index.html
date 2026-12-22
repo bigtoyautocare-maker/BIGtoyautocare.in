@@ -265,6 +265,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="mobile-menu-group-title">Store Sections</div>
     <div class="mobile-menu-links">
       <a href="#showcase" data-section>Shop Products</a>
+      <a href="#vehicle-fitment" data-section>Vehicle Finder</a>
       <a href="#foam-precision" data-section>Foam Precision</a>
       <a href="#why-bigtoy" data-section>Why BIGtoy</a>
       <a href="#brand-story" data-section>Brand Story</a>
@@ -491,6 +492,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <button type="button" onclick="addToCart('BIGtoy Autocare Windshield Washer Fluid Concentrate Liquid Vehicle Glass Cleaner', '/uploads/15-418345.png')" class="py-1.5 sm:py-2.5 px-1 sm:px-2 rounded-md btn-red-gradient text-pure-white font-label text-[10px] sm:text-label-md tracking-tight sm:tracking-normal uppercase flex items-center justify-center whitespace-nowrap">Add to Cart</button>
             </footer>
           </article>
+        </div>
+      </section>
+
+      <!-- 2B. VERIFIED VEHICLE FITMENT FINDER -->
+      <section id="vehicle-fitment" data-nav-group="brand" class="section-anchor max-w-7xl mx-auto px-gutter-md lg:px-page-margin pb-section">
+        <div class="bg-dark-surface-container rounded-xl border border-dark-outline-variant p-gutter-lg sm:p-gutter-xl space-y-5">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-racing-red/15 border border-racing-red/40 font-label text-label-sm text-bright-red uppercase tracking-wider">Verified Compatibility Only</span>
+              <h2 class="font-headline text-display-md-mobile lg:text-headline-lg text-pure-white mt-2">BIGtoy Vehicle Fitment Finder</h2>
+              <p class="font-body text-body-sm sm:text-body-md text-dark-on-surface-variant mt-1">Select your Car or Two-Wheeler to see verified compatible BIGtoy Autocare products.</p>
+            </div>
+            <button type="button" onclick="resetVehicleFitment()" class="self-start md:self-auto px-3.5 py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant hover:text-pure-white">Reset Selection</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="fit-brand" class="block font-label text-xs text-dark-on-surface-variant mb-1">1. Car / Bike Brand</label>
+              <select id="fit-brand" onchange="onFitmentBrandChange()" class="w-full px-3 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm"></select>
+            </div>
+            <div>
+              <label for="fit-model" class="block font-label text-xs text-dark-on-surface-variant mb-1">2. Model</label>
+              <select id="fit-model" onchange="renderVehicleFitmentResults()" class="w-full px-3 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm"></select>
+            </div>
+            <div>
+              <label for="fit-year" class="block font-label text-xs text-dark-on-surface-variant mb-1">3. Model Year</label>
+              <select id="fit-year" onchange="renderVehicleFitmentResults()" class="w-full px-3 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm"></select>
+            </div>
+            <div>
+              <label for="fit-variant" class="block font-label text-xs text-dark-on-surface-variant mb-1">4. Fuel / Variant</label>
+              <select id="fit-variant" onchange="renderVehicleFitmentResults()" class="w-full px-3 py-2.5 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant text-pure-white font-body text-body-sm"></select>
+            </div>
+          </div>
+          <div id="fitment-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
         </div>
       </section>
 
@@ -808,6 +842,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-label text-label-md uppercase tracking-widest text-bright-red mb-3.5">Company</h3>
             <ul class="flex flex-col gap-2 font-body text-body-sm text-dark-on-surface-variant">
               <li><a href="/about-us.html" class="hover:text-pure-white transition-colors">About Us</a></li>
+              <li><a href="/blog.html" class="hover:text-pure-white transition-colors">Detailing Blog</a></li>
               <li><a href="/contact-us.html" class="hover:text-pure-white transition-colors">Contact Us</a></li>
               <li><a href="/faqs.html" class="hover:text-pure-white transition-colors">FAQs</a></li>
               <li><a href="/account-tracking/AccountAndOrders.html" class="hover:text-pure-white transition-colors">My Account</a></li>
@@ -888,6 +923,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="./assets/site-runtime.js"></script>
   <script src="./assets/festive-themes.js"></script>
   <script src="./assets/admin-editor.js"></script>
+  <script src="./assets/admin-enterprise-store.js"></script>
   <script src="./assets/scroll-experience.js"></script>
   <script>
     function syncCustomShowcaseProducts() {
@@ -1050,6 +1086,70 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         window.BIGtoyPricing.hydratePriceSlots();
       }
       renderCart();
+      initVehicleFitmentWidget();
+    }
+
+    function initVehicleFitmentWidget() {
+      const storeApi = window.BIGtoyEnterpriseStore;
+      if (!storeApi) return;
+      const fit = storeApi.readJSON(storeApi.EXT_STORAGE.VEHICLE_FITMENT, storeApi.VERIFIED_FITMENT_DEFAULTS);
+      const bSel = document.getElementById('fit-brand');
+      const ySel = document.getElementById('fit-year');
+      const vSel = document.getElementById('fit-variant');
+      if (!bSel || !ySel || !vSel) return;
+
+      bSel.innerHTML = '<option value="">All Brands</option>' + (fit.brands || []).map(b => `<option value="${storeApi.esc(b.name)}">${storeApi.esc(b.name)}</option>`).join('');
+      ySel.innerHTML = '<option value="">All Years</option>' + (fit.years || []).map(y => `<option value="${storeApi.esc(y)}">${storeApi.esc(y)}</option>`).join('');
+      vSel.innerHTML = '<option value="">All Variants</option>' + (fit.variants || []).map(v => `<option value="${storeApi.esc(v)}">${storeApi.esc(v)}</option>`).join('');
+      onFitmentBrandChange();
+    }
+
+    function onFitmentBrandChange() {
+      const storeApi = window.BIGtoyEnterpriseStore;
+      if (!storeApi) return;
+      const fit = storeApi.readJSON(storeApi.EXT_STORAGE.VEHICLE_FITMENT, storeApi.VERIFIED_FITMENT_DEFAULTS);
+      const brandName = document.getElementById('fit-brand')?.value || '';
+      const mSel = document.getElementById('fit-model');
+      if (mSel) {
+        const bObj = (fit.brands || []).find(b => b.name === brandName);
+        const models = bObj ? (bObj.models || []) : (fit.brands || []).flatMap(b => b.models || []);
+        mSel.innerHTML = '<option value="">All Models</option>' + models.map(m => `<option value="${storeApi.esc(m)}">${storeApi.esc(m)}</option>`).join('');
+      }
+      renderVehicleFitmentResults();
+    }
+
+    function resetVehicleFitment() {
+      ['fit-brand', 'fit-model', 'fit-year', 'fit-variant'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      onFitmentBrandChange();
+    }
+
+    function renderVehicleFitmentResults() {
+      const storeApi = window.BIGtoyEnterpriseStore;
+      const grid = document.getElementById('fitment-results-grid');
+      if (!storeApi || !grid) return;
+      const brand = document.getElementById('fit-brand')?.value || '';
+      const model = document.getElementById('fit-model')?.value || '';
+      const year = document.getElementById('fit-year')?.value || '';
+      const variant = document.getElementById('fit-variant')?.value || '';
+      const matches = storeApi.findCompatibleProducts({ brand, model, year, variant });
+      grid.innerHTML = matches.length ? matches.map(p => `
+        <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-3 flex flex-col gap-2">
+          <div class="flex items-center gap-3">
+            <img src="${storeApi.esc(p.img)}" alt="${storeApi.esc(p.title)}" class="w-12 h-12 rounded bg-pure-white object-contain p-1 shrink-0" />
+            <div class="min-w-0">
+              <span class="text-[10px] font-label uppercase text-emerald-400 font-semibold">${p.fitment.universal ? 'Verified Universal' : 'Verified Fitment'}</span>
+              <a href="${storeApi.esc(p.link)}" class="block font-headline text-sm text-pure-white hover:text-bright-red leading-snug line-clamp-2">${storeApi.esc(p.title)}</a>
+            </div>
+          </div>
+          <p class="font-body text-xs text-dark-on-surface-variant">${storeApi.esc(p.fitment.applicationNote)}</p>
+          <div class="mt-auto flex items-center justify-between gap-2 pt-1">
+            <span class="font-headline text-sm text-pure-white">₹${p.price} ${p.discount > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-racing-red text-pure-white text-[10px]">${p.discount}% OFF</span>` : ''}</span>
+            <button type="button" onclick="addToCart('${storeApi.esc(p.title).replace(/'/g, "\\'")}', '${storeApi.esc(p.img)}')" class="px-3 py-1.5 rounded btn-red-gradient text-pure-white font-label text-[11px] uppercase">Add</button>
+          </div>
+        </div>`).join('') : '<p class="col-span-full text-sm text-dark-on-surface-variant">No verified compatible products match this selection.</p>';
     }
   </script>
 </body>
