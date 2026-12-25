@@ -738,15 +738,28 @@
     let editingIndex = -1;
     let highlightSlideId = "";
     let feedbackMsg = null;
+    let listFilter = "all";
 
     function draw() {
       const cfg = getConfig();
       const speedSec = (cfg.slideSpeedMs / 1000).toFixed(1).replace(/\.0$/, "");
       const visibleSlides = getVisibleSlides(cfg);
+      const modes = cfg.enabledModes || getDefaultEnabledModes();
+      const livePairs = cfg.slides
+        .map((sl, idx) => ({ sl, idx }))
+        .filter(({ sl }) => sl && sl.active !== false && modes[sl.mode] !== false);
+      const hiddenCount = cfg.slides.length - livePairs.length;
+      const filteredPairs = cfg.slides
+        .map((sl, idx) => ({ sl, idx }))
+        .filter(({ sl }) => {
+          const isLive = sl && sl.active !== false && modes[sl.mode] !== false;
+          if (listFilter === "live") return isLive;
+          if (listFilter === "hidden") return !isLive;
+          return true;
+        });
       const destList = getLinkDestinations();
       const editSlide = editingIndex >= 0 && cfg.slides[editingIndex] ? cfg.slides[editingIndex] : null;
       const formDefaults = buildFormDraftDefaults(editSlide);
-      const modes = cfg.enabledModes || getDefaultEnabledModes();
 
       container.innerHTML = `
         <div id="offer-slider-admin-card" class="panel-card p-5 space-y-4 border-racing-red/40">
@@ -824,6 +837,53 @@
               <input name="sectionTitle" value="${esc(cfg.sectionTitle)}" placeholder="Leave blank for clean banner strip, or e.g. Featured Offers" class="panel-input" />
             </div>
           </form>
+
+          <!-- Currently Live on Homepage (Direct Remove / Reorder / Keep Controls) -->
+          <div id="os-live-home-section" class="bg-deep-black border border-dark-outline-variant rounded-xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${cfg.enabled && livePairs.length ? "bg-emerald-400" : "bg-dark-outline"}"></span>
+                <strong class="text-sm text-white">Currently Live on Homepage (${cfg.enabled ? livePairs.length : 0} Slides Showing)</strong>
+                <span class="text-[11px] text-dark-on-surface-variant">— Keep only the slides you want visible; click <strong>Remove from Home</strong> or <strong>Delete</strong> on any slide below.</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="os-show-all" class="px-2.5 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-semibold cursor-pointer hover:bg-emerald-600/30">Show All on Home</button>
+                <button type="button" id="os-hide-all" class="px-2.5 py-1 rounded bg-dark-surface-container border border-dark-outline-variant text-white font-semibold cursor-pointer hover:border-bright-red">Remove All from Home</button>
+                <button type="button" id="os-clear-all" class="px-2.5 py-1 rounded bg-racing-red/15 border border-racing-red/40 text-bright-red font-semibold cursor-pointer hover:bg-racing-red/25">Delete All Slides</button>
+              </div>
+            </div>
+
+            ${
+              !cfg.enabled
+                ? `<div class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-amber-200">Master toggle <strong>"Show Slider Below 360° Bottle"</strong> is currently OFF above, so the offer slider is hidden from homepage visitors.</div>`
+                : livePairs.length
+                ? `<div id="os-live-home-strip" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${livePairs
+                      .map(({ sl, idx }, pos) => {
+                        const modeLabel = (MODE_META[sl.mode] && MODE_META[sl.mode].label) || "Offer Card";
+                        return `
+                      <div data-live-slide-id="${esc(sl.id)}" class="bg-dark-surface-container border border-dark-outline-variant rounded-xl p-2.5 space-y-2 flex flex-col justify-between">
+                        <div class="relative h-[168px] rounded-lg overflow-hidden border border-white/10 bg-[#0d0f18] flex items-stretch pointer-events-none">
+                          ${renderSlideInner(sl)}
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                          <span class="font-mono text-emerald-400 font-bold">Home #${pos + 1} • ${esc(modeLabel)}</span>
+                          <span class="font-mono text-dark-on-surface-variant truncate max-w-[145px]">${esc(sl.link)}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-dark-outline-variant/60">
+                          <button type="button" data-os-up="${idx}" title="Move left" class="px-2 py-1 rounded bg-deep-black border border-dark-outline-variant text-white cursor-pointer">←</button>
+                          <button type="button" data-os-down="${idx}" title="Move right" class="px-2 py-1 rounded bg-deep-black border border-dark-outline-variant text-white cursor-pointer">→</button>
+                          <button type="button" data-os-edit="${idx}" class="px-2 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-white hover:border-bright-red cursor-pointer">Edit</button>
+                          <button type="button" data-os-toggle="${idx}" class="ml-auto px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold cursor-pointer hover:bg-amber-500/25">Remove from Home</button>
+                          <button type="button" data-os-del="${idx}" class="px-2 py-1 rounded bg-racing-red/15 border border-racing-red/40 text-bright-red font-semibold cursor-pointer hover:bg-racing-red/25">Delete</button>
+                        </div>
+                      </div>`;
+                      })
+                      .join("")}
+                  </div>`
+                : `<div class="rounded-lg border border-dark-outline-variant bg-dark-surface-container px-4 py-4 text-center text-dark-on-surface-variant">No slides are currently shown on the homepage. Click <strong>Show on Home</strong> on any saved slide below or add a new slide.</div>`
+            }
+          </div>
 
           <!-- Add / Edit Unlimited Offer Slides -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
@@ -929,22 +989,37 @@
               </button>
             </form>
 
-            <!-- Active Slides List -->
-            <div class="xl:col-span-7 bg-deep-black border border-dark-outline-variant rounded-xl p-4 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between">
-                <strong class="text-sm text-white">Configured Offer Slides (${cfg.slides.length})</strong>
-                <span class="text-[11px] text-dark-on-surface-variant">${visibleSlides.length} currently visible on website</span>
+            <!-- Active & Hidden Slides Library -->
+            <div class="xl:col-span-7 bg-deep-black border border-dark-outline-variant rounded-xl p-4 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <strong class="text-sm text-white">All Saved Offer Slides (${cfg.slides.length})</strong>
+                  <span class="ml-2 text-[11px] text-dark-on-surface-variant">${livePairs.length} on Homepage • ${hiddenCount} Removed/Hidden</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  ${[
+                    { id: "all", label: `All (${cfg.slides.length})` },
+                    { id: "live", label: `Live (${livePairs.length})` },
+                    { id: "hidden", label: `Removed (${hiddenCount})` },
+                  ]
+                    .map(
+                      (tab) => `
+                    <button type="button" data-os-filter="${tab.id}" class="px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer ${listFilter === tab.id ? "bg-racing-red text-white" : "bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-white"}">${tab.label}</button>`
+                    )
+                    .join("")}
+                </div>
               </div>
               <div id="os-slides-list" class="space-y-2 max-h-[580px] overflow-y-auto pr-1">
                 ${
-                  cfg.slides.length
-                    ? cfg.slides
-                        .map((sl, i) => {
+                  filteredPairs.length
+                    ? filteredPairs
+                        .map(({ sl, idx: i }) => {
                           const modeEnabled = modes[sl.mode] !== false;
+                          const isLive = sl.active !== false && modeEnabled;
                           const isHighlighted = highlightSlideId && sl.id === highlightSlideId;
                           const modeLabel = (MODE_META[sl.mode] && MODE_META[sl.mode].label) || "Offer Card";
                           return `
-                  <div data-slide-row-id="${esc(sl.id)}" class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-dark-surface-container border ${editingIndex === i ? "border-racing-red" : isHighlighted ? "border-emerald-400" : "border-dark-outline-variant"} rounded-xl p-3">
+                  <div data-slide-row-id="${esc(sl.id)}" class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-dark-surface-container border ${editingIndex === i ? "border-racing-red" : isHighlighted ? "border-emerald-400" : "border-dark-outline-variant"} rounded-xl p-3 ${!isLive ? "opacity-80" : ""}">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                       <span class="font-mono text-[11px] text-dark-outline w-5 shrink-0">#${i + 1}</span>
                       <img src="${esc(sl.image)}" alt="Slide ${i + 1}" class="w-16 h-12 rounded-lg object-cover bg-pure-white border border-dark-outline-variant shrink-0" />
@@ -953,7 +1028,13 @@
                           <strong class="text-white truncate">${esc(sl.title || sl.badge || "Custom Offer Poster #" + (i + 1))}</strong>
                           ${sl.priceText ? `<span class="px-1.5 py-0.5 rounded bg-racing-red/20 text-bright-red text-[10px] font-bold">${esc(sl.priceText)}</span>` : ""}
                           <span class="px-1.5 py-0.5 rounded bg-deep-black border border-dark-outline-variant text-[10px] text-dark-on-surface-variant">${esc(modeLabel)}</span>
-                          ${!modeEnabled ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-semibold">Style Disabled</span>` : ""}
+                          ${
+                            !modeEnabled
+                              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-semibold">Style Disabled</span>`
+                              : sl.active
+                              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 text-[10px] font-semibold">Live on Home</span>`
+                              : `<span class="px-1.5 py-0.5 rounded bg-deep-black text-dark-outline border border-dark-outline-variant text-[10px] font-semibold">Removed from Home</span>`
+                          }
                         </div>
                         <div class="text-[11px] text-dark-on-surface-variant font-mono truncate mt-0.5">→ ${esc(sl.link)}</div>
                       </div>
@@ -961,14 +1042,14 @@
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                       <button type="button" data-os-up="${i}" title="Move left / up" class="px-2 py-1 rounded bg-deep-black border border-dark-outline-variant text-white cursor-pointer">↑</button>
                       <button type="button" data-os-down="${i}" title="Move right / down" class="px-2 py-1 rounded bg-deep-black border border-dark-outline-variant text-white cursor-pointer">↓</button>
-                      <button type="button" data-os-toggle="${i}" class="px-2.5 py-1 rounded ${sl.active ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/35" : "bg-deep-black text-bright-red border border-racing-red/35"} font-semibold cursor-pointer">${sl.active ? "Enabled" : "Disabled"}</button>
+                      <button type="button" data-os-toggle="${i}" class="px-2.5 py-1 rounded ${sl.active ? "bg-amber-500/15 text-amber-300 border border-amber-500/35" : "bg-emerald-600/20 text-emerald-400 border border-emerald-500/35"} font-semibold cursor-pointer">${sl.active ? "Remove from Home" : "Show on Home"}</button>
                       <button type="button" data-os-edit="${i}" class="px-2.5 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-white hover:border-bright-red cursor-pointer">Edit</button>
                       <button type="button" data-os-del="${i}" class="px-2 py-1 rounded text-bright-red hover:bg-racing-red/15 font-semibold cursor-pointer">Delete</button>
                     </div>
                   </div>`;
                         })
                         .join("")
-                    : `<p class="text-dark-outline py-6 text-center">No slides configured yet. Add an offer slide using the form on the left, or click "Restore Default Test Slides".</p>`
+                    : `<p class="text-dark-outline py-6 text-center">${cfg.slides.length ? "No slides match this filter." : 'No slides configured yet. Add an offer slide using the form on the left, or click "Restore Default Test Slides".'}</p>`
                 }
               </div>
             </div>
@@ -1210,11 +1291,44 @@
       container.querySelector("#os-reset-defaults").onclick = () => {
         editingIndex = -1;
         highlightSlideId = "";
+        listFilter = "all";
         saveConfig(getDefaultConfig());
         feedbackMsg = { ok: true, text: "Restored 6 default test slides (Offer Card, Full Banner & Cinematic)!" };
         toastFn(feedbackMsg.text);
         draw();
       };
+
+      container.querySelector("#os-show-all").onclick = () => {
+        const cur = getConfig();
+        cur.slides.forEach((s) => { s.active = true; });
+        saveConfig(cur);
+        toastFn("All saved slides are now shown on the homepage.");
+        draw();
+      };
+
+      container.querySelector("#os-hide-all").onclick = () => {
+        const cur = getConfig();
+        cur.slides.forEach((s) => { s.active = false; });
+        saveConfig(cur);
+        toastFn("All slides removed from the homepage (kept in saved library).");
+        draw();
+      };
+
+      container.querySelector("#os-clear-all").onclick = () => {
+        editingIndex = -1;
+        highlightSlideId = "";
+        saveConfig({ ...getConfig(), slides: [] });
+        feedbackMsg = { ok: true, text: "All slides deleted permanently." };
+        toastFn("All slides deleted.");
+        draw();
+      };
+
+      container.querySelectorAll("[data-os-filter]").forEach((b) => {
+        b.onclick = () => {
+          listFilter = b.dataset.osFilter || "all";
+          draw();
+        };
+      });
 
       container.querySelectorAll("[data-os-up]").forEach((b) => {
         b.onclick = () => {
@@ -1251,7 +1365,11 @@
           if (cur.slides[idx]) {
             cur.slides[idx].active = !cur.slides[idx].active;
             saveConfig(cur);
-            toastFn(`Slide #${idx + 1} ${cur.slides[idx].active ? "enabled" : "disabled"}.`);
+            toastFn(
+              cur.slides[idx].active
+                ? `Slide #${idx + 1} restored to Homepage.`
+                : `Slide #${idx + 1} removed from Homepage.`
+            );
             draw();
           }
         };
