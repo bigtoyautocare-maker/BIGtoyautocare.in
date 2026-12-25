@@ -21,16 +21,28 @@
       label: "Offer Card",
       desc: "Text + Studio Product Photo",
       defaultImg: "/uploads/17-7655e7.png",
+      recWidth: 800,
+      recHeight: 800,
+      recRatio: "1:1 (Square)",
+      recNote: "Center bottle photo on clean/white background for best framing inside the studio card.",
     },
     "full-image": {
       label: "Full Banner Photo Only",
       desc: "Clean Edge-to-Edge Poster",
       defaultImg: "/uploads/20-03bf53.png",
+      recWidth: 1200,
+      recHeight: 510,
+      recRatio: "2.35:1 (Wide Banner)",
+      recNote: "Keep main headline, logo & bottles inside the center 880×440 px safe zone for Mobile & Desktop.",
     },
     "split-bleed": {
       label: "Cinematic Split Card",
       desc: "Action Photo + Offer Text",
       defaultImg: "/uploads/18-a299e3.png",
+      recWidth: 1080,
+      recHeight: 720,
+      recRatio: "3:2 (Landscape)",
+      recNote: "Keep car/bottle focus on the right 60% so left-side offer text stays clear.",
     },
   };
 
@@ -688,6 +700,116 @@
     };
   }
 
+  function generateSampleBannerTemplate(modeKey) {
+    const key = normalizeMode(modeKey);
+    const meta = MODE_META[key] || MODE_META["full-image"];
+    const w = meta.recWidth;
+    const h = meta.recHeight;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    // Dark automotive blueprint canvas
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#0b0d17");
+    grad.addColorStop(0.55, "#171122");
+    grad.addColorStop(1, "#1e090c");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle alignment gridlines
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+    ctx.lineWidth = 1;
+    const step = 60;
+    for (let x = step; x < w; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = step; y < h; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Outer border guide
+    ctx.strokeStyle = "#E10600";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+
+    // Style-specific safe area guide
+    ctx.save();
+    ctx.setLineDash([12, 8]);
+    ctx.lineWidth = 3;
+    if (key === "full-image") {
+      const sx = Math.round(w * 0.133);
+      const sy = Math.round(h * 0.07);
+      const sw = w - sx * 2;
+      const sh = h - sy * 2;
+      ctx.strokeStyle = "#34d399";
+      ctx.strokeRect(sx, sy, sw, sh);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`SAFE ZONE (${sw} × ${sh} px) — KEEP TEXT & LOGOS INSIDE`, w / 2, sy + 28);
+    } else if (key === "split-bleed") {
+      const splitX = Math.round(w * 0.38);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.moveTo(splitX, 24);
+      ctx.lineTo(splitX, h - 24);
+      ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("TEXT OVERLAY FADE (38%)", 32, 46);
+      ctx.fillText("PLACE CAR / BOTTLE SUBJECT ON RIGHT (62%)", splitX + 26, 46);
+    } else {
+      const pad = Math.round(w * 0.08);
+      ctx.strokeStyle = "#34d399";
+      ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`CENTER BOTTLE SAFE BOX (${w - pad * 2} × ${h - pad * 2} px)`, w / 2, pad + 32);
+    }
+    ctx.restore();
+
+    // Center size readout badge
+    ctx.fillStyle = "rgba(8, 10, 16, 0.82)";
+    const badgeW = Math.min(w - 80, 560);
+    const badgeH = 140;
+    const bx = Math.round((w - badgeW) / 2);
+    const by = Math.round((h - badgeH) / 2);
+    ctx.fillRect(bx, by, badgeW, badgeH);
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, badgeW, badgeH);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#FF2525";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText(`BIGtoy AUTOCARE • ${meta.label.toUpperCase()} TEMPLATE`, w / 2, by + 38);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 44px sans-serif";
+    ctx.fillText(`${w} × ${h} px`, w / 2, by + 88);
+
+    ctx.fillStyle = "#B8B8B8";
+    ctx.font = "18px sans-serif";
+    ctx.fillText(`Aspect Ratio ${meta.recRatio} • Sample Size Reference`, w / 2, by + 120);
+
+    return {
+      dataUrl: canvas.toDataURL("image/png"),
+      filename: `bigtoy-${key}-template-${w}x${h}.png`,
+      width: w,
+      height: h,
+    };
+  }
+
   function compressBannerFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -1295,6 +1417,33 @@
                 </div>
                 <input id="os-img-url" name="image" required value="${esc(formDefaults.image)}" placeholder="Image path (/uploads/...) or URL" class="panel-input !text-[11px] font-mono" />
 
+                <!-- Recommended Example Photo Size Guide & Downloadable Template -->
+                <div id="os-size-guide" class="bg-deep-black border border-dark-outline-variant rounded-lg p-2.5 space-y-2 text-[11px]">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="font-semibold text-white">Banner Size Guide (Design Reference)</span>
+                    <span id="os-detected-dims" class="font-mono text-[10.5px] text-dark-on-surface-variant">Checking current photo size...</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    ${Object.entries(MODE_META)
+                      .map(([key, meta]) => {
+                        const isCur = formDefaults.mode === key;
+                        return `<button type="button" data-os-size-tab="${esc(key)}" class="px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer ${isCur ? "bg-racing-red text-white" : "bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-white"}">${esc(meta.label)}: ${meta.recWidth}×${meta.recHeight}</button>`;
+                      })
+                      .join("")}
+                  </div>
+                  <div id="os-size-detail" class="bg-dark-surface-container/70 rounded p-2 border border-dark-outline-variant/60 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-white font-semibold">Recommended: <code id="os-rec-px" class="text-emerald-400 font-mono">${MODE_META[formDefaults.mode].recWidth} × ${MODE_META[formDefaults.mode].recHeight} px</code></span>
+                      <span id="os-rec-ratio" class="text-dark-on-surface-variant font-mono">${esc(MODE_META[formDefaults.mode].recRatio)}</span>
+                    </div>
+                    <p id="os-rec-note" class="text-[10.5px] text-dark-on-surface-variant leading-snug">${esc(MODE_META[formDefaults.mode].recNote)}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="os-dl-template" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-white font-semibold hover:border-bright-red cursor-pointer">⬇ Download Sample Size PNG</button>
+                    <button type="button" id="os-preview-template" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-semibold hover:bg-emerald-600/30 cursor-pointer">Load Sample into Preview</button>
+                  </div>
+                </div>
+
                 <!-- Live Adjust Controls: Fit, Pan X/Y, Zoom -->
                 <div class="pt-2 border-t border-dark-outline-variant/60 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1459,6 +1608,45 @@
       const valXEl = container.querySelector("#os-val-x");
       const valYEl = container.querySelector("#os-val-y");
       const valZEl = container.querySelector("#os-val-z");
+      const detectedDimsEl = container.querySelector("#os-detected-dims");
+      const recPxEl = container.querySelector("#os-rec-px");
+      const recRatioEl = container.querySelector("#os-rec-ratio");
+      const recNoteEl = container.querySelector("#os-rec-note");
+
+      let activeGuideMode = formDefaults.mode;
+
+      function updateSizeGuideUI(modeKey) {
+        activeGuideMode = normalizeMode(modeKey);
+        const meta = MODE_META[activeGuideMode] || MODE_META["full-image"];
+        if (recPxEl) recPxEl.textContent = `${meta.recWidth} × ${meta.recHeight} px`;
+        if (recRatioEl) recRatioEl.textContent = meta.recRatio;
+        if (recNoteEl) recNoteEl.textContent = meta.recNote;
+        container.querySelectorAll("[data-os-size-tab]").forEach((b) => {
+          const on = b.dataset.osSizeTab === activeGuideMode;
+          b.className = `px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer ${on ? "bg-racing-red text-white" : "bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-white"}`;
+        });
+      }
+
+      function updateDetectedPhotoDims() {
+        if (!imgPreview || !detectedDimsEl) return;
+        const w = imgPreview.naturalWidth;
+        const h = imgPreview.naturalHeight;
+        if (!w || !h) {
+          detectedDimsEl.textContent = "Photo dimensions unavailable";
+          return;
+        }
+        const meta = MODE_META[activeGuideMode] || MODE_META["full-image"];
+        const actualRatio = w / h;
+        const targetRatio = meta.recWidth / meta.recHeight;
+        const match = Math.abs(actualRatio - targetRatio) <= 0.2;
+        detectedDimsEl.textContent = `Current Photo: ${w} × ${h} px${match ? " ✓ Ratio Match" : ""}`;
+        detectedDimsEl.className = `font-mono text-[10.5px] ${match ? "text-emerald-400" : "text-dark-on-surface-variant"}`;
+      }
+
+      if (imgPreview) {
+        imgPreview.addEventListener("load", updateDetectedPhotoDims);
+        if (imgPreview.complete) updateDetectedPhotoDims();
+      }
 
       let pendingUpload = null;
       let customImageTouched = Boolean(editSlide);
@@ -1556,6 +1744,8 @@
       if (modeSel) {
         modeSel.onchange = () => {
           const nextMode = normalizeMode(modeSel.value);
+          updateSizeGuideUI(nextMode);
+          updateDetectedPhotoDims();
           if (txtWrap) txtWrap.classList.toggle("opacity-55", nextMode === "full-image");
           if (!fitTouched) {
             syncFitButtons(nextMode === "offer-card" ? "contain" : "cover");
@@ -1578,6 +1768,47 @@
             }
           }
           refreshLivePreview();
+        };
+      }
+
+      container.querySelectorAll("[data-os-size-tab]").forEach((btn) => {
+        btn.onclick = () => {
+          updateSizeGuideUI(btn.dataset.osSizeTab);
+          updateDetectedPhotoDims();
+        };
+      });
+
+      const dlTemplateBtn = container.querySelector("#os-dl-template");
+      if (dlTemplateBtn) {
+        dlTemplateBtn.onclick = () => {
+          const tpl = generateSampleBannerTemplate(activeGuideMode);
+          const a = document.createElement("a");
+          a.href = tpl.dataUrl;
+          a.download = tpl.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          toastFn(`Downloaded ${tpl.filename} (${tpl.width}×${tpl.height} px)!`);
+        };
+      }
+
+      const prevTemplateBtn = container.querySelector("#os-preview-template");
+      if (prevTemplateBtn) {
+        prevTemplateBtn.onclick = () => {
+          const tpl = generateSampleBannerTemplate(activeGuideMode);
+          customImageTouched = true;
+          fitTouched = true;
+          if (imgUrlInput) imgUrlInput.value = tpl.dataUrl;
+          if (imgPreview) imgPreview.src = tpl.dataUrl;
+          if (uploadStatus) uploadStatus.textContent = `Sample ${tpl.width}×${tpl.height} loaded`;
+          if (modeSel) {
+            modeSel.value = activeGuideMode;
+            if (txtWrap) txtWrap.classList.toggle("opacity-55", activeGuideMode === "full-image");
+          }
+          resetAdjustValues(activeGuideMode === "offer-card" ? "contain" : "cover");
+          refreshLivePreview();
+          updateDetectedPhotoDims();
+          toastFn(`Loaded sample ${tpl.width}×${tpl.height} px blueprint into Live Preview!`);
         };
       }
 
