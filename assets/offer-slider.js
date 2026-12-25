@@ -5,6 +5,7 @@
 
   const STORAGE_KEY = "bigtoy_offer_slider";
   const STYLE_ID = "bt-offer-slider-styles";
+  const CURRENT_SCHEMA_VERSION = 2;
 
   const THEME_GRADIENTS = {
     lavender: "linear-gradient(135deg, #251145 0%, #151226 56%, #0a0b12 100%)",
@@ -15,17 +16,41 @@
     slate: "linear-gradient(135deg, #1f2430 0%, #141720 56%, #0a0b0f 100%)",
   };
 
+  const MODE_META = {
+    "offer-card": {
+      label: "Offer Card",
+      desc: "Text + Studio Product Photo",
+      defaultImg: "/uploads/17-7655e7.png",
+    },
+    "full-image": {
+      label: "Full Banner Photo Only",
+      desc: "Clean Edge-to-Edge Poster",
+      defaultImg: "/uploads/20-03bf53.png",
+    },
+    "split-bleed": {
+      label: "Cinematic Split Card",
+      desc: "Action Photo + Offer Text",
+      defaultImg: "/uploads/18-a299e3.png",
+    },
+  };
+
   const STUDIO_IMAGES = [
     { label: "Lavender Shampoo Bottle", url: "/uploads/17-7655e7.png" },
     { label: "Lavender Snow Foam Action", url: "/uploads/18-a299e3.png" },
+    { label: "Lavender Features Poster", url: "/uploads/19-31db86.png" },
+    { label: "Lavender Foam & Alloy Wheel", url: "/uploads/20-03bf53.png" },
+    { label: "Before & After Foam Wash", url: "/uploads/21-ac2611.png" },
     { label: "Lavender Studio Dark Bottle", url: "/uploads/bigtoy-dark-shadow-d7786e.png" },
     { label: "Blue Foam Bottle", url: "/uploads/6-26fe2a.png" },
     { label: "Blue Foam Car Wash", url: "/uploads/7-515022.png" },
+    { label: "Blue Foam Effect Poster", url: "/uploads/8-cac8b9.png" },
     { label: "Blue Foam Windshield Rain", url: "/uploads/blue-foam-shampoo-on-a-rainy-windshield-0aa91d.png" },
     { label: "Pink Foam Bottle", url: "/uploads/1-b969c1.png" },
     { label: "Pink Foam Car Wash", url: "/uploads/2-dd9523.png" },
+    { label: "Pink Foam Effect Poster", url: "/uploads/3-c21473.png" },
     { label: "Windshield Washer Bottle", url: "/uploads/15-418345.png" },
     { label: "Windshield Visibility Guide", url: "/uploads/16-2e5c8d.png" },
+    { label: "Windshield Nozzle Protection", url: "/uploads/18-c66e47.png" },
     { label: "Complete 3-Bottle Studio Trio", url: "/uploads/bigtoy-three-bottles-studio-14c332.png" },
   ];
 
@@ -43,15 +68,27 @@
       themeBg: THEME_GRADIENTS.lavender,
     },
     {
-      id: "slide-blue-offer",
+      id: "slide-lavender-cinematic",
       active: true,
-      mode: "offer-card",
-      image: "/uploads/6-26fe2a.png",
+      mode: "split-bleed",
+      image: "/uploads/18-a299e3.png",
+      link: "/product-detail/ProductDetail.html",
+      badge: "CINEMATIC • SNOW FOAM",
+      title: "Ultra Thick Snow Foam Wash",
+      priceText: "From ₹139",
+      subtitle: "High-Lubricity Lather • Safe on Paint & Wax",
+      themeBg: THEME_GRADIENTS.lavender,
+    },
+    {
+      id: "slide-blue-full-poster",
+      active: true,
+      mode: "full-image",
+      image: "/uploads/7-515022.png",
       link: "/product-detail-blue/BlueFoamShampooDetail.html",
-      badge: "BLUE SNOW FOAM • 15% OFF",
-      title: "Blue Foam Car & Bike Shampoo",
+      badge: "FULL BANNER • 15% OFF",
+      title: "Blue Foam Car & Bike Wash Poster",
       priceText: "From ₹169",
-      subtitle: "Foam Cannon & Sprayer Ready • Mirror Gloss",
+      subtitle: "Studio Action Offer Banner",
       themeBg: THEME_GRADIENTS.blue,
     },
     {
@@ -67,10 +104,10 @@
       themeBg: THEME_GRADIENTS.pink,
     },
     {
-      id: "slide-washer-offer",
+      id: "slide-washer-cinematic",
       active: true,
-      mode: "offer-card",
-      image: "/uploads/15-418345.png",
+      mode: "split-bleed",
+      image: "/uploads/blue-foam-shampoo-on-a-rainy-windshield-0aa91d.png",
       link: "/product-detail-washer/WindshieldWasherDetail.html",
       badge: "GLASS CARE • 25% OFF",
       title: "Windshield Washer Concentrate",
@@ -79,26 +116,36 @@
       themeBg: THEME_GRADIENTS.cyan,
     },
     {
-      id: "slide-combo-offer",
+      id: "slide-lavender-full-poster",
       active: true,
-      mode: "offer-card",
-      image: "/uploads/bigtoy-three-bottles-studio-14c332.png",
+      mode: "full-image",
+      image: "/uploads/20-03bf53.png",
       link: "/shop-all/ShopAllProducts.html",
-      badge: "BIGtoy STUDIO LINEUP",
+      badge: "FULL BANNER • STUDIO",
       title: "Complete Car & Bike Wash Range",
       priceText: "Starting ₹139",
-      subtitle: "Engineered in India • Shop All Formulations",
+      subtitle: "Shop All Formulations",
       themeBg: THEME_GRADIENTS.red,
     },
   ];
 
+  function getDefaultEnabledModes() {
+    return {
+      "offer-card": true,
+      "full-image": true,
+      "split-bleed": true,
+    };
+  }
+
   function getDefaultConfig() {
     return {
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       enabled: true,
       autoplay: true,
       slideSpeedMs: 4000,
       pauseOnHover: true,
       sectionTitle: "",
+      enabledModes: getDefaultEnabledModes(),
       slides: DEFAULT_SLIDES.map((s) => ({ ...s })),
     };
   }
@@ -153,14 +200,17 @@
     return val;
   }
 
+  function normalizeMode(rawMode) {
+    if (rawMode === "full-image" || rawMode === "split-bleed") return rawMode;
+    return "offer-card";
+  }
+
   function normalizeSlide(raw, idx) {
     const s = raw || {};
-    const mode =
-      s.mode === "full-image" || s.mode === "split-bleed" ? s.mode : "offer-card";
     return {
       id: String(s.id || "slide-" + (idx + 1) + "-" + Date.now()),
       active: s.active !== false,
-      mode,
+      mode: normalizeMode(s.mode),
       image: sanitizeImageUrl(s.image),
       link: sanitizeLinkUrl(s.link),
       badge: String(s.badge || "").trim(),
@@ -168,6 +218,16 @@
       priceText: String(s.priceText || "").trim(),
       subtitle: String(s.subtitle || "").trim(),
       themeBg: sanitizeBg(s.themeBg || THEME_GRADIENTS.lavender),
+    };
+  }
+
+  function normalizeEnabledModes(raw) {
+    const def = getDefaultEnabledModes();
+    if (!raw || typeof raw !== "object") return def;
+    return {
+      "offer-card": raw["offer-card"] !== false,
+      "full-image": raw["full-image"] !== false,
+      "split-bleed": raw["split-bleed"] !== false,
     };
   }
 
@@ -181,14 +241,36 @@
     const slides = Array.isArray(raw.slides)
       ? raw.slides.map((s, i) => normalizeSlide(s, i))
       : base.slides;
-    return {
+    const schemaVersion = Number(raw.schemaVersion) || 1;
+    const normalized = {
+      schemaVersion,
       enabled: raw.enabled !== false,
       autoplay: raw.autoplay !== false,
       slideSpeedMs,
       pauseOnHover: raw.pauseOnHover !== false,
       sectionTitle: String(raw.sectionTitle || "").trim(),
+      enabledModes: normalizeEnabledModes(raw.enabledModes),
       slides,
     };
+
+    // Upgrade older v1 saved configs once to include sample Full Banner & Cinematic test slides
+    if (schemaVersion < CURRENT_SCHEMA_VERSION) {
+      const hasSplit = normalized.slides.some((s) => s.mode === "split-bleed");
+      const hasFull = normalized.slides.some((s) => s.mode === "full-image");
+      if (!hasSplit) {
+        normalized.slides.splice(Math.min(1, normalized.slides.length), 0, {
+          ...DEFAULT_SLIDES[1],
+        });
+      }
+      if (!hasFull) {
+        normalized.slides.splice(Math.min(2, normalized.slides.length), 0, {
+          ...DEFAULT_SLIDES[2],
+        });
+      }
+      normalized.schemaVersion = CURRENT_SCHEMA_VERSION;
+    }
+
+    return normalized;
   }
 
   function getConfig() {
@@ -196,25 +278,44 @@
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) return getDefaultConfig();
-      return normalizeConfig(JSON.parse(saved));
+      const parsed = JSON.parse(saved);
+      const prevVer = Number(parsed && parsed.schemaVersion) || 1;
+      const cfg = normalizeConfig(parsed);
+      if (prevVer < CURRENT_SCHEMA_VERSION) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+      return cfg;
     } catch (e) {
       return getDefaultConfig();
     }
   }
 
   function saveConfig(nextConfig) {
-    const normalized = normalizeConfig(nextConfig);
+    const normalized = normalizeConfig({ ...nextConfig, schemaVersion: CURRENT_SCHEMA_VERSION });
     if (typeof localStorage !== "undefined") {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       } catch (err) {
-        return { ok: false, error: "Browser storage is full. Use smaller banner images or remove unused slides.", config: normalized };
+        return {
+          ok: false,
+          error: "Browser storage is full. Please upload smaller banner images or remove unused slides.",
+          config: normalized,
+        };
       }
     }
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("bigtoy:offer-slider-updated", { detail: normalized }));
     }
     return { ok: true, config: normalized };
+  }
+
+  function getVisibleSlides(cfg) {
+    const modes = cfg.enabledModes || getDefaultEnabledModes();
+    return (cfg.slides || []).filter(
+      (s) => s && s.active !== false && modes[s.mode] !== false
+    );
   }
 
   function injectStyles() {
@@ -251,6 +352,7 @@
         text-decoration: none;
         display: flex;
         align-items: stretch;
+        background: #0d0f18;
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
         transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
         user-select: none;
@@ -279,7 +381,7 @@
         width: 36px;
         height: 36px;
         border-radius: 999px;
-        background: rgba(10, 10, 14, 0.78);
+        background: rgba(10, 10, 14, 0.82);
         border: 1px solid rgba(255, 255, 255, 0.22);
         color: #ffffff;
         display: none;
@@ -330,7 +432,7 @@
     if (slide.mode === "full-image") {
       const alt = slide.title || slide.badge || "BIGtoy Autocare Offer Banner";
       return `
-        <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+        <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]" />
       `;
     }
 
@@ -338,30 +440,29 @@
       const alt = slide.title || "BIGtoy Autocare Offer";
       return `
         <div class="absolute inset-0" style="background:${esc(slide.themeBg)}"></div>
-        <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="absolute inset-y-0 right-0 w-[62%] h-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-105" />
-        <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(8,10,16,0.96) 0%, rgba(8,10,16,0.88) 48%, rgba(8,10,16,0.22) 82%, transparent 100%)"></div>
-        <div class="relative z-10 flex flex-col justify-center gap-1.5 p-4 sm:p-6 max-w-[66%] min-w-0">
-          ${slide.badge ? `<span class="inline-flex w-fit px-2 py-0.5 rounded bg-racing-red text-pure-white font-label text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">${esc(slide.badge)}</span>` : ""}
-          ${slide.title ? `<h3 class="font-headline font-bold text-[15px] sm:text-[19px] lg:text-[21px] text-pure-white leading-tight line-clamp-2">${esc(slide.title)}</h3>` : ""}
-          ${slide.priceText ? `<div class="font-headline font-extrabold text-[17px] sm:text-[22px] text-pure-white tabular-nums leading-none mt-0.5">${esc(slide.priceText)}</div>` : ""}
-          ${slide.subtitle ? `<p class="font-body text-[11px] sm:text-xs text-white/80 line-clamp-2 mt-0.5">${esc(slide.subtitle)}</p>` : ""}
+        <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="absolute inset-y-0 right-0 w-[64%] h-full object-cover object-center opacity-95 transition-transform duration-300 group-hover:scale-105" />
+        <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(8,10,16,0.97) 0%, rgba(8,10,16,0.88) 45%, rgba(8,10,16,0.22) 82%, transparent 100%)"></div>
+        <div class="relative z-10 flex flex-col justify-center gap-1 sm:gap-1.5 px-4 py-3 sm:px-7 max-w-[70%] min-w-0">
+          ${slide.badge ? `<span class="inline-flex w-fit max-w-full truncate px-2 py-0.5 rounded bg-racing-red text-pure-white font-label text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider">${esc(slide.badge)}</span>` : ""}
+          ${slide.title ? `<h3 class="font-headline font-bold text-[15px] sm:text-[18px] lg:text-[20px] text-pure-white leading-tight line-clamp-2">${esc(slide.title)}</h3>` : ""}
+          ${slide.priceText ? `<div class="font-headline font-extrabold text-[17px] sm:text-[22px] text-pure-white tabular-nums whitespace-nowrap leading-tight">${esc(slide.priceText)}</div>` : ""}
+          ${slide.subtitle ? `<p class="font-body text-[10.5px] sm:text-xs text-white/80 line-clamp-2">${esc(slide.subtitle)}</p>` : ""}
         </div>
       `;
     }
 
-    // Default: Flipkart-style "offer-card" with clean framed studio bottle stage on right
     const alt = slide.title || slide.badge || "BIGtoy Autocare Offer";
     return `
       <div class="absolute inset-0" style="background:${esc(slide.themeBg)}"></div>
       <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-      <div class="relative z-10 w-full flex items-center justify-between gap-3 sm:gap-4 px-5 py-3 sm:px-7 sm:py-4">
+      <div class="relative z-10 w-full flex items-center justify-between gap-2.5 sm:gap-4 px-3.5 py-2.5 sm:px-7 sm:py-4">
         <div class="flex-1 min-w-0 flex flex-col justify-center gap-1 sm:gap-1.5">
-          ${slide.badge ? `<span class="inline-flex w-fit max-w-full truncate px-2 py-0.5 rounded bg-white/12 border border-white/20 text-pure-white font-label text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">${esc(slide.badge)}</span>` : ""}
-          ${slide.title ? `<h3 class="font-headline font-bold text-[15px] sm:text-[18px] lg:text-[20px] text-pure-white leading-tight line-clamp-2">${esc(slide.title)}</h3>` : ""}
-          ${slide.priceText ? `<div class="font-headline font-extrabold text-[17px] sm:text-[22px] text-pure-white tabular-nums leading-tight">${esc(slide.priceText)}</div>` : ""}
-          ${slide.subtitle ? `<p class="font-body text-[10.5px] sm:text-xs text-white/75 line-clamp-2">${esc(slide.subtitle)}</p>` : ""}
+          ${slide.badge ? `<span class="inline-flex w-fit max-w-full truncate px-2 py-0.5 rounded bg-white/12 border border-white/20 text-pure-white font-label text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider">${esc(slide.badge)}</span>` : ""}
+          ${slide.title ? `<h3 class="font-headline font-bold text-[14.5px] sm:text-[18px] lg:text-[20px] text-pure-white leading-tight line-clamp-2">${esc(slide.title)}</h3>` : ""}
+          ${slide.priceText ? `<div class="font-headline font-extrabold text-[16.5px] sm:text-[22px] text-pure-white tabular-nums whitespace-nowrap leading-tight">${esc(slide.priceText)}</div>` : ""}
+          ${slide.subtitle ? `<p class="font-body text-[10px] sm:text-xs text-white/75 line-clamp-2">${esc(slide.subtitle)}</p>` : ""}
         </div>
-        <div class="h-[88%] aspect-square max-w-[116px] sm:max-w-[144px] lg:max-w-[158px] rounded-xl bg-pure-white p-1.5 sm:p-2 shadow-[0_10px_28px_rgba(0,0,0,0.45)] flex items-center justify-center shrink-0 overflow-hidden">
+        <div class="h-[88%] aspect-square max-w-[96px] sm:max-w-[144px] lg:max-w-[158px] rounded-xl bg-pure-white p-1.5 sm:p-2 shadow-[0_10px_28px_rgba(0,0,0,0.45)] flex items-center justify-center shrink-0 overflow-hidden">
           <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
         </div>
       </div>
@@ -385,7 +486,7 @@
 
     injectStyles();
     const cfg = getConfig();
-    const slides = cfg.slides.filter((s) => s.active !== false);
+    const slides = getVisibleSlides(cfg);
 
     if (!cfg.enabled || slides.length === 0) {
       container.innerHTML = "";
@@ -500,7 +601,6 @@
     };
     track.addEventListener("scroll", onScroll, { passive: true });
 
-    // Mouse drag support without triggering click navigation on swipe
     const onMouseDown = (e) => {
       if (e.button !== 0) return;
       dragging = true;
@@ -617,29 +717,36 @@
     return [...prodLinks, ...base];
   }
 
-  // Admin Panel UI inside Marketing (& accessible via Website & CMS jump)
+  function buildFormDraftDefaults(editSlide) {
+    if (editSlide) return { ...editSlide };
+    return {
+      active: true,
+      mode: "offer-card",
+      image: "/uploads/17-7655e7.png",
+      link: "/product-detail/ProductDetail.html",
+      badge: "",
+      title: "",
+      priceText: "",
+      subtitle: "",
+      themeBg: THEME_GRADIENTS.lavender,
+    };
+  }
+
   function mountAdminManager(container, opts) {
     if (!container) return;
     const toastFn = (opts && opts.toast) || function () {};
     let editingIndex = -1;
+    let highlightSlideId = "";
+    let feedbackMsg = null;
 
     function draw() {
       const cfg = getConfig();
       const speedSec = (cfg.slideSpeedMs / 1000).toFixed(1).replace(/\.0$/, "");
-      const activeCount = cfg.slides.filter((s) => s.active !== false).length;
+      const visibleSlides = getVisibleSlides(cfg);
       const destList = getLinkDestinations();
       const editSlide = editingIndex >= 0 && cfg.slides[editingIndex] ? cfg.slides[editingIndex] : null;
-      const formDefaults = editSlide || {
-        active: true,
-        mode: "offer-card",
-        image: "/uploads/17-7655e7.png",
-        link: "/product-detail/ProductDetail.html",
-        badge: "",
-        title: "",
-        priceText: "",
-        subtitle: "",
-        themeBg: THEME_GRADIENTS.lavender,
-      };
+      const formDefaults = buildFormDraftDefaults(editSlide);
+      const modes = cfg.enabledModes || getDefaultEnabledModes();
 
       container.innerHTML = `
         <div id="offer-slider-admin-card" class="panel-card p-5 space-y-4 border-racing-red/40">
@@ -648,49 +755,71 @@
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-headline text-base font-bold text-white">Hero Offer Banner Slider (Below 360° Bottle)</h3>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cfg.enabled ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40" : "bg-dark-surface-container text-dark-outline border border-dark-outline-variant"}">
-                  ${cfg.enabled ? `${activeCount} Active Slides • ${cfg.autoplay ? speedSec + "s Auto-Slide" : "Manual"}` : "Slider Hidden"}
+                  ${cfg.enabled ? `${visibleSlides.length} Active Slides • ${cfg.autoplay ? speedSec + "s Auto-Slide" : "Manual"}` : "Slider Hidden"}
                 </span>
               </div>
-              <p class="text-xs text-dark-on-surface-variant mt-1">Add unlimited offer photos, choose slide speed, and link each image to any product page.</p>
+              <p class="text-xs text-dark-on-surface-variant mt-1">Add unlimited Offer Cards, Full Banner Posters, or Cinematic Split banners; enable/disable any style or slide anytime.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="os-reset-defaults" class="px-3 py-1.5 rounded-lg bg-deep-black border border-dark-outline-variant text-xs text-dark-on-surface-variant hover:text-white cursor-pointer">Restore Default Slides</button>
+              <button type="button" id="os-reset-defaults" class="px-3 py-1.5 rounded-lg bg-deep-black border border-dark-outline-variant text-xs text-dark-on-surface-variant hover:text-white cursor-pointer">Restore Default Test Slides</button>
               <a href="/#hero-offer-slider" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-xs text-white hover:border-bright-red">View Live Slider →</a>
             </div>
           </div>
 
-          <!-- Slider Behavior & Speed Controls -->
-          <form id="os-settings-form" class="bg-deep-black border border-dark-outline-variant rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs">
-            <label class="flex items-center gap-2 bg-dark-surface-container border border-dark-outline-variant rounded-lg px-3 py-2.5 cursor-pointer">
-              <input type="checkbox" name="enabled" ${cfg.enabled ? "checked" : ""} />
-              <span class="text-white font-semibold">Show Slider Below 360° Bottle</span>
-            </label>
-            <label class="flex items-center gap-2 bg-dark-surface-container border border-dark-outline-variant rounded-lg px-3 py-2.5 cursor-pointer">
-              <input type="checkbox" name="autoplay" ${cfg.autoplay ? "checked" : ""} />
-              <span class="text-white font-semibold">Enable Auto-Slide</span>
-            </label>
-            <div>
-              <label class="block text-[11px] text-dark-on-surface-variant mb-1">Slide Speed (Seconds per slide)</label>
-              <div class="flex gap-1.5">
-                <input id="os-speed-input" name="slideSpeedSec" type="number" min="1" max="30" step="0.5" value="${esc(speedSec)}" class="panel-input !w-24 font-mono" />
-                <select id="os-speed-preset" class="panel-input flex-1">
-                  <option value="">Presets...</option>
-                  <option value="2">Fast (2s)</option>
-                  <option value="3">Brisk (3s)</option>
-                  <option value="4">Standard (4s)</option>
-                  <option value="6">Relaxed (6s)</option>
-                  <option value="8">Slow (8s)</option>
-                </select>
+          <!-- Slider Behavior, Style Enable/Disable & Speed Controls -->
+          <form id="os-settings-form" class="bg-deep-black border border-dark-outline-variant rounded-xl p-4 space-y-3 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+              <label class="flex items-center gap-2 bg-dark-surface-container border border-dark-outline-variant rounded-lg px-3 py-2.5 cursor-pointer">
+                <input type="checkbox" name="enabled" ${cfg.enabled ? "checked" : ""} />
+                <span class="text-white font-semibold">Show Slider Below 360° Bottle</span>
+              </label>
+              <label class="flex items-center gap-2 bg-dark-surface-container border border-dark-outline-variant rounded-lg px-3 py-2.5 cursor-pointer">
+                <input type="checkbox" name="autoplay" ${cfg.autoplay ? "checked" : ""} />
+                <span class="text-white font-semibold">Enable Auto-Slide</span>
+              </label>
+              <div>
+                <label class="block text-[11px] text-dark-on-surface-variant mb-1">Slide Speed (Seconds per slide)</label>
+                <div class="flex gap-1.5">
+                  <input id="os-speed-input" name="slideSpeedSec" type="number" min="1" max="30" step="0.5" value="${esc(speedSec)}" class="panel-input !w-24 font-mono" />
+                  <select id="os-speed-preset" class="panel-input flex-1">
+                    <option value="">Presets...</option>
+                    <option value="2">Fast (2s)</option>
+                    <option value="3">Brisk (3s)</option>
+                    <option value="4">Standard (4s)</option>
+                    <option value="6">Relaxed (6s)</option>
+                    <option value="8">Slow (8s)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center gap-1.5 text-[11px] text-dark-on-surface-variant cursor-pointer flex-1">
+                  <input type="checkbox" name="pauseOnHover" ${cfg.pauseOnHover ? "checked" : ""} />
+                  <span>Pause on Hover</span>
+                </label>
+                <button type="submit" class="px-4 py-2 rounded-lg btn-red text-white font-semibold uppercase cursor-pointer whitespace-nowrap">Save Settings</button>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-1.5 text-[11px] text-dark-on-surface-variant cursor-pointer flex-1">
-                <input type="checkbox" name="pauseOnHover" ${cfg.pauseOnHover ? "checked" : ""} />
-                <span>Pause on Hover</span>
-              </label>
-              <button type="submit" class="px-4 py-2 rounded-lg btn-red text-white font-semibold uppercase cursor-pointer whitespace-nowrap">Save Speed</button>
+
+            <!-- Master Enable / Disable Controls per Banner Display Style -->
+            <div class="pt-2 border-t border-dark-outline-variant/70 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${Object.entries(MODE_META)
+                .map(([key, meta]) => {
+                  const isOn = modes[key] !== false;
+                  return `
+                  <div class="flex items-center justify-between gap-2 bg-dark-surface-container border ${isOn ? "border-emerald-500/35" : "border-dark-outline-variant"} rounded-lg px-3 py-2">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-white truncate">${esc(meta.label)}</div>
+                      <div class="text-[10px] text-dark-on-surface-variant truncate">${esc(meta.desc)}</div>
+                    </div>
+                    <button type="button" data-os-mode-toggle="${esc(key)}" class="px-2.5 py-1 rounded text-[11px] font-bold shrink-0 cursor-pointer ${isOn ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/40" : "bg-deep-black text-bright-red border border-racing-red/40"}">
+                      ${isOn ? "Enabled" : "Disabled"}
+                    </button>
+                  </div>`;
+                })
+                .join("")}
             </div>
-            <div class="md:col-span-4">
+
+            <div>
               <label class="block text-[11px] text-dark-on-surface-variant mb-1">Optional Heading Above Slider (leave blank for clean Flipkart-style strip)</label>
               <input name="sectionTitle" value="${esc(cfg.sectionTitle)}" placeholder="Leave blank for clean banner strip, or e.g. Featured Offers" class="panel-input" />
             </div>
@@ -704,13 +833,30 @@
                 ${editSlide ? `<button type="button" id="os-cancel-edit" class="text-xs text-dark-on-surface-variant hover:text-white underline cursor-pointer">Cancel Edit</button>` : ""}
               </div>
 
-              <div>
-                <label class="block text-[11px] text-dark-on-surface-variant mb-1">Banner Display Style</label>
-                <select name="mode" id="os-slide-mode" class="panel-input">
-                  <option value="offer-card" ${formDefaults.mode === "offer-card" ? "selected" : ""}>Offer Card (Text + Studio Product Photo)</option>
-                  <option value="full-image" ${formDefaults.mode === "full-image" ? "selected" : ""}>Full Banner Photo Only (Clean Edge-to-Edge Poster)</option>
-                  <option value="split-bleed" ${formDefaults.mode === "split-bleed" ? "selected" : ""}>Cinematic Split Card (Action Photo + Offer Text)</option>
-                </select>
+              <!-- Live Storefront Card Preview -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] text-dark-on-surface-variant">
+                  <span>Live Banner Preview</span>
+                  <span id="os-preview-mode-tag" class="font-mono text-white">${esc(MODE_META[formDefaults.mode].label)}</span>
+                </div>
+                <div id="os-live-preview" class="relative w-full h-[176px] rounded-2xl overflow-hidden border border-white/15 bg-[#0d0f18] flex items-stretch shadow-lg">
+                  ${renderSlideInner(formDefaults)}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+                <div>
+                  <label class="block text-[11px] text-dark-on-surface-variant mb-1">Banner Display Style</label>
+                  <select name="mode" id="os-slide-mode" class="panel-input">
+                    <option value="offer-card" ${formDefaults.mode === "offer-card" ? "selected" : ""}>Offer Card (Text + Studio Product Photo)${modes["offer-card"] === false ? " [Disabled]" : ""}</option>
+                    <option value="full-image" ${formDefaults.mode === "full-image" ? "selected" : ""}>Full Banner Photo Only (Clean Edge-to-Edge Poster)${modes["full-image"] === false ? " [Disabled]" : ""}</option>
+                    <option value="split-bleed" ${formDefaults.mode === "split-bleed" ? "selected" : ""}>Cinematic Split Card (Action Photo + Offer Text)${modes["split-bleed"] === false ? " [Disabled]" : ""}</option>
+                  </select>
+                </div>
+                <label class="flex items-center gap-2 bg-dark-surface-container border border-dark-outline-variant rounded-lg px-3 py-2 cursor-pointer">
+                  <input id="os-slide-active" type="checkbox" name="active" ${formDefaults.active !== false ? "checked" : ""} />
+                  <span class="text-white font-semibold">Slide Enabled</span>
+                </label>
               </div>
 
               <!-- Image Picker: Upload, Studio Preset, or URL -->
@@ -720,7 +866,7 @@
                   <span id="os-upload-status" class="text-[11px] text-emerald-400"></span>
                 </div>
                 <div class="flex items-center gap-3">
-                  <img id="os-img-preview" src="${esc(formDefaults.image)}" alt="Slide Preview" class="w-20 h-14 rounded-lg bg-pure-white object-contain border border-dark-outline-variant shrink-0" />
+                  <img id="os-img-preview" src="${esc(formDefaults.image)}" alt="Slide Preview" class="w-16 h-12 rounded-lg bg-pure-white object-contain border border-dark-outline-variant shrink-0" />
                   <div class="flex-1 space-y-1.5 min-w-0">
                     <input type="file" id="os-file-upload" accept="image/*" class="block w-full text-[11px] text-dark-on-surface-variant file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-racing-red file:text-white file:text-[11px] file:font-semibold cursor-pointer" />
                     <select id="os-studio-picker" class="panel-input !py-1.5 !text-[11px]">
@@ -742,8 +888,8 @@
                 <input id="os-link-url" name="link" required value="${esc(formDefaults.link)}" placeholder="/product-detail/ProductDetail.html" class="panel-input font-mono !text-[11px]" />
               </div>
 
-              <!-- Offer Text Fields (optional for Full Poster mode) -->
-              <div id="os-text-fields" class="space-y-2 ${formDefaults.mode === "full-image" ? "opacity-60" : ""}">
+              <!-- Offer Text Fields (used in Offer Card & Cinematic Split Card) -->
+              <div id="os-text-fields" class="space-y-2 ${formDefaults.mode === "full-image" ? "opacity-55" : ""}">
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-[11px] text-dark-on-surface-variant mb-1">Offer Badge</label>
@@ -772,7 +918,13 @@
                 </div>
               </div>
 
-              <button type="submit" class="w-full py-2.5 rounded-lg btn-red text-white font-semibold uppercase tracking-wide cursor-pointer">
+              ${
+                feedbackMsg
+                  ? `<div id="os-form-feedback" class="px-3 py-2 rounded-lg text-xs font-medium ${feedbackMsg.ok ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-300" : "bg-racing-red/15 border border-racing-red/40 text-bright-red"}">${esc(feedbackMsg.text)}</div>`
+                  : `<div id="os-form-feedback" class="hidden"></div>`
+              }
+
+              <button id="os-slide-submit" type="submit" class="w-full py-2.5 rounded-lg btn-red text-white font-semibold uppercase tracking-wide cursor-pointer">
                 ${editSlide ? "Update Offer Slide" : "+ Add Slide to Offer Slider"}
               </button>
             </form>
@@ -781,15 +933,18 @@
             <div class="xl:col-span-7 bg-deep-black border border-dark-outline-variant rounded-xl p-4 space-y-2.5 text-xs">
               <div class="flex items-center justify-between">
                 <strong class="text-sm text-white">Configured Offer Slides (${cfg.slides.length})</strong>
-                <span class="text-[11px] text-dark-on-surface-variant">Drag/arrow order controls left-to-right display</span>
+                <span class="text-[11px] text-dark-on-surface-variant">${visibleSlides.length} currently visible on website</span>
               </div>
-              <div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+              <div id="os-slides-list" class="space-y-2 max-h-[580px] overflow-y-auto pr-1">
                 ${
                   cfg.slides.length
                     ? cfg.slides
-                        .map(
-                          (sl, i) => `
-                  <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-dark-surface-container border ${editingIndex === i ? "border-racing-red" : "border-dark-outline-variant"} rounded-xl p-3">
+                        .map((sl, i) => {
+                          const modeEnabled = modes[sl.mode] !== false;
+                          const isHighlighted = highlightSlideId && sl.id === highlightSlideId;
+                          const modeLabel = (MODE_META[sl.mode] && MODE_META[sl.mode].label) || "Offer Card";
+                          return `
+                  <div data-slide-row-id="${esc(sl.id)}" class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-dark-surface-container border ${editingIndex === i ? "border-racing-red" : isHighlighted ? "border-emerald-400" : "border-dark-outline-variant"} rounded-xl p-3">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                       <span class="font-mono text-[11px] text-dark-outline w-5 shrink-0">#${i + 1}</span>
                       <img src="${esc(sl.image)}" alt="Slide ${i + 1}" class="w-16 h-12 rounded-lg object-cover bg-pure-white border border-dark-outline-variant shrink-0" />
@@ -797,7 +952,8 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                           <strong class="text-white truncate">${esc(sl.title || sl.badge || "Custom Offer Poster #" + (i + 1))}</strong>
                           ${sl.priceText ? `<span class="px-1.5 py-0.5 rounded bg-racing-red/20 text-bright-red text-[10px] font-bold">${esc(sl.priceText)}</span>` : ""}
-                          <span class="px-1.5 py-0.5 rounded bg-deep-black border border-dark-outline-variant text-[10px] text-dark-on-surface-variant">${sl.mode === "full-image" ? "Poster" : sl.mode === "split-bleed" ? "Split" : "Card"}</span>
+                          <span class="px-1.5 py-0.5 rounded bg-deep-black border border-dark-outline-variant text-[10px] text-dark-on-surface-variant">${esc(modeLabel)}</span>
+                          ${!modeEnabled ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-semibold">Style Disabled</span>` : ""}
                         </div>
                         <div class="text-[11px] text-dark-on-surface-variant font-mono truncate mt-0.5">→ ${esc(sl.link)}</div>
                       </div>
@@ -805,14 +961,14 @@
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                       <button type="button" data-os-up="${i}" title="Move left / up" class="px-2 py-1 rounded bg-deep-black border border-dark-outline-variant text-white cursor-pointer">↑</button>
                       <button type="button" data-os-down="${i}" title="Move right / down" class="px-2 py-1 rounded bg-deep-black border border-dark-outline-variant text-white cursor-pointer">↓</button>
-                      <button type="button" data-os-toggle="${i}" class="px-2 py-1 rounded ${sl.active ? "bg-emerald-600/20 text-emerald-400" : "bg-deep-black text-dark-outline"} font-semibold cursor-pointer">${sl.active ? "Active" : "Hidden"}</button>
+                      <button type="button" data-os-toggle="${i}" class="px-2.5 py-1 rounded ${sl.active ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/35" : "bg-deep-black text-bright-red border border-racing-red/35"} font-semibold cursor-pointer">${sl.active ? "Enabled" : "Disabled"}</button>
                       <button type="button" data-os-edit="${i}" class="px-2.5 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-white hover:border-bright-red cursor-pointer">Edit</button>
                       <button type="button" data-os-del="${i}" class="px-2 py-1 rounded text-bright-red hover:bg-racing-red/15 font-semibold cursor-pointer">Delete</button>
                     </div>
-                  </div>`
-                        )
+                  </div>`;
+                        })
                         .join("")
-                    : `<p class="text-dark-outline py-6 text-center">No slides configured yet. Add an offer slide using the form on the left, or click "Restore Default Slides".</p>`
+                    : `<p class="text-dark-outline py-6 text-center">No slides configured yet. Add an offer slide using the form on the left, or click "Restore Default Test Slides".</p>`
                 }
               </div>
             </div>
@@ -820,7 +976,43 @@
         </div>
       `;
 
-      // Bind speed preset -> numeric input sync
+      const slideForm = container.querySelector("#os-slide-form");
+      const modeSel = container.querySelector("#os-slide-mode");
+      const txtWrap = container.querySelector("#os-text-fields");
+      const imgUrlInput = container.querySelector("#os-img-url");
+      const imgPreview = container.querySelector("#os-img-preview");
+      const studioPicker = container.querySelector("#os-studio-picker");
+      const uploadInput = container.querySelector("#os-file-upload");
+      const uploadStatus = container.querySelector("#os-upload-status");
+      const livePreview = container.querySelector("#os-live-preview");
+      const previewModeTag = container.querySelector("#os-preview-mode-tag");
+
+      let pendingUpload = null;
+      let customImageTouched = Boolean(editSlide);
+
+      function refreshLivePreview() {
+        if (!slideForm || !livePreview) return;
+        const fd = new FormData(slideForm);
+        const draft = normalizeSlide(
+          {
+            active: Boolean(fd.get("active")),
+            mode: fd.get("mode"),
+            image: fd.get("image"),
+            link: fd.get("link"),
+            badge: fd.get("badge"),
+            title: fd.get("title"),
+            priceText: fd.get("priceText"),
+            subtitle: fd.get("subtitle"),
+            themeBg: fd.get("themeBg"),
+          },
+          0
+        );
+        livePreview.innerHTML = renderSlideInner(draft);
+        if (previewModeTag && MODE_META[draft.mode]) {
+          previewModeTag.textContent = MODE_META[draft.mode].label;
+        }
+      }
+
       const speedInput = container.querySelector("#os-speed-input");
       const speedPreset = container.querySelector("#os-speed-preset");
       if (speedPreset && speedInput) {
@@ -846,48 +1038,96 @@
         draw();
       };
 
-      const modeSel = container.querySelector("#os-slide-mode");
-      const txtWrap = container.querySelector("#os-text-fields");
-      if (modeSel && txtWrap) {
+      container.querySelectorAll("[data-os-mode-toggle]").forEach((btn) => {
+        btn.onclick = () => {
+          const modeKey = normalizeMode(btn.dataset.osModeToggle);
+          const cur = getConfig();
+          const nextModes = {
+            ...normalizeEnabledModes(cur.enabledModes),
+            [modeKey]: cur.enabledModes[modeKey] === false,
+          };
+          saveConfig({ ...cur, enabledModes: nextModes });
+          const label = MODE_META[modeKey].label;
+          toastFn(`${label}: ${nextModes[modeKey] ? "Enabled" : "Disabled"}`);
+          draw();
+        };
+      });
+
+      if (modeSel) {
         modeSel.onchange = () => {
-          txtWrap.classList.toggle("opacity-60", modeSel.value === "full-image");
+          const nextMode = normalizeMode(modeSel.value);
+          if (txtWrap) txtWrap.classList.toggle("opacity-55", nextMode === "full-image");
+          // Automatically swap untouched starter image so Full Banner / Cinematic preview looks native immediately
+          if (!customImageTouched && editingIndex < 0 && MODE_META[nextMode]) {
+            const sampleImg = MODE_META[nextMode].defaultImg;
+            imgUrlInput.value = sampleImg;
+            imgPreview.src = sampleImg;
+            if (studioPicker) studioPicker.value = sampleImg;
+            if (nextMode === "split-bleed") {
+              const titleInput = slideForm.querySelector('input[name="title"]');
+              const badgeInput = slideForm.querySelector('input[name="badge"]');
+              const priceInput = slideForm.querySelector('input[name="priceText"]');
+              const subInput = slideForm.querySelector('input[name="subtitle"]');
+              if (titleInput && !titleInput.value) titleInput.value = "Ultra Thick Foam Wash";
+              if (badgeInput && !badgeInput.value) badgeInput.value = "CINEMATIC • SNOW FOAM";
+              if (priceInput && !priceInput.value) priceInput.value = "From ₹139";
+              if (subInput && !subInput.value) subInput.value = "Rich Clinging Foam • Clear Coat Safe";
+            }
+          }
+          refreshLivePreview();
         };
       }
 
-      const imgUrlInput = container.querySelector("#os-img-url");
-      const imgPreview = container.querySelector("#os-img-preview");
-      const studioPicker = container.querySelector("#os-studio-picker");
-      const uploadInput = container.querySelector("#os-file-upload");
-      const uploadStatus = container.querySelector("#os-upload-status");
+      if (slideForm) {
+        slideForm.querySelectorAll("input, select").forEach((el) => {
+          if (el.id !== "os-file-upload" && el.id !== "os-slide-mode") {
+            el.addEventListener("input", refreshLivePreview);
+            el.addEventListener("change", refreshLivePreview);
+          }
+        });
+      }
 
       if (studioPicker) {
         studioPicker.onchange = () => {
           if (!studioPicker.value) return;
+          customImageTouched = true;
           imgUrlInput.value = studioPicker.value;
           imgPreview.src = studioPicker.value;
           uploadStatus.textContent = "Studio image selected";
+          refreshLivePreview();
         };
       }
       if (imgUrlInput) {
         imgUrlInput.oninput = () => {
+          customImageTouched = true;
           imgPreview.src = sanitizeImageUrl(imgUrlInput.value);
+          refreshLivePreview();
         };
       }
       if (uploadInput) {
         uploadInput.onchange = async () => {
           const file = uploadInput.files && uploadInput.files[0];
           if (!file) return;
+          customImageTouched = true;
           uploadStatus.textContent = "Optimizing photo...";
-          try {
-            const dataUrl = await compressBannerFile(file);
-            imgUrlInput.value = dataUrl;
-            imgPreview.src = dataUrl;
-            const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
-            uploadStatus.textContent = `Uploaded (~${kb} KB)`;
-          } catch (err) {
-            uploadStatus.textContent = "Upload failed";
-            toastFn(err.message || "Could not process image.");
-          }
+          pendingUpload = compressBannerFile(file)
+            .then((dataUrl) => {
+              imgUrlInput.value = dataUrl;
+              imgPreview.src = dataUrl;
+              const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+              uploadStatus.textContent = `Uploaded (~${kb} KB)`;
+              refreshLivePreview();
+              return dataUrl;
+            })
+            .catch((err) => {
+              uploadStatus.textContent = "Upload failed";
+              toastFn(err.message || "Could not process image.");
+              return null;
+            })
+            .finally(() => {
+              pendingUpload = null;
+            });
+          await pendingUpload;
         };
       }
 
@@ -896,6 +1136,7 @@
       if (linkPicker && linkUrlInput) {
         linkPicker.onchange = () => {
           if (linkPicker.value) linkUrlInput.value = linkPicker.value;
+          refreshLivePreview();
         };
       }
 
@@ -903,20 +1144,25 @@
       if (cancelBtn) {
         cancelBtn.onclick = () => {
           editingIndex = -1;
+          feedbackMsg = null;
           draw();
         };
       }
 
-      container.querySelector("#os-slide-form").onsubmit = (e) => {
+      slideForm.onsubmit = async (e) => {
         e.preventDefault();
+        if (pendingUpload) {
+          await pendingUpload;
+        }
         const fd = new FormData(e.target);
         const cur = getConfig();
+        const selectedMode = normalizeMode(fd.get("mode"));
         const existing = editingIndex >= 0 ? cur.slides[editingIndex] : null;
         const nextSlide = normalizeSlide(
           {
             id: existing ? existing.id : undefined,
-            active: existing ? existing.active : true,
-            mode: fd.get("mode"),
+            active: Boolean(fd.get("active")),
+            mode: selectedMode,
             image: fd.get("image"),
             link: fd.get("link"),
             badge: fd.get("badge"),
@@ -933,20 +1179,40 @@
         } else {
           nextSlides.push(nextSlide);
         }
-        const res = saveConfig({ ...cur, slides: nextSlides });
+        // Automatically ensure the selected display style is enabled when user saves a slide in that style
+        const nextModes = { ...normalizeEnabledModes(cur.enabledModes), [selectedMode]: true };
+        const res = saveConfig({ ...cur, enabledModes: nextModes, slides: nextSlides });
         if (!res.ok) {
+          feedbackMsg = { ok: false, text: res.error };
           toastFn(res.error);
+          draw();
           return;
         }
-        toastFn(editingIndex >= 0 ? "Offer slide updated!" : "New offer slide added!");
+        highlightSlideId = nextSlide.id;
+        const modeTitle = MODE_META[selectedMode] ? MODE_META[selectedMode].label : "Offer";
+        feedbackMsg = {
+          ok: true,
+          text: editingIndex >= 0
+            ? `${modeTitle} slide updated!`
+            : `${modeTitle} slide added (#${nextSlides.length})!`,
+        };
+        toastFn(feedbackMsg.text);
         editingIndex = -1;
         draw();
+
+        const listEl = container.querySelector("#os-slides-list");
+        const rowEl = container.querySelector(`[data-slide-row-id="${CSS.escape ? CSS.escape(nextSlide.id) : nextSlide.id}"]`);
+        if (listEl && rowEl) {
+          rowEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       };
 
       container.querySelector("#os-reset-defaults").onclick = () => {
         editingIndex = -1;
+        highlightSlideId = "";
         saveConfig(getDefaultConfig());
-        toastFn("Restored default 5 BIGtoy product slides!");
+        feedbackMsg = { ok: true, text: "Restored 6 default test slides (Offer Card, Full Banner & Cinematic)!" };
+        toastFn(feedbackMsg.text);
         draw();
       };
 
@@ -985,6 +1251,7 @@
           if (cur.slides[idx]) {
             cur.slides[idx].active = !cur.slides[idx].active;
             saveConfig(cur);
+            toastFn(`Slide #${idx + 1} ${cur.slides[idx].active ? "enabled" : "disabled"}.`);
             draw();
           }
         };
@@ -993,6 +1260,7 @@
       container.querySelectorAll("[data-os-edit]").forEach((b) => {
         b.onclick = () => {
           editingIndex = Number(b.dataset.osEdit);
+          feedbackMsg = null;
           draw();
         };
       });
@@ -1005,6 +1273,7 @@
           saveConfig(cur);
           if (editingIndex === idx) editingIndex = -1;
           else if (editingIndex > idx) editingIndex -= 1;
+          feedbackMsg = { ok: true, text: "Offer slide deleted." };
           toastFn("Offer slide removed.");
           draw();
         };
@@ -1024,6 +1293,7 @@
     STORAGE_KEY,
     STUDIO_IMAGES,
     THEME_GRADIENTS,
+    MODE_META,
     getConfig,
     saveConfig,
     mountStorefront,
