@@ -207,11 +207,24 @@
 
   function normalizeSlide(raw, idx) {
     const s = raw || {};
+    const mode = normalizeMode(s.mode);
+    const defaultFit = mode === "offer-card" ? "contain" : "cover";
+    const imgFit = s.imgFit === "contain" || s.imgFit === "cover" ? s.imgFit : defaultFit;
+    const rawX = Number(s.imgPosX);
+    const rawY = Number(s.imgPosY);
+    const rawZ = Number(s.imgZoom);
+    const imgPosX = Number.isFinite(rawX) ? Math.min(100, Math.max(0, Math.round(rawX))) : 50;
+    const imgPosY = Number.isFinite(rawY) ? Math.min(100, Math.max(0, Math.round(rawY))) : 50;
+    const imgZoom = Number.isFinite(rawZ) ? Math.min(250, Math.max(100, Math.round(rawZ))) : 100;
     return {
       id: String(s.id || "slide-" + (idx + 1) + "-" + Date.now()),
       active: s.active !== false,
-      mode: normalizeMode(s.mode),
+      mode,
       image: sanitizeImageUrl(s.image),
+      imgFit,
+      imgPosX,
+      imgPosY,
+      imgZoom,
       link: sanitizeLinkUrl(s.link),
       badge: String(s.badge || "").trim(),
       title: String(s.title || "").trim(),
@@ -428,11 +441,24 @@
     document.head.appendChild(style);
   }
 
+  function buildImgFrameStyle(slide) {
+    const fit = slide.imgFit === "contain" ? "contain" : "cover";
+    const x = Number.isFinite(Number(slide.imgPosX)) ? slide.imgPosX : 50;
+    const y = Number.isFinite(Number(slide.imgPosY)) ? slide.imgPosY : 50;
+    const z = Number.isFinite(Number(slide.imgZoom)) ? Math.max(100, slide.imgZoom) : 100;
+    const scaleStr = z !== 100 ? `transform:scale(${(z / 100).toFixed(2)});transform-origin:${x}% ${y}%;` : "";
+    return `object-fit:${fit};object-position:${x}% ${y}%;${scaleStr}`;
+  }
+
   function renderSlideInner(slide) {
+    const imgStyle = buildImgFrameStyle(slide);
+
     if (slide.mode === "full-image") {
       const alt = slide.title || slide.badge || "BIGtoy Autocare Offer Banner";
       return `
-        <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]" />
+        <div class="w-full h-full overflow-hidden transition-transform duration-300 group-hover:scale-[1.03]">
+          <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" style="${imgStyle}" class="w-full h-full" />
+        </div>
       `;
     }
 
@@ -440,7 +466,9 @@
       const alt = slide.title || "BIGtoy Autocare Offer";
       return `
         <div class="absolute inset-0" style="background:${esc(slide.themeBg)}"></div>
-        <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="absolute inset-y-0 right-0 w-[64%] h-full object-cover object-center opacity-95 transition-transform duration-300 group-hover:scale-105" />
+        <div class="absolute inset-y-0 right-0 w-[64%] h-full overflow-hidden transition-transform duration-300 group-hover:scale-105">
+          <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" style="${imgStyle}" class="w-full h-full opacity-95" />
+        </div>
         <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(8,10,16,0.97) 0%, rgba(8,10,16,0.88) 45%, rgba(8,10,16,0.22) 82%, transparent 100%)"></div>
         <div class="relative z-10 flex flex-col justify-center gap-1 sm:gap-1.5 px-4 py-3 sm:px-7 max-w-[70%] min-w-0">
           ${slide.badge ? `<span class="inline-flex w-fit max-w-full truncate px-2 py-0.5 rounded bg-racing-red text-pure-white font-label text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider">${esc(slide.badge)}</span>` : ""}
@@ -463,7 +491,9 @@
           ${slide.subtitle ? `<p class="font-body text-[10px] sm:text-xs text-white/75 line-clamp-2">${esc(slide.subtitle)}</p>` : ""}
         </div>
         <div class="h-[88%] aspect-square max-w-[96px] sm:max-w-[144px] lg:max-w-[158px] rounded-xl bg-pure-white p-1.5 sm:p-2 shadow-[0_10px_28px_rgba(0,0,0,0.45)] flex items-center justify-center shrink-0 overflow-hidden">
-          <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+          <div class="w-full h-full overflow-hidden transition-transform duration-300 group-hover:scale-105">
+            <img src="${esc(slide.image)}" alt="${esc(alt)}" draggable="false" style="${imgStyle}" class="w-full h-full" />
+          </div>
         </div>
       </div>
     `;
@@ -718,17 +748,342 @@
   }
 
   function buildFormDraftDefaults(editSlide) {
-    if (editSlide) return { ...editSlide };
+    if (editSlide) return normalizeSlide(editSlide, 0);
     return {
       active: true,
       mode: "offer-card",
       image: "/uploads/17-7655e7.png",
+      imgFit: "contain",
+      imgPosX: 50,
+      imgPosY: 50,
+      imgZoom: 100,
       link: "/product-detail/ProductDetail.html",
       badge: "",
       title: "",
       priceText: "",
       subtitle: "",
       themeBg: THEME_GRADIENTS.lavender,
+    };
+  }
+
+  function openImageCropModal({ imageUrl, mode, onApply, onToast }) {
+    const prev = document.getElementById("os-crop-modal");
+    if (prev) prev.remove();
+
+    const defaultRatio = mode === "offer-card" ? 1 : mode === "split-bleed" ? 1.5 : 2.35;
+    let activeRatio = defaultRatio;
+    let rotation = 0;
+    let rotatedCanvas = null;
+    let box = { x: 0, y: 0, w: 120, h: 80 };
+    let imgW = 0;
+    let imgH = 0;
+
+    const modal = document.createElement("div");
+    modal.id = "os-crop-modal";
+    modal.className = "fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5";
+    modal.innerHTML = `
+      <div class="w-full max-w-3xl bg-dark-surface-container border border-dark-outline-variant rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] text-xs">
+        <div class="px-4 py-3 border-b border-dark-outline-variant flex items-center justify-between gap-2 bg-deep-black">
+          <div>
+            <strong class="text-sm text-white">Crop &amp; Frame Banner Image</strong>
+            <p class="text-[11px] text-dark-on-surface-variant">Drag or pull the red corners to select the exact image area for your offer slide.</p>
+          </div>
+          <button type="button" id="os-crop-close" aria-label="Close crop modal" class="w-8 h-8 rounded-lg bg-dark-surface-container border border-dark-outline-variant text-white hover:border-bright-red cursor-pointer">✕</button>
+        </div>
+
+        <div class="px-4 py-2.5 border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-2 bg-dark-surface-container-high">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-dark-on-surface-variant mr-1">Aspect Ratio:</span>
+            ${[
+              { label: "Banner (2.35:1)", val: "2.35" },
+              { label: "Wide (16:9)", val: "1.7778" },
+              { label: "Split (1.5:1)", val: "1.5" },
+              { label: "Square (1:1)", val: "1" },
+              { label: "Free Crop", val: "free" },
+            ]
+              .map((r) => {
+                const isDef = (r.val === "free" && activeRatio === null) || Math.abs(Number(r.val) - activeRatio) < 0.02;
+                return `<button type="button" data-crop-ratio="${r.val}" class="px-2.5 py-1 rounded font-semibold cursor-pointer ${isDef ? "bg-racing-red text-white" : "bg-deep-black border border-dark-outline-variant text-dark-on-surface-variant hover:text-white"}">${r.label}</button>`;
+              })
+              .join("")}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="os-crop-rot-left" class="px-2.5 py-1 rounded bg-deep-black border border-dark-outline-variant text-white hover:border-bright-red cursor-pointer">↺ -90°</button>
+            <button type="button" id="os-crop-rot-right" class="px-2.5 py-1 rounded bg-deep-black border border-dark-outline-variant text-white hover:border-bright-red cursor-pointer">↻ +90°</button>
+            <button type="button" id="os-crop-reset" class="px-2.5 py-1 rounded bg-deep-black border border-dark-outline-variant text-dark-on-surface-variant hover:text-white cursor-pointer">Reset Box</button>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-[260px] p-4 bg-[#07080d] flex items-center justify-center overflow-hidden select-none">
+          <div id="os-crop-wrap" class="relative inline-block overflow-hidden rounded-lg border border-white/15">
+            <img id="os-crop-img" alt="Crop source" draggable="false" class="block max-h-[50vh] max-w-full select-none pointer-events-none" />
+            <div id="os-crop-box" style="box-shadow:0 0 0 9999px rgba(0,0,0,0.62);touch-action:none;" class="absolute border-2 border-white cursor-move">
+              <div class="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none">
+                <div class="border-r border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-b border-white/25"></div>
+                <div class="border-r border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-b border-white/25"></div>
+                <div class="border-r border-white/25"></div><div class="border-r border-white/25"></div><div></div>
+              </div>
+              <span data-crop-handle="nw" style="touch-action:none;" class="absolute -top-2 -left-2 w-4 h-4 rounded-full bg-racing-red border-2 border-white cursor-nwse-resize"></span>
+              <span data-crop-handle="ne" style="touch-action:none;" class="absolute -top-2 -right-2 w-4 h-4 rounded-full bg-racing-red border-2 border-white cursor-nesw-resize"></span>
+              <span data-crop-handle="sw" style="touch-action:none;" class="absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-racing-red border-2 border-white cursor-nesw-resize"></span>
+              <span data-crop-handle="se" style="touch-action:none;" class="absolute -bottom-2 -right-2 w-4 h-4 rounded-full bg-racing-red border-2 border-white cursor-nwse-resize"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-4 py-3 border-t border-dark-outline-variant bg-deep-black flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <div id="os-crop-dims" class="font-mono text-white">Loading image...</div>
+            <div id="os-crop-err" class="hidden text-bright-red text-[11px]"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="os-crop-cancel" class="px-4 py-2 rounded-lg bg-dark-surface-container border border-dark-outline-variant text-white cursor-pointer">Cancel</button>
+            <button type="button" id="os-crop-apply" class="px-4 py-2 rounded-lg btn-red text-white font-semibold uppercase cursor-pointer">Apply Crop &amp; Use Photo</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const cropImg = modal.querySelector("#os-crop-img");
+    const cropBoxEl = modal.querySelector("#os-crop-box");
+    const dimsEl = modal.querySelector("#os-crop-dims");
+    const errEl = modal.querySelector("#os-crop-err");
+
+    function updateCropBoxDOM() {
+      cropBoxEl.style.left = box.x + "px";
+      cropBoxEl.style.top = box.y + "px";
+      cropBoxEl.style.width = box.w + "px";
+      cropBoxEl.style.height = box.h + "px";
+      if (imgW > 0 && rotatedCanvas) {
+        const outW = Math.max(1, Math.round((box.w / imgW) * rotatedCanvas.width));
+        const outH = Math.max(1, Math.round((box.h / imgH) * rotatedCanvas.height));
+        dimsEl.textContent = `Selected Output: ${outW} × ${outH} px`;
+      }
+    }
+
+    function fitDefaultBox() {
+      imgW = cropImg.clientWidth || 300;
+      imgH = cropImg.clientHeight || 200;
+      if (!activeRatio) {
+        box = {
+          x: Math.round(imgW * 0.06),
+          y: Math.round(imgH * 0.06),
+          w: Math.max(40, Math.round(imgW * 0.88)),
+          h: Math.max(40, Math.round(imgH * 0.88)),
+        };
+      } else {
+        let w = imgW * 0.88;
+        let h = w / activeRatio;
+        if (h > imgH * 0.88) {
+          h = imgH * 0.88;
+          w = h * activeRatio;
+        }
+        box = {
+          x: Math.round((imgW - w) / 2),
+          y: Math.round((imgH - h) / 2),
+          w: Math.max(40, Math.round(w)),
+          h: Math.max(40, Math.round(h)),
+        };
+      }
+      updateCropBoxDOM();
+    }
+
+    const baseImage = new Image();
+    if (/^https?:\/\//i.test(imageUrl) && !imageUrl.startsWith(window.location.origin)) {
+      baseImage.crossOrigin = "anonymous";
+    }
+    baseImage.onerror = () => {
+      errEl.textContent = "Could not load image for cropping. Use a local studio photo or upload from your device.";
+      errEl.classList.remove("hidden");
+    };
+    baseImage.onload = () => rebuildRotatedImage();
+    baseImage.src = sanitizeImageUrl(imageUrl);
+
+    function rebuildRotatedImage() {
+      const nw = baseImage.naturalWidth || 800;
+      const nh = baseImage.naturalHeight || 600;
+      const swap = rotation % 180 !== 0;
+      const c = document.createElement("canvas");
+      c.width = swap ? nh : nw;
+      c.height = swap ? nw : nh;
+      const ctx = c.getContext("2d");
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.drawImage(baseImage, -nw / 2, -nh / 2);
+      rotatedCanvas = c;
+      try {
+        cropImg.src = c.toDataURL("image/png");
+        cropImg.onload = () => fitDefaultBox();
+      } catch (e) {
+        cropImg.src = sanitizeImageUrl(imageUrl);
+        cropImg.onload = () => fitDefaultBox();
+        errEl.textContent = "External image blocks canvas crop; use Live Adjust sliders below or upload the image file.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    let actionMode = null;
+    let dragStart = null;
+
+    function onPointerDown(e) {
+      const handleEl = e.target.closest("[data-crop-handle]");
+      if (handleEl) {
+        actionMode = handleEl.dataset.cropHandle;
+      } else if (e.target === cropBoxEl || cropBoxEl.contains(e.target)) {
+        actionMode = "move";
+      } else {
+        return;
+      }
+      e.preventDefault();
+      imgW = cropImg.clientWidth || imgW;
+      imgH = cropImg.clientHeight || imgH;
+      dragStart = { px: e.clientX, py: e.clientY, box: { ...box } };
+    }
+
+    function onPointerMove(e) {
+      if (!actionMode || !dragStart) return;
+      const dx = e.clientX - dragStart.px;
+      const dy = e.clientY - dragStart.py;
+      const sb = dragStart.box;
+      const minSize = 36;
+
+      if (actionMode === "move") {
+        box.x = Math.max(0, Math.min(imgW - sb.w, Math.round(sb.x + dx)));
+        box.y = Math.max(0, Math.min(imgH - sb.h, Math.round(sb.y + dy)));
+        updateCropBoxDOM();
+        return;
+      }
+
+      let left = sb.x;
+      let top = sb.y;
+      let right = sb.x + sb.w;
+      let bottom = sb.y + sb.h;
+
+      if (actionMode.includes("w")) left = Math.max(0, Math.min(right - minSize, sb.x + dx));
+      if (actionMode.includes("e")) right = Math.min(imgW, Math.max(left + minSize, sb.x + sb.w + dx));
+      if (actionMode.includes("n")) top = Math.max(0, Math.min(bottom - minSize, sb.y + dy));
+      if (actionMode.includes("s")) bottom = Math.min(imgH, Math.max(top + minSize, sb.y + sb.h + dy));
+
+      let w = right - left;
+      let h = bottom - top;
+
+      if (activeRatio) {
+        h = w / activeRatio;
+        if (actionMode.includes("n")) top = bottom - h;
+        if (top < 0) {
+          top = 0;
+          h = bottom;
+          w = h * activeRatio;
+          if (actionMode.includes("w")) left = right - w;
+        }
+        if (top + h > imgH) {
+          h = imgH - top;
+          w = h * activeRatio;
+          if (actionMode.includes("w")) left = right - w;
+        }
+        if (left < 0) {
+          left = 0;
+          w = right;
+          h = w / activeRatio;
+          if (actionMode.includes("n")) top = bottom - h;
+        }
+        if (left + w > imgW) {
+          w = imgW - left;
+          h = w / activeRatio;
+        }
+      }
+
+      if (w >= minSize && h >= minSize) {
+        box = { x: Math.round(left), y: Math.round(top), w: Math.round(w), h: Math.round(h) };
+        updateCropBoxDOM();
+      }
+    }
+
+    function onPointerUp() {
+      actionMode = null;
+      dragStart = null;
+    }
+
+    modal.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+
+    function closeModal() {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("keydown", onEsc);
+      modal.remove();
+    }
+    function onEsc(e) {
+      if (e.key === "Escape") closeModal();
+    }
+    window.addEventListener("keydown", onEsc);
+
+    modal.querySelector("#os-crop-close").onclick = closeModal;
+    modal.querySelector("#os-crop-cancel").onclick = closeModal;
+    modal.onclick = (e) => {
+      if (e.target === modal) closeModal();
+    };
+
+    modal.querySelectorAll("[data-crop-ratio]").forEach((btn) => {
+      btn.onclick = () => {
+        activeRatio = btn.dataset.cropRatio === "free" ? null : Number(btn.dataset.cropRatio);
+        modal.querySelectorAll("[data-crop-ratio]").forEach((b) => {
+          const active = b === btn;
+          b.className = `px-2.5 py-1 rounded font-semibold cursor-pointer ${active ? "bg-racing-red text-white" : "bg-deep-black border border-dark-outline-variant text-dark-on-surface-variant hover:text-white"}`;
+        });
+        fitDefaultBox();
+      };
+    });
+
+    modal.querySelector("#os-crop-rot-left").onclick = () => {
+      rotation = (rotation + 270) % 360;
+      rebuildRotatedImage();
+    };
+    modal.querySelector("#os-crop-rot-right").onclick = () => {
+      rotation = (rotation + 90) % 360;
+      rebuildRotatedImage();
+    };
+    modal.querySelector("#os-crop-reset").onclick = () => fitDefaultBox();
+
+    modal.querySelector("#os-crop-apply").onclick = () => {
+      if (!rotatedCanvas || !imgW || !imgH) {
+        errEl.textContent = "Image is still loading.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      try {
+        const scaleX = rotatedCanvas.width / imgW;
+        const scaleY = rotatedCanvas.height / imgH;
+        const sx = Math.max(0, Math.round(box.x * scaleX));
+        const sy = Math.max(0, Math.round(box.y * scaleY));
+        const sw = Math.max(10, Math.min(rotatedCanvas.width - sx, Math.round(box.w * scaleX)));
+        const sh = Math.max(10, Math.min(rotatedCanvas.height - sy, Math.round(box.h * scaleY)));
+
+        const maxOutW = 1280;
+        const downScale = Math.min(1, maxOutW / sw);
+        const outW = Math.max(10, Math.round(sw * downScale));
+        const outH = Math.max(10, Math.round(sh * downScale));
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const ctx = outCanvas.getContext("2d");
+        ctx.drawImage(rotatedCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+
+        let croppedUrl = outCanvas.toDataURL("image/webp", 0.88);
+        if (!croppedUrl.startsWith("data:image/webp")) {
+          croppedUrl = outCanvas.toDataURL("image/jpeg", 0.88);
+        }
+        const kb = Math.round((croppedUrl.length * 3) / 4 / 1024);
+        onApply(croppedUrl, kb, outW, outH);
+        if (onToast) onToast(`Cropped image applied (${outW}×${outH}px, ~${kb} KB)!`);
+        closeModal();
+      } catch (err) {
+        errEl.textContent = "Could not export cropped canvas. Upload the photo from your device or use Pan & Zoom sliders.";
+        errEl.classList.remove("hidden");
+      }
     };
   }
 
@@ -919,11 +1274,14 @@
                 </label>
               </div>
 
-              <!-- Image Picker: Upload, Studio Preset, or URL -->
-              <div class="bg-dark-surface-container border border-dark-outline-variant rounded-lg p-3 space-y-2">
-                <div class="flex items-center justify-between gap-2">
+              <!-- Image Picker: Upload, Crop, Studio Preset, or URL -->
+              <div class="bg-dark-surface-container border border-dark-outline-variant rounded-lg p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="font-semibold text-white">Banner Photo / Product Image</span>
-                  <span id="os-upload-status" class="text-[11px] text-emerald-400"></span>
+                  <div class="flex items-center gap-2">
+                    <span id="os-upload-status" class="text-[11px] text-emerald-400"></span>
+                    <button type="button" id="os-open-crop" class="px-2.5 py-1 rounded bg-racing-red text-white font-semibold text-[11px] hover:bg-racing-red-deep cursor-pointer">✂ Crop Image</button>
+                  </div>
                 </div>
                 <div class="flex items-center gap-3">
                   <img id="os-img-preview" src="${esc(formDefaults.image)}" alt="Slide Preview" class="w-16 h-12 rounded-lg bg-pure-white object-contain border border-dark-outline-variant shrink-0" />
@@ -936,6 +1294,33 @@
                   </div>
                 </div>
                 <input id="os-img-url" name="image" required value="${esc(formDefaults.image)}" placeholder="Image path (/uploads/...) or URL" class="panel-input !text-[11px] font-mono" />
+
+                <!-- Live Adjust Controls: Fit, Pan X/Y, Zoom -->
+                <div class="pt-2 border-t border-dark-outline-variant/60 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-white">Adjust Framing &amp; Zoom</span>
+                    <div class="flex items-center gap-1">
+                      <input type="hidden" id="os-img-fit" name="imgFit" value="${esc(formDefaults.imgFit)}" />
+                      <button type="button" data-os-fit="cover" class="px-2 py-0.5 rounded text-[10.5px] font-semibold cursor-pointer ${formDefaults.imgFit === "cover" ? "bg-racing-red text-white" : "bg-deep-black border border-dark-outline-variant text-dark-on-surface-variant"}">Fill (Cover)</button>
+                      <button type="button" data-os-fit="contain" class="px-2 py-0.5 rounded text-[10.5px] font-semibold cursor-pointer ${formDefaults.imgFit === "contain" ? "bg-racing-red text-white" : "bg-deep-black border border-dark-outline-variant text-dark-on-surface-variant"}">Fit Whole (Contain)</button>
+                      <button type="button" id="os-adj-reset" class="px-2 py-0.5 rounded text-[10.5px] bg-deep-black border border-dark-outline-variant text-dark-on-surface-variant hover:text-white cursor-pointer">Reset</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <div class="flex justify-between text-[10px] text-dark-on-surface-variant mb-0.5"><span>Left ↔ Right</span><span id="os-val-x" class="font-mono text-white">${formDefaults.imgPosX}%</span></div>
+                      <input id="os-img-x" name="imgPosX" type="range" min="0" max="100" value="${formDefaults.imgPosX}" class="w-full accent-[#E10600] cursor-pointer" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[10px] text-dark-on-surface-variant mb-0.5"><span>Top ↕ Bottom</span><span id="os-val-y" class="font-mono text-white">${formDefaults.imgPosY}%</span></div>
+                      <input id="os-img-y" name="imgPosY" type="range" min="0" max="100" value="${formDefaults.imgPosY}" class="w-full accent-[#E10600] cursor-pointer" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[10px] text-dark-on-surface-variant mb-0.5"><span>Zoom</span><span id="os-val-z" class="font-mono text-white">${formDefaults.imgZoom}%</span></div>
+                      <input id="os-img-zoom" name="imgZoom" type="range" min="100" max="250" step="5" value="${formDefaults.imgZoom}" class="w-full accent-[#E10600] cursor-pointer" />
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <!-- Click Link Target -->
@@ -1067,9 +1452,36 @@
       const uploadStatus = container.querySelector("#os-upload-status");
       const livePreview = container.querySelector("#os-live-preview");
       const previewModeTag = container.querySelector("#os-preview-mode-tag");
+      const fitInput = container.querySelector("#os-img-fit");
+      const posXInput = container.querySelector("#os-img-x");
+      const posYInput = container.querySelector("#os-img-y");
+      const zoomInput = container.querySelector("#os-img-zoom");
+      const valXEl = container.querySelector("#os-val-x");
+      const valYEl = container.querySelector("#os-val-y");
+      const valZEl = container.querySelector("#os-val-z");
 
       let pendingUpload = null;
       let customImageTouched = Boolean(editSlide);
+      let fitTouched = Boolean(editSlide);
+
+      function syncFitButtons(val) {
+        if (!fitInput) return;
+        fitInput.value = val;
+        container.querySelectorAll("[data-os-fit]").forEach((b) => {
+          const on = b.dataset.osFit === val;
+          b.className = `px-2 py-0.5 rounded text-[10.5px] font-semibold cursor-pointer ${on ? "bg-racing-red text-white" : "bg-deep-black border border-dark-outline-variant text-dark-on-surface-variant"}`;
+        });
+      }
+
+      function resetAdjustValues(nextFit) {
+        if (nextFit) syncFitButtons(nextFit);
+        if (posXInput) posXInput.value = "50";
+        if (posYInput) posYInput.value = "50";
+        if (zoomInput) zoomInput.value = "100";
+        if (valXEl) valXEl.textContent = "50%";
+        if (valYEl) valYEl.textContent = "50%";
+        if (valZEl) valZEl.textContent = "100%";
+      }
 
       function refreshLivePreview() {
         if (!slideForm || !livePreview) return;
@@ -1079,6 +1491,10 @@
             active: Boolean(fd.get("active")),
             mode: fd.get("mode"),
             image: fd.get("image"),
+            imgFit: fd.get("imgFit"),
+            imgPosX: fd.get("imgPosX"),
+            imgPosY: fd.get("imgPosY"),
+            imgZoom: fd.get("imgZoom"),
             link: fd.get("link"),
             badge: fd.get("badge"),
             title: fd.get("title"),
@@ -1088,6 +1504,9 @@
           },
           0
         );
+        if (valXEl) valXEl.textContent = draft.imgPosX + "%";
+        if (valYEl) valYEl.textContent = draft.imgPosY + "%";
+        if (valZEl) valZEl.textContent = draft.imgZoom + "%";
         livePreview.innerHTML = renderSlideInner(draft);
         if (previewModeTag && MODE_META[draft.mode]) {
           previewModeTag.textContent = MODE_META[draft.mode].label;
@@ -1138,6 +1557,9 @@
         modeSel.onchange = () => {
           const nextMode = normalizeMode(modeSel.value);
           if (txtWrap) txtWrap.classList.toggle("opacity-55", nextMode === "full-image");
+          if (!fitTouched) {
+            syncFitButtons(nextMode === "offer-card" ? "contain" : "cover");
+          }
           // Automatically swap untouched starter image so Full Banner / Cinematic preview looks native immediately
           if (!customImageTouched && editingIndex < 0 && MODE_META[nextMode]) {
             const sampleImg = MODE_META[nextMode].defaultImg;
@@ -1156,6 +1578,43 @@
             }
           }
           refreshLivePreview();
+        };
+      }
+
+      container.querySelectorAll("[data-os-fit]").forEach((btn) => {
+        btn.onclick = () => {
+          fitTouched = true;
+          syncFitButtons(btn.dataset.osFit === "contain" ? "contain" : "cover");
+          refreshLivePreview();
+        };
+      });
+
+      const adjResetBtn = container.querySelector("#os-adj-reset");
+      if (adjResetBtn) {
+        adjResetBtn.onclick = () => {
+          const curMode = normalizeMode(modeSel ? modeSel.value : "offer-card");
+          resetAdjustValues(curMode === "offer-card" ? "contain" : "cover");
+          refreshLivePreview();
+        };
+      }
+
+      const openCropBtn = container.querySelector("#os-open-crop");
+      if (openCropBtn) {
+        openCropBtn.onclick = () => {
+          openImageCropModal({
+            imageUrl: imgUrlInput ? imgUrlInput.value : formDefaults.image,
+            mode: normalizeMode(modeSel ? modeSel.value : "full-image"),
+            onToast: toastFn,
+            onApply: (croppedDataUrl, kb, outW, outH) => {
+              customImageTouched = true;
+              fitTouched = true;
+              imgUrlInput.value = croppedDataUrl;
+              imgPreview.src = croppedDataUrl;
+              uploadStatus.textContent = `Cropped ${outW}×${outH} (~${kb} KB)`;
+              resetAdjustValues("cover");
+              refreshLivePreview();
+            },
+          });
         };
       }
 
@@ -1245,6 +1704,10 @@
             active: Boolean(fd.get("active")),
             mode: selectedMode,
             image: fd.get("image"),
+            imgFit: fd.get("imgFit"),
+            imgPosX: fd.get("imgPosX"),
+            imgPosY: fd.get("imgPosY"),
+            imgZoom: fd.get("imgZoom"),
             link: fd.get("link"),
             badge: fd.get("badge"),
             title: fd.get("title"),
