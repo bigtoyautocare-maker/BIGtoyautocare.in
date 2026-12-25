@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": 0,
+  "enabled": true,
+  "autoplay": true,
+  "slideSpeedMs": 4000,
+  "pauseOnHover": true,
+  "sectionTitle": "",
+  "enabledModes": {
+    "offer-card": true,
+    "full-image": true,
+    "split-bleed": true
+  },
+  "slides": []
+}

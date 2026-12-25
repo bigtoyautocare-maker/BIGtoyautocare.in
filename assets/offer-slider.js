@@ -152,12 +152,20 @@
   function getDefaultConfig() {
     return {
       schemaVersion: CURRENT_SCHEMA_VERSION,
+      updatedAt: 0,
       enabled: true,
       autoplay: true,
       slideSpeedMs: 4000,
       pauseOnHover: true,
       sectionTitle: "",
       enabledModes: getDefaultEnabledModes(),
+      slides: [],
+    };
+  }
+
+  function getSampleConfig() {
+    return {
+      ...getDefaultConfig(),
       slides: DEFAULT_SLIDES.map((s) => ({ ...s })),
     };
   }
@@ -269,6 +277,7 @@
     const schemaVersion = Number(raw.schemaVersion) || 1;
     const normalized = {
       schemaVersion,
+      updatedAt: Number(raw.updatedAt) || 0,
       enabled: raw.enabled !== false,
       autoplay: raw.autoplay !== false,
       slideSpeedMs,
@@ -278,19 +287,21 @@
       slides,
     };
 
-    // Upgrade older v1 saved configs once to include sample Full Banner & Cinematic test slides
+    // Upgrade older v1 non-empty saved configs once to include sample Full Banner & Cinematic test slides
     if (schemaVersion < CURRENT_SCHEMA_VERSION) {
-      const hasSplit = normalized.slides.some((s) => s.mode === "split-bleed");
-      const hasFull = normalized.slides.some((s) => s.mode === "full-image");
-      if (!hasSplit) {
-        normalized.slides.splice(Math.min(1, normalized.slides.length), 0, {
-          ...DEFAULT_SLIDES[1],
-        });
-      }
-      if (!hasFull) {
-        normalized.slides.splice(Math.min(2, normalized.slides.length), 0, {
-          ...DEFAULT_SLIDES[2],
-        });
+      if (normalized.slides.length > 0) {
+        const hasSplit = normalized.slides.some((s) => s.mode === "split-bleed");
+        const hasFull = normalized.slides.some((s) => s.mode === "full-image");
+        if (!hasSplit) {
+          normalized.slides.splice(Math.min(1, normalized.slides.length), 0, {
+            ...DEFAULT_SLIDES[1],
+          });
+        }
+        if (!hasFull) {
+          normalized.slides.splice(Math.min(2, normalized.slides.length), 0, {
+            ...DEFAULT_SLIDES[2],
+          });
+        }
       }
       normalized.schemaVersion = CURRENT_SCHEMA_VERSION;
     }
@@ -317,23 +328,100 @@
     }
   }
 
-  function saveConfig(nextConfig) {
-    const normalized = normalizeConfig({ ...nextConfig, schemaVersion: CURRENT_SCHEMA_VERSION });
-    if (typeof localStorage !== "undefined") {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-      } catch (err) {
-        return {
-          ok: false,
-          error: "Browser storage is full. Please upload smaller banner images or remove unused slides.",
-          config: normalized,
-        };
-      }
+  function writeLocalConfig(normalized) {
+    if (typeof localStorage === "undefined") return false;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      return true;
+    } catch (err) {
+      return false;
     }
+  }
+
+  function pushConfigToServer(normalized) {
+    if (typeof fetch !== "function") return Promise.resolve({ ok: false, persistent: false });
+    return fetch("/api/offer-slider", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(normalized),
+      keepalive: true,
+    })
+      .then((r) => (r.ok ? r.json() : { ok: false }))
+      .catch(() => ({ ok: false }));
+  }
+
+  function saveConfig(nextConfig) {
+    const normalized = normalizeConfig({
+      ...nextConfig,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      updatedAt: Date.now(),
+    });
+    const localSaved = writeLocalConfig(normalized);
+    const serverPromise = pushConfigToServer(normalized);
+
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("bigtoy:offer-slider-updated", { detail: normalized }));
     }
-    return { ok: true, config: normalized };
+
+    if (!localSaved) {
+      return {
+        ok: true,
+        localWarning: "Browser cache full; synced via server file.",
+        serverPromise,
+        config: normalized,
+      };
+    }
+    return { ok: true, serverPromise, config: normalized };
+  }
+
+  async function syncFromServer() {
+    if (typeof fetch !== "function") return { changed: false, config: getConfig() };
+    const localCfg = getConfig();
+    try {
+      const res = await fetch("/api/offer-slider?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return { changed: false, config: localCfg };
+      const data = await res.json();
+      if (!data || !data.ok || !data.config) return { changed: false, config: localCfg };
+
+      const serverCfg = normalizeConfig(data.config);
+      const localTs = Number(localCfg.updatedAt) || 0;
+      const serverTs = Number(serverCfg.updatedAt) || 0;
+      const localStr = JSON.stringify(localCfg.slides || []);
+      const serverStr = JSON.stringify(serverCfg.slides || []);
+      const hasLocalKey = typeof localStorage !== "undefined" && localStorage.getItem(STORAGE_KEY) !== null;
+
+      if (data.persistent) {
+        if (localTs > serverTs) {
+          pushConfigToServer(localCfg);
+          return { changed: false, config: localCfg };
+        }
+        if (serverTs > localTs) {
+          writeLocalConfig(serverCfg);
+          return { changed: true, config: serverCfg };
+        }
+        if (
+          !hasLocalKey &&
+          localTs === 0 &&
+          (serverStr !== localStr ||
+            serverCfg.enabled !== localCfg.enabled ||
+            serverCfg.slideSpeedMs !== localCfg.slideSpeedMs ||
+            serverCfg.sectionTitle !== localCfg.sectionTitle)
+        ) {
+          writeLocalConfig(serverCfg);
+          return { changed: true, config: serverCfg };
+        }
+      } else if (
+        !hasLocalKey &&
+        localTs === 0 &&
+        (serverStr !== localStr || serverCfg.enabled !== localCfg.enabled || serverCfg.slideSpeedMs !== localCfg.slideSpeedMs)
+      ) {
+        writeLocalConfig(serverCfg);
+        return { changed: true, config: serverCfg };
+      }
+      return { changed: false, config: localCfg };
+    } catch {
+      return { changed: false, config: localCfg };
+    }
   }
 
   function getVisibleSlides(cfg) {
@@ -513,21 +601,41 @@
 
   let activeTimer = null;
   let activeCleanup = null;
+  let lastMountedSig = "";
 
-  function mountStorefront(containerOrId) {
+  function getConfigSignature(cfg) {
+    const visible = getVisibleSlides(cfg);
+    return JSON.stringify({
+      enabled: cfg.enabled,
+      autoplay: cfg.autoplay,
+      slideSpeedMs: cfg.slideSpeedMs,
+      pauseOnHover: cfg.pauseOnHover,
+      sectionTitle: cfg.sectionTitle,
+      slides: visible,
+    });
+  }
+
+  function mountStorefront(containerOrId, forceRedraw = false) {
     const container =
       typeof containerOrId === "string"
         ? document.getElementById(containerOrId)
         : containerOrId;
     if (!container) return;
 
+    injectStyles();
+    const cfg = getConfig();
+    const nextSig = getConfigSignature(cfg);
+    if (!forceRedraw && nextSig === lastMountedSig && container.dataset.btMounted === "1") {
+      return;
+    }
+    lastMountedSig = nextSig;
+    container.dataset.btMounted = "1";
+
     if (activeCleanup) {
       activeCleanup();
       activeCleanup = null;
     }
 
-    injectStyles();
-    const cfg = getConfig();
     const slides = getVisibleSlides(cfg);
 
     if (!cfg.enabled || slides.length === 0) {
@@ -802,8 +910,19 @@
     ctx.font = "18px sans-serif";
     ctx.fillText(`Aspect Ratio ${meta.recRatio} • Sample Size Reference`, w / 2, by + 120);
 
+    let previewUrl = "";
+    try {
+      previewUrl = canvas.toDataURL("image/webp", 0.84);
+      if (!previewUrl.startsWith("data:image/webp")) {
+        previewUrl = canvas.toDataURL("image/jpeg", 0.84);
+      }
+    } catch {
+      previewUrl = canvas.toDataURL("image/png");
+    }
+
     return {
       dataUrl: canvas.toDataURL("image/png"),
+      previewUrl,
       filename: `bigtoy-${key}-template-${w}x${h}.png`,
       width: w,
       height: h,
@@ -1216,6 +1335,41 @@
     let highlightSlideId = "";
     let feedbackMsg = null;
     let listFilter = "all";
+    let draftSlide = null;
+    let draftTouched = false;
+    let syncBadgeText = "Synced with Website ✓";
+
+    // Sync latest saved slider state from server on Admin Panel open
+    syncFromServer().then((res) => {
+      if (res && res.changed && !draftTouched) {
+        draw();
+      }
+    });
+
+    function captureCurrentDraftFromDOM() {
+      const form = container.querySelector("#os-slide-form");
+      if (!form) return;
+      const fd = new FormData(form);
+      draftSlide = normalizeSlide(
+        {
+          id: editingIndex >= 0 ? getConfig().slides[editingIndex]?.id : undefined,
+          active: Boolean(fd.get("active")),
+          mode: fd.get("mode"),
+          image: fd.get("image"),
+          imgFit: fd.get("imgFit"),
+          imgPosX: fd.get("imgPosX"),
+          imgPosY: fd.get("imgPosY"),
+          imgZoom: fd.get("imgZoom"),
+          link: fd.get("link"),
+          badge: fd.get("badge"),
+          title: fd.get("title"),
+          priceText: fd.get("priceText"),
+          subtitle: fd.get("subtitle"),
+          themeBg: fd.get("themeBg"),
+        },
+        0
+      );
+    }
 
     function draw() {
       const cfg = getConfig();
@@ -1236,7 +1390,7 @@
         });
       const destList = getLinkDestinations();
       const editSlide = editingIndex >= 0 && cfg.slides[editingIndex] ? cfg.slides[editingIndex] : null;
-      const formDefaults = buildFormDraftDefaults(editSlide);
+      const formDefaults = draftSlide ? { ...draftSlide } : buildFormDraftDefaults(editSlide);
 
       container.innerHTML = `
         <div id="offer-slider-admin-card" class="panel-card p-5 space-y-4 border-racing-red/40">
@@ -1247,6 +1401,7 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cfg.enabled ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40" : "bg-dark-surface-container text-dark-outline border border-dark-outline-variant"}">
                   ${cfg.enabled ? `${visibleSlides.length} Active Slides • ${cfg.autoplay ? speedSec + "s Auto-Slide" : "Manual"}` : "Slider Hidden"}
                 </span>
+                <span id="os-sync-status" class="text-[11px] text-emerald-400 font-medium">${esc(syncBadgeText)}</span>
               </div>
               <p class="text-xs text-dark-on-surface-variant mt-1">Add unlimited Offer Cards, Full Banner Posters, or Cinematic Split banners; enable/disable any style or slide anytime.</p>
             </div>
@@ -1365,9 +1520,12 @@
           <!-- Add / Edit Unlimited Offer Slides -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
             <form id="os-slide-form" class="xl:col-span-5 bg-deep-black border border-dark-outline-variant rounded-xl p-4 space-y-3 text-xs">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <strong class="text-sm text-white">${editSlide ? `Edit Slide #${editingIndex + 1}` : "+ Add New Offer Slide"}</strong>
-                ${editSlide ? `<button type="button" id="os-cancel-edit" class="text-xs text-dark-on-surface-variant hover:text-white underline cursor-pointer">Cancel Edit</button>` : ""}
+                <div class="flex items-center gap-2">
+                  ${editSlide ? `<button type="button" id="os-cancel-edit" class="text-xs text-dark-on-surface-variant hover:text-white underline cursor-pointer">Cancel Edit</button>` : ""}
+                  <button type="submit" id="os-slide-quick-submit" class="px-3 py-1 rounded-md btn-red text-white font-semibold uppercase tracking-wide cursor-pointer">${editSlide ? "✓ Save Changes" : "+ Save & Add"}</button>
+                </div>
               </div>
 
               <!-- Live Storefront Card Preview -->
@@ -1695,9 +1853,24 @@
         if (valXEl) valXEl.textContent = draft.imgPosX + "%";
         if (valYEl) valYEl.textContent = draft.imgPosY + "%";
         if (valZEl) valZEl.textContent = draft.imgZoom + "%";
+        draftSlide = draft;
+        draftTouched = true;
         livePreview.innerHTML = renderSlideInner(draft);
         if (previewModeTag && MODE_META[draft.mode]) {
           previewModeTag.textContent = MODE_META[draft.mode].label;
+        }
+      }
+
+      function trackServerSync(saveRes) {
+        const badgeEl = container.querySelector("#os-sync-status");
+        if (saveRes && saveRes.serverPromise) {
+          syncBadgeText = "Saving to server...";
+          if (badgeEl) badgeEl.textContent = syncBadgeText;
+          saveRes.serverPromise.then((sv) => {
+            syncBadgeText = sv && sv.persistent ? "Synced to Server & Browser ✓" : "Saved in Browser ✓ (Attach KV for cloud)";
+            const liveBadge = container.querySelector("#os-sync-status");
+            if (liveBadge) liveBadge.textContent = syncBadgeText;
+          });
         }
       }
 
@@ -1711,6 +1884,7 @@
 
       container.querySelector("#os-settings-form").onsubmit = (e) => {
         e.preventDefault();
+        if (draftTouched) captureCurrentDraftFromDOM();
         const fd = new FormData(e.target);
         const cur = getConfig();
         const secVal = Number(fd.get("slideSpeedSec"));
@@ -1722,19 +1896,26 @@
           slideSpeedMs: Number.isFinite(secVal) ? secVal * 1000 : cur.slideSpeedMs,
           sectionTitle: String(fd.get("sectionTitle") || "").trim(),
         });
-        toastFn(res.ok ? "Offer slider settings saved!" : res.error);
+        trackServerSync(res);
+        toastFn(
+          draftTouched
+            ? "Slider speed settings saved! Click '+ Add / Update Slide' below to save your slide image too."
+            : "Offer slider settings saved!"
+        );
         draw();
       };
 
       container.querySelectorAll("[data-os-mode-toggle]").forEach((btn) => {
         btn.onclick = () => {
+          if (draftTouched) captureCurrentDraftFromDOM();
           const modeKey = normalizeMode(btn.dataset.osModeToggle);
           const cur = getConfig();
           const nextModes = {
             ...normalizeEnabledModes(cur.enabledModes),
             [modeKey]: cur.enabledModes[modeKey] === false,
           };
-          saveConfig({ ...cur, enabledModes: nextModes });
+          const res = saveConfig({ ...cur, enabledModes: nextModes });
+          trackServerSync(res);
           const label = MODE_META[modeKey].label;
           toastFn(`${label}: ${nextModes[modeKey] ? "Enabled" : "Disabled"}`);
           draw();
@@ -1796,10 +1977,11 @@
       if (prevTemplateBtn) {
         prevTemplateBtn.onclick = () => {
           const tpl = generateSampleBannerTemplate(activeGuideMode);
+          const sampleSrc = tpl.previewUrl || tpl.dataUrl;
           customImageTouched = true;
           fitTouched = true;
-          if (imgUrlInput) imgUrlInput.value = tpl.dataUrl;
-          if (imgPreview) imgPreview.src = tpl.dataUrl;
+          if (imgUrlInput) imgUrlInput.value = sampleSrc;
+          if (imgPreview) imgPreview.src = sampleSrc;
           if (uploadStatus) uploadStatus.textContent = `Sample ${tpl.width}×${tpl.height} loaded`;
           if (modeSel) {
             modeSel.value = activeGuideMode;
@@ -1915,6 +2097,8 @@
       if (cancelBtn) {
         cancelBtn.onclick = () => {
           editingIndex = -1;
+          draftSlide = null;
+          draftTouched = false;
           feedbackMsg = null;
           draw();
         };
@@ -1957,6 +2141,7 @@
         // Automatically ensure the selected display style is enabled when user saves a slide in that style
         const nextModes = { ...normalizeEnabledModes(cur.enabledModes), [selectedMode]: true };
         const res = saveConfig({ ...cur, enabledModes: nextModes, slides: nextSlides });
+        trackServerSync(res);
         if (!res.ok) {
           feedbackMsg = { ok: false, text: res.error };
           toastFn(res.error);
@@ -1968,11 +2153,13 @@
         feedbackMsg = {
           ok: true,
           text: editingIndex >= 0
-            ? `${modeTitle} slide updated!`
-            : `${modeTitle} slide added (#${nextSlides.length})!`,
+            ? `${modeTitle} slide updated & saved to homepage!`
+            : `${modeTitle} slide added (#${nextSlides.length}) & saved to homepage!`,
         };
         toastFn(feedbackMsg.text);
         editingIndex = -1;
+        draftSlide = null;
+        draftTouched = false;
         draw();
 
         const listEl = container.querySelector("#os-slides-list");
@@ -1984,34 +2171,41 @@
 
       container.querySelector("#os-reset-defaults").onclick = () => {
         editingIndex = -1;
+        draftSlide = null;
+        draftTouched = false;
         highlightSlideId = "";
         listFilter = "all";
-        saveConfig(getDefaultConfig());
+        const res = saveConfig(getSampleConfig());
+        trackServerSync(res);
         feedbackMsg = { ok: true, text: "Restored 6 default test slides (Offer Card, Full Banner & Cinematic)!" };
         toastFn(feedbackMsg.text);
         draw();
       };
 
       container.querySelector("#os-show-all").onclick = () => {
+        if (draftTouched) captureCurrentDraftFromDOM();
         const cur = getConfig();
         cur.slides.forEach((s) => { s.active = true; });
-        saveConfig(cur);
+        trackServerSync(saveConfig(cur));
         toastFn("All saved slides are now shown on the homepage.");
         draw();
       };
 
       container.querySelector("#os-hide-all").onclick = () => {
+        if (draftTouched) captureCurrentDraftFromDOM();
         const cur = getConfig();
         cur.slides.forEach((s) => { s.active = false; });
-        saveConfig(cur);
+        trackServerSync(saveConfig(cur));
         toastFn("All slides removed from the homepage (kept in saved library).");
         draw();
       };
 
       container.querySelector("#os-clear-all").onclick = () => {
         editingIndex = -1;
+        draftSlide = null;
+        draftTouched = false;
         highlightSlideId = "";
-        saveConfig({ ...getConfig(), slides: [] });
+        trackServerSync(saveConfig({ ...getConfig(), slides: [] }));
         feedbackMsg = { ok: true, text: "All slides deleted permanently." };
         toastFn("All slides deleted.");
         draw();
@@ -2019,6 +2213,7 @@
 
       container.querySelectorAll("[data-os-filter]").forEach((b) => {
         b.onclick = () => {
+          if (draftTouched) captureCurrentDraftFromDOM();
           listFilter = b.dataset.osFilter || "all";
           draw();
         };
@@ -2026,12 +2221,13 @@
 
       container.querySelectorAll("[data-os-up]").forEach((b) => {
         b.onclick = () => {
+          if (draftTouched) captureCurrentDraftFromDOM();
           const idx = Number(b.dataset.osUp);
           const cur = getConfig();
           if (idx > 0 && cur.slides[idx]) {
             const arr = [...cur.slides];
             [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
-            saveConfig({ ...cur, slides: arr });
+            trackServerSync(saveConfig({ ...cur, slides: arr }));
             if (editingIndex === idx) editingIndex = idx - 1;
             draw();
           }
@@ -2040,12 +2236,13 @@
 
       container.querySelectorAll("[data-os-down]").forEach((b) => {
         b.onclick = () => {
+          if (draftTouched) captureCurrentDraftFromDOM();
           const idx = Number(b.dataset.osDown);
           const cur = getConfig();
           if (idx < cur.slides.length - 1) {
             const arr = [...cur.slides];
             [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
-            saveConfig({ ...cur, slides: arr });
+            trackServerSync(saveConfig({ ...cur, slides: arr }));
             if (editingIndex === idx) editingIndex = idx + 1;
             draw();
           }
@@ -2054,11 +2251,12 @@
 
       container.querySelectorAll("[data-os-toggle]").forEach((b) => {
         b.onclick = () => {
+          if (draftTouched) captureCurrentDraftFromDOM();
           const idx = Number(b.dataset.osToggle);
           const cur = getConfig();
           if (cur.slides[idx]) {
             cur.slides[idx].active = !cur.slides[idx].active;
-            saveConfig(cur);
+            trackServerSync(saveConfig(cur));
             toastFn(
               cur.slides[idx].active
                 ? `Slide #${idx + 1} restored to Homepage.`
@@ -2072,8 +2270,12 @@
       container.querySelectorAll("[data-os-edit]").forEach((b) => {
         b.onclick = () => {
           editingIndex = Number(b.dataset.osEdit);
+          draftSlide = null;
+          draftTouched = false;
           feedbackMsg = null;
           draw();
+          const formEl = container.querySelector("#os-slide-form");
+          if (formEl) formEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
         };
       });
 
@@ -2082,11 +2284,17 @@
           const idx = Number(b.dataset.osDel);
           const cur = getConfig();
           cur.slides.splice(idx, 1);
-          saveConfig(cur);
-          if (editingIndex === idx) editingIndex = -1;
-          else if (editingIndex > idx) editingIndex -= 1;
-          feedbackMsg = { ok: true, text: "Offer slide deleted." };
-          toastFn("Offer slide removed.");
+          trackServerSync(saveConfig(cur));
+          if (editingIndex === idx) {
+            editingIndex = -1;
+            draftSlide = null;
+            draftTouched = false;
+          } else {
+            if (draftTouched) captureCurrentDraftFromDOM();
+            if (editingIndex > idx) editingIndex -= 1;
+          }
+          feedbackMsg = { ok: true, text: "Offer slide deleted from homepage." };
+          toastFn("Offer slide removed permanently.");
           draw();
         };
       });
@@ -2095,10 +2303,15 @@
     draw();
   }
 
-  function autoMountHomepage() {
+  function autoMountHomepage(forceRedraw = false) {
     const target = document.getElementById("hero-offer-slider");
     if (!target) return;
-    mountStorefront(target);
+    mountStorefront(target, forceRedraw);
+    syncFromServer().then((res) => {
+      if (res && res.changed) {
+        mountStorefront(target, true);
+      }
+    });
   }
 
   window.BIGtoyOfferSlider = {
@@ -2108,17 +2321,24 @@
     MODE_META,
     getConfig,
     saveConfig,
+    syncFromServer,
     mountStorefront,
     mountAdminManager,
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", autoMountHomepage);
+    document.addEventListener("DOMContentLoaded", () => autoMountHomepage(false));
   } else {
-    autoMountHomepage();
+    autoMountHomepage(false);
   }
 
   window.addEventListener("storage", (e) => {
-    if (e.key === STORAGE_KEY) autoMountHomepage();
+    if (e.key === STORAGE_KEY) autoMountHomepage(true);
+  });
+  window.addEventListener("bigtoy:offer-slider-updated", () => autoMountHomepage(true));
+  window.addEventListener("pageshow", () => autoMountHomepage(false));
+  window.addEventListener("focus", () => autoMountHomepage(false));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) autoMountHomepage(false);
   });
 })();

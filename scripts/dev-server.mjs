@@ -13,6 +13,7 @@ import aiAssistantHandler from "../api/ai/assistant.js";
 import marketingDispatchHandler from "../api/marketing/dispatch.js";
 import sitemapHandler from "../api/seo/sitemap.js";
 import robotsHandler from "../api/seo/robots.js";
+import offerSliderHandler from "../api/offer-slider.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -107,6 +108,20 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (urlPath === "/api/offer-slider") {
+    if (req.method === "POST") {
+      try {
+        req.body = await readJsonBody(req);
+      } catch {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: "Invalid JSON payload" }));
+        return;
+      }
+    }
+    await offerSliderHandler(req, makeVercelResAdapter(res));
+    return;
+  }
+
   if (
     urlPath === "/api/auth/register" ||
     urlPath === "/api/auth/login" ||
@@ -168,7 +183,7 @@ const server = http.createServer(async (req, res) => {
     const cacheControl =
       ext === ".jpg" || ext === ".jpeg" || ext === ".png"
         ? "public, max-age=3600"
-        : "no-cache";
+        : "no-store, no-cache, must-revalidate";
 
     res.writeHead(200, {
       "Content-Type": contentType,
