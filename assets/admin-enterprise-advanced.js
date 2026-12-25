@@ -611,7 +611,7 @@
   function enhanceCMS(container) {
     if (!container || container.querySelector("#bt-enterprise-cms")) return;
     const EXT = s().EXT_STORAGE;
-    const layout = readJSON(EXT.CMS_LAYOUT, { published: false, sectionsOrder: ["#showcase", "#foam-precision", "#why-bigtoy", "#brand-story", "#reviews", "#faq", "#community"], hiddenSections: [] });
+    const layout = readJSON(EXT.CMS_LAYOUT, { published: false, sectionsOrder: ["#hero-offer-slider", "#showcase", "#foam-precision", "#why-bigtoy", "#brand-story", "#reviews", "#faq", "#community"], hiddenSections: [] });
     const pages = readJSON(EXT.CMS_PAGES, []);
     const posts = readJSON(EXT.BLOG_POSTS, []);
     const redirects = readJSON(EXT.REDIRECTS, []);
@@ -638,7 +638,7 @@
           <div class="bg-deep-black border border-dark-outline-variant rounded-xl p-4 space-y-2.5">
             <div class="flex items-center justify-between"><strong class="text-white">Homepage Section Visibility &amp; Order</strong><span class="${layout.published ? "text-emerald-400" : "text-amber-300"} font-bold">${layout.published ? "PUBLISHED" : "DEFAULT"}</span></div>
             <div id="cms-sec-list" class="space-y-1.5">
-              ${(layout.sectionsOrder || ["#showcase", "#foam-precision", "#why-bigtoy", "#brand-story", "#reviews", "#faq", "#community"]).map((sel, idx) => `
+              ${(layout.sectionsOrder || ["#hero-offer-slider", "#showcase", "#foam-precision", "#why-bigtoy", "#brand-story", "#reviews", "#faq", "#community"]).map((sel, idx) => `
                 <div class="flex items-center justify-between bg-dark-surface-container rounded px-3 py-1.5 border border-dark-outline-variant">
                   <span class="font-mono text-white">${esc(sel)}</span>
                   <div class="flex gap-1.5">

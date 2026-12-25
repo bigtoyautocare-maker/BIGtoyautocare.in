@@ -359,6 +359,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <main class="flex-1 border-t border-dark-outline-variant">
 
+      <!-- 1B. HERO OFFER BANNER SLIDER (Managed via Admin Panel) -->
+      <section id="hero-offer-slider" aria-label="Featured Product Offers" class="max-w-7xl mx-auto px-3 sm:px-gutter-md lg:px-page-margin pt-6 sm:pt-8 pb-2 overflow-x-clip"></section>
+
       <!-- 2. SHOP OUR PRODUCTS — 3D PRODUCT SHOWCASE (STRICTLY 4 PRODUCTS) -->
       <section id="showcase" data-nav-group="products" class="section-anchor max-w-7xl mx-auto px-3 sm:px-gutter-md lg:px-page-margin py-10 sm:py-section overflow-x-clip">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-sm sm:gap-gutter-md mb-6 sm:mb-gutter-xl">
@@ -885,6 +888,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div id="toast" class="fixed bottom-20 sm:bottom-8 right-4 sm:right-6 z-[90] pointer-events-none hidden max-w-[calc(100vw-2rem)] px-gutter-lg py-3 rounded-md bg-racing-red text-pure-white font-label text-label-lg shadow-lg"></div>
 
   <script src="./assets/pricing.js"></script>
+  <script src="./assets/offer-slider.js"></script>
   <script src="./assets/reviews.js"></script>
   <script src="./assets/site-runtime.js"></script>
   <script src="./assets/festive-themes.js"></script>

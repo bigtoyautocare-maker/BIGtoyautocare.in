@@ -602,7 +602,10 @@
           <h2 class="font-headline text-xl font-bold text-white">Website, Header, Footer &amp; SEO Management</h2>
           <p class="text-xs text-dark-on-surface-variant">Control announcement bar, SEO metadata, theme color, support contacts, and launch live visual page editing.</p>
         </div>
-        <a href="/" class="px-4 py-2 rounded-lg btn-red text-white text-xs font-semibold">Launch Live Storefront Visual Editor →</a>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="cms-open-offer-slider" class="px-4 py-2 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant text-white text-xs font-semibold hover:border-bright-red cursor-pointer">Manage Hero Offer Slider →</button>
+          <a href="/" class="px-4 py-2 rounded-lg btn-red text-white text-xs font-semibold">Launch Live Storefront Visual Editor →</a>
+        </div>
       </div>
 
       <form id="cms-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 panel-card p-5">
@@ -647,6 +650,14 @@
         </div>
       </form>
     `;
+
+    container.querySelector("#cms-open-offer-slider").onclick = () => {
+      navigateToTab("marketing");
+      setTimeout(() => {
+        const el = document.getElementById("offer-slider-admin-card");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    };
 
     container.querySelector("#cms-form").onsubmit = (e) => {
       e.preventDefault();
@@ -1703,9 +1714,11 @@
 
     container.innerHTML = `
       <div>
-        <h2 class="font-headline text-xl font-bold text-white">Coupons, Promotional Banners, Pop-ups &amp; Tracking</h2>
-        <p class="text-xs text-dark-on-surface-variant">Create discount coupons used at Checkout, configure promo banners/pop-ups, and connect Analytics / Pixel IDs.</p>
+        <h2 class="font-headline text-xl font-bold text-white">Coupons, Offer Slider, Banners, Pop-ups &amp; Tracking</h2>
+        <p class="text-xs text-dark-on-surface-variant">Manage the Hero Offer Banner Slider (photos, slide speed, product links), discount coupons, pop-ups, and Analytics IDs.</p>
       </div>
+
+      <div id="offer-slider-admin-root"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="panel-card p-5 space-y-3">
@@ -1752,6 +1765,15 @@
         </form>
       </div>
     `;
+
+    if (window.BIGtoyOfferSlider) {
+      window.BIGtoyOfferSlider.mountAdminManager(container.querySelector("#offer-slider-admin-root"), {
+        toast: (msg) => {
+          logAction("Offer Slider: " + msg);
+          toast(msg);
+        },
+      });
+    }
 
     container.querySelector("#coupon-form").onsubmit = (e) => {
       e.preventDefault();
